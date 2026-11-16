@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 98 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 106 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 98;
+const TILESET_ROWS = 106;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -9088,6 +9088,410 @@ function onWall(index, src, wall, seed = 3) {
   solid(B + 8, B + 11, B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 28, B + 29, B + 30);
 }
 // --- end ml-avalanche ---
+
+// --- sql-metrics restyle (tiles 816-847) ---
+// Last Orders: Krautbox, a meal-kit start-up in a converted warehouse kitchen at night. Whitewashed brick and
+// tall steel windows, an open-plan office with whiteboards and sticky notes, the pitch corner with the deck on a
+// big screen, the packing line with insulated cold-chain boxes and pallets of kits, and the test kitchen.
+{
+  const B = blockOf('sql-metrics');
+  const BRICK = [214, 206, 196];
+  const MORTAR = [178, 170, 162];
+  const STEEL = [176, 184, 192];
+  const KRAUT = [86, 170, 92];
+  const KRAFT = [196, 156, 104];
+  const NIGHT = [24, 32, 58];
+  /** The wall face: whitewashed brick in a running bond above a dark steel skirting. */
+  const brickWall = (g) => {
+    g.rect(0, 0, T, T, MORTAR);
+    for (let row = 0; row < 6; row++) {
+      const y = 1 + row * 4;
+      const off = row % 2 ? 0 : -6;
+      for (let x = off; x < T; x += 12) g.rect(x + 1, y, 10, 3, sh(BRICK, 0.96 + ((row * 7 + x) % 5) * 0.025));
+    }
+    g.noise(0, 0, T, 25, 0.06, B);
+    g.rect(0, 0, T, 1, sh(MORTAR, 0.7));
+    g.rect(0, 25, T, 7, [60, 66, 74]);
+    g.rect(0, 25, T, 1, [110, 118, 128]);
+  };
+  drawTile(B, brickWall);
+  drawTile(B + 1, turned(brickWall, 'ccw'));
+  drawTile(B + 2, turned(brickWall, 'cw'));
+  // B+3 polished concrete with a few trowel marks and a sealed seam
+  drawTile(B + 3, (g) => {
+    const c = [150, 150, 146];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.07, B + 3);
+    g.ellipse(10, 9, 7, 3, [255, 255, 255, 18]);
+    g.ellipse(24, 23, 6, 2, [0, 0, 0, 14]);
+    g.rect(0, T - 1, T, 1, sh(c, 0.8));
+  });
+  // B+4 test kitchen floor: small white and sage tiles in a checkerboard
+  drawTile(B + 4, (g) => {
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 4; x++) {
+        const c = (x + y) % 2 ? [226, 230, 222] : [170, 196, 170];
+        g.rect(x * 8, y * 8, 8, 8, c);
+        g.rect(x * 8, y * 8, 8, 1, sh(c, 0.85));
+        g.rect(x * 8, y * 8, 1, 8, sh(c, 0.85));
+      }
+    g.noise(0, 0, T, T, 0.04, B + 4);
+  });
+  // B+5 office floor: warm oak planks, laid long
+  drawTile(B + 5, (g) => {
+    const c = [176, 132, 88];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.08, B + 5);
+    for (let y = 0; y < T; y += 8) {
+      g.rect(0, y, T, 1, sh(c, 0.68));
+      const j = (y * 5) % 24 + 4;
+      g.rect(j, y, 1, 8, sh(c, 0.72));
+    }
+  });
+  // B+6 packing line floor: green-grey anti-slip epoxy with a fine grit
+  drawTile(B + 6, (g) => {
+    const c = [104, 124, 116];
+    g.rect(0, 0, T, T, c);
+    const r = rng(B + 6);
+    for (let i = 0; i < 70; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(c, r() < 0.5 ? 1.18 : 0.82));
+  });
+  // B+7 a yellow and black safety stripe painted on the floor (decor)
+  drawTile(B + 7, (g) => {
+    for (let x = -T; x < T; x += 8)
+      for (let i = 0; i < 4; i++) for (let y = 12; y < 20; y++) g.set(x + i + (y - 12), y, [236, 196, 40, 220]);
+    for (let x = -T + 4; x < T; x += 8)
+      for (let i = 0; i < 4; i++) for (let y = 12; y < 20; y++) g.set(x + i + (y - 12), y, [40, 40, 44, 200]);
+  });
+  /** A tile of brick wall with a layer drawn on it, outlined. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      brickWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  /** A desk with something on it, drawn by `top`. */
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  // B+8 Lena's standing desk: a tall white top on steel legs, an open laptop with the deck, a coffee cup
+  drawTile(B + 8, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.rect(6, 16, 2, 13, STEEL);
+      o.rect(24, 16, 2, 13, STEEL);
+      o.rect(4, 27, 6, 2, sh(STEEL, 0.7));
+      o.rect(22, 27, 6, 2, sh(STEEL, 0.7));
+      o.box(2, 12, 28, 5, [240, 240, 236], 1.05, 0.8);
+      o.box(8, 2, 15, 10, [196, 200, 208], 1.15);
+      o.rect(9, 3, 13, 8, [250, 250, 246]);
+      o.rect(10, 4, 8, 1, [40, 50, 70]);
+      for (const [x, h] of [[11, 2], [13, 3], [15, 5]]) o.rect(x, 10 - h, 1, h, KRAUT);
+      o.box(25, 7, 4, 5, [220, 90, 60], 1.2);
+    });
+  });
+  // B+9 the marketing desk: two monitors with bar charts, a phone on a stand and a stack of flyers
+  deskWith(B + 9, [210, 200, 186], (o) => {
+    for (const x of [2, 16]) {
+      o.box(x, 2, 13, 10, [44, 48, 58], 1.3);
+      o.rect(x + 1, 3, 11, 7, [28, 36, 60]);
+      o.rect(x + 6, 12, 2, 2, [44, 48, 58]);
+    }
+    for (const [i, h] of [[0, 3], [1, 5], [2, 2], [3, 6]]) o.rect(4 + i * 2, 9 - h, 1, h, [240, 120, 160]);
+    for (const [i, h] of [[0, 6], [1, 4], [2, 5], [3, 2]]) o.rect(18 + i * 2, 9 - h, 1, h, [120, 200, 240]);
+    o.box(24, 15, 6, 3, [250, 222, 90], 1.1);
+  });
+  // B+10 Kim's old desk: a laptop covered in stickers, a cactus and a mug full of markers
+  deskWith(B + 10, [176, 132, 88], (o) => {
+    o.box(7, 3, 16, 11, [150, 156, 166], 1.2);
+    o.rect(8, 4, 14, 8, [34, 38, 48]);
+    for (const [x, y, c] of [[10, 6, [240, 120, 100]], [16, 5, [250, 222, 90]], [13, 9, [120, 200, 240]], [18, 9, KRAUT]]) o.rect(x, y, 3, 2, c);
+    o.box(3, 8, 4, 5, [190, 120, 80], 1.2);
+    o.rect(4, 4, 2, 4, [70, 140, 80]);
+    o.box(25, 8, 4, 5, [240, 240, 236], 1.1);
+    for (const [x, c] of [[25, [220, 60, 60]], [26, [60, 110, 210]], [27, [40, 40, 40]]]) o.rect(x, 5, 1, 3, c);
+  });
+  // B+11 the packing line terminal: a steel table with a touchscreen, a barcode scanner and a label printer
+  drawTile(B + 11, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(1, 14, 30, 8, STEEL, 1.2, 0.75);
+      o.rect(3, 22, 2, 7, sh(STEEL, 0.7));
+      o.rect(27, 22, 2, 7, sh(STEEL, 0.7));
+      o.rect(5, 26, 22, 1, sh(STEEL, 0.7));
+      o.box(4, 2, 14, 11, [50, 54, 64], 1.3);
+      o.rect(5, 3, 12, 8, [20, 60, 46]);
+      for (const y of [4, 6, 8]) o.rect(6, y, 7 + (y % 3), 1, [110, 240, 160]);
+      o.rect(10, 13, 2, 1, [50, 54, 64]);
+      o.box(20, 7, 8, 6, [236, 236, 230], 1.1);
+      o.rect(21, 12, 6, 3, [250, 250, 246]);
+      o.rect(21, 13, 4, 1, [40, 40, 40]);
+      o.box(2, 16, 4, 3, [240, 170, 40], 1.2);
+    });
+  });
+  // B+12, B+13 the pitch screen: a big wall display with the growth slide, a green arrow shooting up
+  drawPiece([[B + 12, B + 13]], (g) => {
+    const half = canvas(T, T);
+    brickWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.box(2, 1, 60, 22, [30, 32, 38], 1.3, 0.7);
+    o.rect(4, 3, 56, 18, [250, 250, 246]);
+    o.rect(6, 5, 22, 2, [40, 50, 70]);
+    o.rect(6, 8, 14, 1, [150, 150, 160]);
+    for (const y of [11, 13, 15, 17]) {
+      o.rect(6, y, 2, 1, KRAUT);
+      o.rect(9, y, 12 + (y % 4) * 2, 1, [110, 110, 130]);
+    }
+    for (let i = 0; i < 20; i++) o.rect(34 + i, 18 - Math.round(i * i * 0.032), 2, 2, KRAUT);
+    o.rect(52, 5, 4, 2, KRAUT);
+    o.rect(54, 5, 2, 4, KRAUT);
+    o.rect(34, 19, 22, 1, [160, 160, 170]);
+    o.rect(31, 23, 2, 2, [30, 32, 38]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+14 the wall dashboard: a TV with one huge number in green and a sparkline
+  hung(B + 14, (o) => {
+    o.box(2, 3, 28, 18, [30, 32, 38], 1.3, 0.7);
+    o.rect(4, 5, 24, 14, [16, 22, 34]);
+    o.rect(6, 7, 8, 1, [150, 160, 180]);
+    // a big pixel number
+    for (const [x, w] of [[6, 3], [11, 3], [16, 3], [21, 3]]) {
+      o.rect(x, 10, w, 1, [120, 240, 150]);
+      o.rect(x + w - 1, 10, 1, 5, [120, 240, 150]);
+      o.rect(x, 14, w, 1, [120, 240, 150]);
+    }
+    for (let i = 0; i < 8; i++) o.set(18 + i, 8 - Math.floor(i / 3), [250, 222, 90]);
+  });
+  // B+15, B+16 the metrics whiteboard: definitions in blue marker, a boxed heading, a red "!!" and an eraser
+  drawPiece([[B + 15, B + 16]], (g) => {
+    const half = canvas(T, T);
+    brickWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.box(2, 2, 60, 21, [214, 218, 224], 1.1, 0.7);
+    o.rect(4, 4, 56, 17, [252, 252, 250]);
+    o.rect(7, 6, 20, 3, [60, 90, 200]);
+    o.rect(8, 7, 18, 1, [252, 252, 250]);
+    for (const [x, y, w] of [[7, 11, 30], [7, 13, 24], [7, 15, 34], [7, 17, 18], [40, 11, 14], [40, 13, 16]]) o.rect(x, y, w, 1, [60, 90, 200]);
+    o.rect(50, 6, 1, 4, [220, 50, 50]);
+    o.rect(52, 6, 1, 4, [220, 50, 50]);
+    o.set(50, 11, [220, 50, 50]);
+    o.set(52, 11, [220, 50, 50]);
+    o.rect(42, 17, 10, 1, [40, 160, 80]);
+    o.box(46, 22, 8, 2, [40, 40, 44], 1.3);
+    o.outline();
+    g.paste(o);
+  });
+  // B+17 the funnel poster: three stacked bars narrowing downwards, in the start-up's green
+  hung(B + 17, (o) => {
+    o.box(5, 1, 22, 22, [250, 250, 244], 1.05, 0.75);
+    o.rect(8, 3, 16, 2, [40, 50, 70]);
+    o.rect(7, 7, 18, 4, sh(KRAUT, 1.25));
+    o.rect(10, 12, 12, 4, KRAUT);
+    o.rect(13, 17, 6, 4, sh(KRAUT, 0.7));
+  });
+  // B+18 the sticky-note wall: rows of yellow, pink and blue notes, one fallen off
+  hung(B + 18, (o) => {
+    const cols = [[250, 226, 90], [246, 150, 180], [130, 200, 240], [160, 230, 140]];
+    const r = rng(B + 18);
+    for (let row = 0; row < 3; row++)
+      for (let c = 0; c < 4; c++) {
+        if (row === 2 && c === 3) continue;
+        const x = 3 + c * 7 + Math.floor(r() * 2);
+        const y = 2 + row * 7 + Math.floor(r() * 2);
+        o.box(x, y, 6, 6, cols[(row + c) % 4], 1.1, 0.85);
+        o.rect(x + 1, y + 2, 4, 1, [90, 90, 100]);
+      }
+  });
+  // B+19 the printer on a low cabinet: a paper tray with a printed email sticking out
+  drawTile(B + 19, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.box(3, 16, 26, 13, [210, 200, 186], 1.15, 0.75);
+      o.rect(15, 18, 1, 9, sh([210, 200, 186], 0.75));
+      o.rect(9, 21, 3, 1, [120, 110, 100]);
+      o.rect(20, 21, 3, 1, [120, 110, 100]);
+      o.box(5, 6, 22, 10, [236, 236, 232], 1.05, 0.75);
+      o.rect(7, 8, 18, 2, [60, 64, 72]);
+      o.box(10, 1, 12, 8, [252, 252, 250], 1, 0.85);
+      for (const y of [3, 5]) o.rect(12, y, 7, 1, [110, 110, 130]);
+      o.rect(22, 12, 2, 1, [90, 255, 150]);
+    });
+  });
+  // B+20 a stack of insulated cold-chain boxes: white polystyrene crates with blue ice packs on top
+  drawTile(B + 20, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      for (const [y, h] of [[18, 10], [8, 10]]) {
+        o.box(5, y, 22, h, [240, 242, 244], 1.02, 0.8);
+        o.rect(5, y + 2, 22, 1, [210, 214, 220]);
+        o.rect(12, y + 5, 8, 2, KRAUT);
+      }
+      o.box(7, 4, 7, 4, [90, 160, 230], 1.3);
+      o.box(16, 5, 7, 3, [90, 160, 230], 1.3);
+    });
+  });
+  // B+21 a pallet of meal kits: kraft boxes with the green Krautbox leaf, strapped on a wooden pallet
+  drawTile(B + 21, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.rect(2, 25, 28, 4, [170, 128, 80]);
+      for (const x of [3, 14, 26]) o.rect(x, 26, 3, 3, [120, 86, 50]);
+      for (const [x, y] of [[3, 15], [16, 15], [3, 5], [16, 5]]) {
+        o.box(x, y, 13, 10, KRAFT, 1.15, 0.75);
+        o.ellipse(x + 6, y + 5, 2, 2, KRAUT);
+      }
+      o.rect(2, 9, 28, 1, [40, 40, 44]);
+      o.rect(2, 19, 28, 1, [40, 40, 44]);
+    });
+  });
+  // B+22 the walk-in cold room door: a steel door with a long handle, a strip curtain window and a thermometer
+  drawTile(B + 22, (g) => {
+    brickWall(g);
+    const o = canvas(T, T);
+    o.box(4, 0, 24, 30, [200, 208, 214], 1.1, 0.7);
+    o.rect(6, 2, 20, 26, [188, 196, 204]);
+    o.rect(9, 4, 14, 7, [150, 200, 230]);
+    for (let x = 10; x < 23; x += 3) o.rect(x, 4, 1, 7, [230, 244, 250]);
+    o.rect(22, 13, 2, 9, [80, 86, 96]);
+    o.box(8, 14, 6, 5, [30, 34, 44], 1.3);
+    o.rect(9, 15, 4, 2, [110, 240, 160]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+23 a steel prep counter with crates of vegetables: cabbage, carrots, tomatoes
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(1, 13, 30, 9, STEEL, 1.25, 0.75);
+      o.rect(3, 22, 2, 7, sh(STEEL, 0.7));
+      o.rect(27, 22, 2, 7, sh(STEEL, 0.7));
+      o.rect(3, 25, 26, 1, sh(STEEL, 0.75));
+      o.box(3, 6, 12, 8, [170, 120, 70], 1.2);
+      o.ellipse(6, 6, 3, 2.5, [130, 200, 110]);
+      o.ellipse(11, 6, 3, 2.5, [110, 180, 100]);
+      o.box(17, 7, 12, 7, [170, 120, 70], 1.2);
+      for (const x of [19, 22, 25]) o.rect(x, 4, 2, 5, [240, 140, 40]);
+      o.ellipse(27, 6, 1.5, 1.5, [220, 60, 50]);
+    });
+  });
+  // B+24 a six-burner range with a steel hood shine, a pot of soup and a pan
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(2, 10, 28, 19, [60, 64, 72], 1.25, 0.7);
+      o.rect(4, 22, 24, 5, [40, 42, 48]);
+      for (const x of [7, 14, 21]) o.ellipse(x + 1.5, 24.5, 1.5, 1.5, [200, 200, 210]);
+      o.box(5, 3, 10, 9, [200, 204, 212], 1.25);
+      o.rect(6, 4, 8, 2, [220, 120, 60]);
+      o.ellipse(22, 11, 6, 2, [40, 40, 44]);
+      o.rect(27, 10, 4, 1, [40, 40, 44]);
+      o.rect(4, 13, 24, 1, [255, 120, 40, 160]);
+    });
+  });
+  // B+25 a steel rack of dry goods: jars of spices, bags of rice and a black notebook lying on a shelf
+  drawTile(B + 25, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.rect(3, 1, 2, 28, STEEL);
+      o.rect(27, 1, 2, 28, STEEL);
+      for (const y of [9, 18, 27]) o.rect(3, y, 26, 2, sh(STEEL, 0.85));
+      for (const [x, c] of [[6, [200, 80, 40]], [10, [230, 190, 60]], [14, [120, 160, 80]], [18, [150, 70, 50]]]) {
+        o.box(x, 4, 3, 5, [230, 236, 240], 1.05);
+        o.rect(x, 6, 3, 3, c);
+      }
+      o.box(6, 12, 8, 6, [236, 226, 200], 1.1);
+      o.box(15, 13, 6, 5, [236, 226, 200], 1.1);
+      o.box(14, 23, 9, 4, [30, 30, 36], 1.4);
+      o.rect(21, 23, 1, 4, [220, 60, 60]);
+      o.box(6, 21, 6, 6, KRAFT, 1.15);
+    });
+  });
+  // B+26 a tall drinks fridge with a glass door, bottles inside and a yellow sticky note on the door
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(5, 0, 22, 29, [230, 232, 236], 1.05, 0.75);
+      o.rect(7, 2, 18, 22, [60, 90, 110]);
+      for (const y of [8, 15, 22]) o.rect(7, y, 18, 1, [200, 210, 220]);
+      const cols = [[220, 70, 60], [250, 200, 60], [120, 200, 120], [240, 140, 40]];
+      for (let s = 0; s < 3; s++) for (let i = 0; i < 5; i++) o.rect(8 + i * 3 + (s % 2), 3 + s * 7, 2, 5, cols[(i + s) % 4]);
+      o.rect(23, 6, 1, 14, [150, 156, 166]);
+      o.box(14, 10, 7, 7, [250, 226, 90], 1.1, 0.85);
+      o.rect(15, 12, 5, 1, [90, 90, 100]);
+      o.rect(15, 14, 4, 1, [90, 90, 100]);
+      o.rect(9, 26, 14, 1, [170, 176, 186]);
+    });
+  });
+  // B+27 a tall steel-framed factory window onto the night: a grid of panes and the lights of the city
+  drawTile(B + 27, (g) => {
+    brickWall(g);
+    const o = canvas(T, T);
+    o.box(3, 1, 26, 23, [60, 66, 74], 1.3, 0.7);
+    o.rect(5, 3, 22, 19, NIGHT);
+    for (let j = 0; j < 19; j++) o.rect(5, 3 + j, 22, 1, [60, 70, 120, j * 6]);
+    const r = rng(B + 27);
+    for (let i = 0; i < 9; i++) o.rect(6 + Math.floor(r() * 20), 13 + Math.floor(r() * 8), 1, 1, [250, 220, 120]);
+    for (const x of [12, 19]) o.rect(x, 3, 1, 19, [60, 66, 74]);
+    for (const y of [9, 15]) o.rect(5, y, 22, 1, [60, 66, 74]);
+    o.ellipse(22, 6, 1.5, 1.5, [250, 246, 210]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+28 the growth desk: a wide curved monitor with a funnel chart, a keyboard and a stress ball
+  deskWith(B + 28, [60, 64, 72], (o) => {
+    o.box(2, 2, 28, 11, [30, 32, 38], 1.3);
+    o.rect(3, 3, 26, 8, [24, 30, 50]);
+    o.rect(6, 4, 20, 2, [120, 200, 240]);
+    o.rect(9, 6, 14, 2, [100, 170, 230]);
+    o.rect(12, 8, 8, 2, [80, 140, 210]);
+    o.rect(15, 13, 2, 2, [30, 32, 38]);
+    o.box(8, 16, 14, 3, [220, 222, 226], 1.1);
+    o.ellipse(26, 17, 2, 2, [240, 120, 60]);
+  });
+  // B+29 a monstera in a concrete pot
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.box(9, 20, 14, 9, [150, 150, 146], 1.15, 0.75);
+      for (const [cx, cy, rx, ry] of [[10, 12, 6, 4], [21, 10, 6, 5], [16, 5, 5, 4], [13, 17, 5, 3], [22, 17, 5, 3]]) {
+        o.ellipse(cx, cy, rx, ry, [50, 130, 70]);
+        o.rect(Math.round(cx - rx / 2), Math.round(cy), Math.round(rx), 1, [30, 90, 50]);
+      }
+      o.rect(15, 12, 2, 8, [40, 100, 50]);
+    });
+  });
+  // B+30 a green beanbag (a seat, not solid)
+  drawTile(B + 30, (g, { obj, shadow }) => {
+    shadow(16, 28, 12, 3);
+    obj((o) => {
+      o.ellipse(16, 20, 12, 8, KRAUT);
+      o.ellipse(16, 17, 9, 5, sh(KRAUT, 1.2));
+      o.ellipse(12, 15, 3, 1.5, sh(KRAUT, 1.4));
+      o.rect(8, 25, 16, 1, sh(KRAUT, 0.7));
+    });
+  });
+  // B+31 an industrial pendant lamp with a warm bulb, drawn over the avatars (above layer)
+  drawTile(B + 31, (g) => {
+    g.rect(15, 0, 2, 10, [40, 40, 44]);
+    g.ellipse(16, 15, 9, 6, [40, 44, 50]);
+    g.rect(7, 15, 19, 3, [40, 44, 50]);
+    g.ellipse(16, 18, 4, 2, [255, 230, 150]);
+    g.ellipse(16, 22, 10, 4, [255, 230, 150, 50]);
+  });
+  solid(B, B + 1, B + 2, ...range(B + 8, B + 29));
+}
+// --- end sql-metrics ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

@@ -24,7 +24,8 @@
       "order": [
         "sql-hotel",
         "sql-cinema",
-        "sql-train"
+        "sql-train",
+        "sql-metrics"
       ]
     },
     {

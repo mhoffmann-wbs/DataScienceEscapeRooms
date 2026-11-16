@@ -1,0 +1,555 @@
+{
+  "version": 1,
+  "salt": "ef38234c477a6866",
+  "title": {
+    "en": "Last Orders",
+    "de": "Bestellschluss"
+  },
+  "category": "sql",
+  "difficulty": "advanced",
+  "about": {
+    "tools": [
+      "SQL (SQLite)"
+    ],
+    "practises": {
+      "en": "Product analytics: KPIs from written definitions, a conversion funnel, monthly cohort retention with date functions, mean vs. median, CAC per channel, churn.",
+      "de": "Produktanalyse: Kennzahlen nach schriftlichen Definitionen, ein Conversion-Trichter, monatliche Kohorten-Retention mit Datumsfunktionen, Mittelwert und Median, CAC pro Kanal, Churn."
+    },
+    "story": {
+      "en": "The night before an investor pitch, check whether a meal-kit start-up's growth slide survives the company's own definitions.",
+      "de": "In der Nacht vor einem Investoren-Pitch prüft ihr, ob die Wachstumsfolie eines Kochboxen-Start-ups den eigenen Definitionen der Firma standhält."
+    }
+  },
+  "intro": {
+    "en": "Krautbox, a meal-kit start-up in an old warehouse kitchen in Kleeberg. Sunday 1 November, half past eleven at night. Tomorrow at nine, founder Lena Fuchs pitches to Nordwind Ventures for the money that keeps the kitchen running, and slide 7 of her deck says it in big green letters: growth is great.\n\nKim, the analyst who wrote down what every number means, left in September, and since then nobody has checked anything. Lena has given you the office and the database: every account, every order and every euro spent on marketing up to Saturday night. Find out what the numbers really say before the deck goes out at midnight.",
+    "de": "Krautbox, ein Kochboxen-Start-up in einer alten Lagerhallenküche in Kleeberg. Sonntag, 1. November, halb zwölf in der Nacht. Morgen um neun pitcht Gründerin Lena Fuchs bei Nordwind Ventures um das Geld, von dem die Küche lebt, und Folie 7 ihres Decks sagt es in großen grünen Buchstaben: Das Wachstum ist großartig.\n\nKim, die Analystin, die aufgeschrieben hat, was jede Zahl bedeutet, ist im September gegangen, und seitdem hat niemand mehr etwas nachgeprüft. Lena hat euch das Büro und die Datenbank überlassen: jedes Konto, jede Bestellung und jeden Euro, der bis Samstagabend ins Marketing geflossen ist. Findet heraus, was die Zahlen wirklich sagen, bevor das Deck um Mitternacht rausgeht."
+  },
+  "puzzles": [
+    {
+      "id": "dashboard",
+      "title": {
+        "en": "The wall dashboard",
+        "de": "Das Wand-Dashboard"
+      },
+      "text": {
+        "en": "A TV on the wall of the pitch corner shows one huge green number: CUSTOMERS 1,026. It goes up with every new account, and nobody has looked behind it since Kim left. Lena wants to know how many people actually use Krautbox.\n\nHow many active customers did Krautbox have in each month of 2026? Show the month as `YYYY-MM` and the number of active customers, earliest first.",
+        "de": "Ein Fernseher an der Wand der Pitch-Ecke zeigt eine riesige grüne Zahl: KUNDEN 1.026. Sie steigt mit jedem neuen Konto, und seit Kim weg ist, hat niemand mehr dahintergeschaut. Lena will wissen, wie viele Leute Krautbox wirklich nutzen.\n\nWie viele aktive Kunden hatte Krautbox in jedem Monat des Jahres 2026? Zeigt den Monat als `YYYY-MM` und die Zahl der aktiven Kunden, den frühesten zuerst."
+      },
+      "workspace": "sql",
+      "data": "krautbox.sql",
+      "starter": {
+        "en": "-- The tables and their columns are listed on the left. Try:\nSELECT *\nFROM orders\nLIMIT 5;\n",
+        "de": "-- Die Tabellen und ihre Spalten stehen links. Probiert:\nSELECT *\nFROM orders\nLIMIT 5;\n"
+      },
+      "check": {
+        "type": "sql",
+        "ordered": true,
+        "hash": "f2664d31ec00e88a551c9cdc531c64ca0372cbfadbec0a0b7c1c7d64d97182a5"
+      },
+      "reveal": {
+        "en": "Active customers per month, January to October 2026: 30, 45, 67, 83, 121, 134, 154, 237, 264 and **314**.",
+        "de": "Aktive Kunden pro Monat, Januar bis Oktober 2026: 30, 45, 67, 83, 121, 134, 154, 237, 264 und **314**."
+      },
+      "practises": {
+        "en": "A KPI from a written definition: `COUNT(DISTINCT …)` per month with `strftime('%Y-%m', …)`, leaving out cancelled and refunded orders and test accounts",
+        "de": "Eine Kennzahl nach einer schriftlichen Definition: `COUNT(DISTINCT …)` pro Monat mit `strftime('%Y-%m', …)`, ohne stornierte und erstattete Bestellungen und ohne Testkonten"
+      },
+      "clues": [
+        "metrics-board"
+      ],
+      "hints": [
+        {
+          "en": "Kim's whiteboard in the office says what makes a customer active, which orders count and which accounts never count. The TV counts accounts; you need customers with orders.",
+          "de": "Kims Whiteboard im Büro sagt, wann ein Kunde aktiv ist, welche Bestellungen zählen und welche Konten nie zählen. Der Fernseher zählt Konten; ihr braucht Kunden mit Bestellungen."
+        },
+        {
+          "en": "Join `orders` to `customers` to see the email, keep the orders that count (`o.status = 'delivered'` and `c.email NOT LIKE '%@krautbox.de'`), group by `strftime('%Y-%m', o.order_date)` and count each customer once per month: `COUNT(DISTINCT o.customer_id)`.",
+          "de": "Verbindet `orders` mit `customers`, um die E-Mail zu sehen, behaltet die Bestellungen, die zählen (`o.status = 'delivered'` und `c.email NOT LIKE '%@krautbox.de'`), gruppiert nach `strftime('%Y-%m', o.order_date)` und zählt jeden Kunden einmal pro Monat: `COUNT(DISTINCT o.customer_id)`."
+        },
+        {
+          "en": "`SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(DISTINCT o.customer_id) AS active_customers FROM orders AS o JOIN customers AS c ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND c.email NOT LIKE '%@krautbox.de' GROUP BY month ORDER BY month;`",
+          "de": "`SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(DISTINCT o.customer_id) AS active_customers FROM orders AS o JOIN customers AS c ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND c.email NOT LIKE '%@krautbox.de' GROUP BY month ORDER BY month;`"
+        }
+      ]
+    },
+    {
+      "id": "funnel",
+      "title": {
+        "en": "The growth desk",
+        "de": "Der Growth-Schreibtisch"
+      },
+      "text": {
+        "en": "Jonas, who runs growth, has left his curved monitor on: a funnel chart, still without a single number in it.\n\nHow far do the people who sign up get? Show, in one row, how many people reached each stage of Krautbox's funnel, from the first stage to the last.",
+        "de": "Jonas, der sich ums Wachstum kümmert, hat seinen gebogenen Monitor angelassen: ein Trichterdiagramm, noch ohne eine einzige Zahl.\n\nWie weit kommen die Leute, die sich anmelden? Zeigt in einer Zeile, wie viele Leute jede Stufe des Krautbox-Trichters erreicht haben, von der ersten Stufe bis zur letzten."
+      },
+      "workspace": "sql",
+      "data": "krautbox.sql",
+      "starter": {
+        "en": "-- The tables and their columns are listed on the left. Try:\nSELECT *\nFROM customers\nLIMIT 5;\n",
+        "de": "-- Die Tabellen und ihre Spalten stehen links. Probiert:\nSELECT *\nFROM customers\nLIMIT 5;\n"
+      },
+      "check": {
+        "type": "sql",
+        "hash": "34df8b608921e405eb9970ea3da23a8021531665923c695bea17ffcb742b5f91"
+      },
+      "reveal": {
+        "en": "Of **1,020** sign-ups, **658** became customers and **280** became regulars.",
+        "de": "Von **1.020** Anmeldungen wurden **658** zu Kunden und **280** zu Stammkunden."
+      },
+      "practises": {
+        "en": "A conversion funnel: a `LEFT JOIN` that keeps sign-ups without orders, the order filter in `ON` instead of `WHERE`, counting stages with `SUM(condition)`",
+        "de": "Ein Conversion-Trichter: ein `LEFT JOIN`, der Anmeldungen ohne Bestellung behält, der Bestellfilter im `ON` statt im `WHERE`, Stufen zählen mit `SUM(Bedingung)`"
+      },
+      "clues": [
+        "funnel-poster",
+        "metrics-board"
+      ],
+      "hints": [
+        {
+          "en": "The poster on the office wall names the funnel's stages, and Kim's whiteboard says which orders and accounts count. Start with one row per person who signed up and the number of their orders that count.",
+          "de": "Das Plakat an der Bürowand nennt die Stufen des Trichters, und Kims Whiteboard sagt, welche Bestellungen und Konten zählen. Beginnt mit einer Zeile pro Person, die sich angemeldet hat, und der Zahl ihrer Bestellungen, die zählen."
+        },
+        {
+          "en": "A plain `JOIN` drops everyone without an order, and so does a `LEFT JOIN` followed by `WHERE o.status = 'delivered'`: for those people `o.status` is `NULL`. Put the status test into the join, `LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status = 'delivered'`, count with `COUNT(o.order_id)` in a CTE, then `SUM(orders >= 1)` and `SUM(orders >= 2)`.",
+          "de": "Ein einfaches `JOIN` verliert alle ohne Bestellung, und ein `LEFT JOIN` mit anschließendem `WHERE o.status = 'delivered'` ebenso: Bei diesen Leuten ist `o.status` `NULL`. Setzt die Statusprüfung in den Join, `LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status = 'delivered'`, zählt mit `COUNT(o.order_id)` in einer CTE und dann `SUM(orders >= 1)` und `SUM(orders >= 2)`."
+        },
+        {
+          "en": "`WITH per_person AS (SELECT c.customer_id, COUNT(o.order_id) AS orders FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status = 'delivered' WHERE c.email NOT LIKE '%@krautbox.de' GROUP BY c.customer_id) SELECT COUNT(*) AS signups, SUM(orders >= 1) AS customers, SUM(orders >= 2) AS regulars FROM per_person;`",
+          "de": "`WITH per_person AS (SELECT c.customer_id, COUNT(o.order_id) AS orders FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status = 'delivered' WHERE c.email NOT LIKE '%@krautbox.de' GROUP BY c.customer_id) SELECT COUNT(*) AS signups, SUM(orders >= 1) AS customers, SUM(orders >= 2) AS regulars FROM per_person;`"
+        }
+      ]
+    },
+    {
+      "id": "cohorts",
+      "title": {
+        "en": "Kim's desk",
+        "de": "Kims Schreibtisch"
+      },
+      "text": {
+        "en": "Kim's laptop is still on her desk, open on an empty spreadsheet called COHORTS.\n\nDo the people who sign up keep ordering? For every sign-up cohort from January to September 2026, show the cohort as `YYYY-MM`, its size and how many of it were retained in month 1, earliest first.",
+        "de": "Kims Laptop steht noch auf ihrem Schreibtisch, offen bei einer leeren Tabelle namens KOHORTEN.\n\nBestellen die Leute, die sich anmelden, weiter? Zeigt für jede Anmelde-Kohorte von Januar bis September 2026 die Kohorte als `YYYY-MM`, ihre Größe und wie viele von ihr in Monat 1 gehalten wurden, die früheste zuerst."
+      },
+      "workspace": "sql",
+      "data": "krautbox.sql",
+      "starter": {
+        "en": "-- The tables and their columns are listed on the left. Try:\nSELECT *\nFROM customers\nLIMIT 5;\n",
+        "de": "-- Die Tabellen und ihre Spalten stehen links. Probiert:\nSELECT *\nFROM customers\nLIMIT 5;\n"
+      },
+      "check": {
+        "type": "sql",
+        "ordered": true,
+        "hash": "479f4b3620f4e2cba1e987f2695e513a82b197ac7ea0149b9e37f60942f5f58a"
+      },
+      "reveal": {
+        "en": "Retained in month 1, by cohort: January 19 of 51 (37 %), February 21 of 55 (38 %), March 24 of 58 (41 %), April 29 of 72 (40 %), May 26 of 75 (35 %), June 33 of 79 (42 %), July 38 of 82 (46 %), August 31 of 156 (20 %), September 45 of 184 (24 %).",
+        "de": "In Monat 1 gehalten, nach Kohorte: Januar 19 von 51 (37 %), Februar 21 von 55 (38 %), März 24 von 58 (41 %), April 29 von 72 (40 %), Mai 26 von 75 (35 %), Juni 33 von 79 (42 %), Juli 38 von 82 (46 %), August 31 von 156 (20 %), September 45 von 184 (24 %)."
+      },
+      "practises": {
+        "en": "Monthly cohort retention: date arithmetic with `date(…, 'start of month', '+1 month')`, a CTE of active customer-months, a `LEFT JOIN` on two columns",
+        "de": "Monatliche Kohorten-Retention: Datumsrechnung mit `date(…, 'start of month', '+1 month')`, eine CTE aktiver Kunden-Monate, ein `LEFT JOIN` über zwei Spalten"
+      },
+      "clues": [
+        "kim-notebook",
+        "metrics-board"
+      ],
+      "hints": [
+        {
+          "en": "Kim's black notebook lies on the steel rack by the packing line: it says what a cohort and month-1 retention are. What makes a customer active is on her whiteboard.",
+          "de": "Kims schwarzes Notizbuch liegt auf dem Stahlregal an der Packstraße: Es sagt, was eine Kohorte und die Retention in Monat 1 sind. Wann ein Kunde aktiv ist, steht auf ihrem Whiteboard."
+        },
+        {
+          "en": "Build two CTEs: `active` with one row per customer and month in which they were active (`SELECT DISTINCT customer_id, strftime('%Y-%m', order_date) …`), and `cohorts` with each sign-up's cohort and the month after it. For that month, `date(signup_date, '+1 month')` goes wrong at the end of a month (from 31 January it lands on 3 March); `date(signup_date, 'start of month', '+1 month')` goes to the 1st first. Then `LEFT JOIN` the two on customer and month, so that cohort members who never ordered still count in the size.",
+          "de": "Baut zwei CTEs: `active` mit einer Zeile pro Kunde und Monat, in dem er aktiv war (`SELECT DISTINCT customer_id, strftime('%Y-%m', order_date) …`), und `cohorts` mit der Kohorte jeder Anmeldung und dem Monat danach. Für diesen Monat geht `date(signup_date, '+1 month')` am Monatsende schief (vom 31. Januar landet es am 3. März); `date(signup_date, 'start of month', '+1 month')` geht zuerst auf den 1. Verbindet die beiden dann mit `LEFT JOIN` über Kunde und Monat, damit Kohortenmitglieder ohne Bestellung in der Größe mitzählen."
+        },
+        {
+          "en": "`WITH active AS (SELECT DISTINCT o.customer_id, strftime('%Y-%m', o.order_date) AS month FROM orders AS o JOIN customers AS c ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND c.email NOT LIKE '%@krautbox.de'), cohorts AS (SELECT customer_id, strftime('%Y-%m', signup_date) AS cohort, strftime('%Y-%m', signup_date, 'start of month', '+1 month') AS month_1 FROM customers WHERE email NOT LIKE '%@krautbox.de') SELECT k.cohort, COUNT(*) AS size, COUNT(a.customer_id) AS retained FROM cohorts AS k LEFT JOIN active AS a ON a.customer_id = k.customer_id AND a.month = k.month_1 WHERE k.cohort <= '2026-09' GROUP BY k.cohort ORDER BY k.cohort;`",
+          "de": "`WITH active AS (SELECT DISTINCT o.customer_id, strftime('%Y-%m', o.order_date) AS month FROM orders AS o JOIN customers AS c ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND c.email NOT LIKE '%@krautbox.de'), cohorts AS (SELECT customer_id, strftime('%Y-%m', signup_date) AS cohort, strftime('%Y-%m', signup_date, 'start of month', '+1 month') AS month_1 FROM customers WHERE email NOT LIKE '%@krautbox.de') SELECT k.cohort, COUNT(*) AS size, COUNT(a.customer_id) AS retained FROM cohorts AS k LEFT JOIN active AS a ON a.customer_id = k.customer_id AND a.month = k.month_1 WHERE k.cohort <= '2026-09' GROUP BY k.cohort ORDER BY k.cohort;`"
+        }
+      ]
+    },
+    {
+      "id": "basket",
+      "title": {
+        "en": "The packing line terminal",
+        "de": "Das Terminal an der Packstraße"
+      },
+      "text": {
+        "en": "The terminal at the packing line prints a label for every box that leaves the kitchen. Most of the boxes stacked on the pallets are small ones.\n\nWhat is a typical October order worth? Show, in one row, the mean value of October's orders and their median value, both rounded to cents, and how many of those orders are worth more than the mean.",
+        "de": "Das Terminal an der Packstraße druckt ein Etikett für jede Box, die die Küche verlässt. Die meisten Boxen auf den Paletten sind kleine.\n\nWas ist eine typische Bestellung im Oktober wert? Zeigt in einer Zeile den Mittelwert der Bestellwerte im Oktober und ihren Median, beide auf Cent gerundet, und wie viele dieser Bestellungen mehr wert sind als der Mittelwert."
+      },
+      "workspace": "sql",
+      "data": "krautbox.sql",
+      "starter": {
+        "en": "-- The tables and their columns are listed on the left. Try:\nSELECT *\nFROM orders\nLIMIT 5;\n",
+        "de": "-- Die Tabellen und ihre Spalten stehen links. Probiert:\nSELECT *\nFROM orders\nLIMIT 5;\n"
+      },
+      "check": {
+        "type": "sql",
+        "hash": "dc179ca2ed342ea2207d82d890f126bd98288659d89c9a1be73d42c2c409c67b"
+      },
+      "reveal": {
+        "en": "October's orders: mean **€63.87**, median **€39.33**. Only 78 of 480 orders are worth more than the mean: a few big office-catering orders pull it up.",
+        "de": "Die Bestellungen im Oktober: Mittelwert **63,87 €**, Median **39,33 €**. Nur 78 von 480 Bestellungen sind mehr wert als der Mittelwert: Ein paar große Büro-Catering-Bestellungen ziehen ihn nach oben."
+      },
+      "practises": {
+        "en": "Mean vs. median: `AVG` against the middle value, found with `ROW_NUMBER()` and `COUNT(*) OVER ()` (or `median()`), a value computed from two columns, comparing rows with an aggregate in a subquery",
+        "de": "Mittelwert und Median: `AVG` gegen den mittleren Wert, gefunden mit `ROW_NUMBER()` und `COUNT(*) OVER ()` (oder `median()`), ein aus zwei Spalten berechneter Wert, Zeilen mit einem Aggregat in einer Unterabfrage vergleichen"
+      },
+      "clues": [
+        "finance-note",
+        "metrics-board"
+      ],
+      "hints": [
+        {
+          "en": "A sticky note on the drinks fridge in the test kitchen says what an order's value is, and Kim's whiteboard says which orders count. The mean and the median of the same orders can be far apart.",
+          "de": "Ein Zettel am Getränkekühlschrank in der Testküche sagt, was der Wert einer Bestellung ist, und Kims Whiteboard sagt, welche Bestellungen zählen. Mittelwert und Median derselben Bestellungen können weit auseinanderliegen."
+        },
+        {
+          "en": "Put the values in a CTE: `SELECT o.total - o.voucher AS value …`, with the orders that count from October. This SQLite has `median(value)`, but many databases don't; the portable way numbers the values with `ROW_NUMBER() OVER (ORDER BY value)` and `COUNT(*) OVER ()` and averages the middle row or the two middle rows (`rn IN ((n + 1) / 2, (n + 2) / 2)`). With an even number of orders, taking a single middle row is wrong. Count the orders above the mean with `WHERE value > (SELECT AVG(value) FROM …)`.",
+          "de": "Steckt die Werte in eine CTE: `SELECT o.total - o.voucher AS value …`, mit den Bestellungen aus dem Oktober, die zählen. Dieses SQLite hat `median(value)`, viele Datenbanken aber nicht; der übertragbare Weg nummeriert die Werte mit `ROW_NUMBER() OVER (ORDER BY value)` und `COUNT(*) OVER ()` und mittelt die mittlere Zeile oder die beiden mittleren Zeilen (`rn IN ((n + 1) / 2, (n + 2) / 2)`). Bei einer geraden Zahl von Bestellungen ist eine einzelne mittlere Zeile falsch. Die Bestellungen über dem Mittelwert zählt ihr mit `WHERE value > (SELECT AVG(value) FROM …)`."
+        },
+        {
+          "en": "`WITH october AS (SELECT o.total - o.voucher AS value FROM orders AS o JOIN customers AS c ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND c.email NOT LIKE '%@krautbox.de' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31'), ranked AS (SELECT value, ROW_NUMBER() OVER (ORDER BY value) AS rn, COUNT(*) OVER () AS n FROM october) SELECT (SELECT ROUND(AVG(value), 2) FROM october) AS mean, (SELECT ROUND(AVG(value), 2) FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2)) AS median, (SELECT COUNT(*) FROM october WHERE value > (SELECT AVG(value) FROM october)) AS above_mean;`",
+          "de": "`WITH october AS (SELECT o.total - o.voucher AS value FROM orders AS o JOIN customers AS c ON c.customer_id = o.customer_id WHERE o.status = 'delivered' AND c.email NOT LIKE '%@krautbox.de' AND o.order_date BETWEEN '2026-10-01' AND '2026-10-31'), ranked AS (SELECT value, ROW_NUMBER() OVER (ORDER BY value) AS rn, COUNT(*) OVER () AS n FROM october) SELECT (SELECT ROUND(AVG(value), 2) FROM october) AS mean, (SELECT ROUND(AVG(value), 2) FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2)) AS median, (SELECT COUNT(*) FROM october WHERE value > (SELECT AVG(value) FROM october)) AS above_mean;`"
+        }
+      ]
+    },
+    {
+      "id": "channels",
+      "title": {
+        "en": "The marketing desk",
+        "de": "Der Marketing-Schreibtisch"
+      },
+      "text": {
+        "en": "Two monitors on the marketing desk show the ad dashboards, and a pile of FREEBOX flyers lies next to the keyboard. `marketing_spend` holds what Krautbox paid each channel every month.\n\nWhich channel wins customers cheaply, and which wins regulars cheaply? For every channel Krautbox pays for, show the channel, its CAC and its cost per regular, both rounded to cents.",
+        "de": "Zwei Monitore auf dem Marketing-Schreibtisch zeigen die Werbe-Dashboards, neben der Tastatur liegt ein Stapel FREEBOX-Flyer. `marketing_spend` enthält, was Krautbox jedem Kanal jeden Monat gezahlt hat.\n\nWelcher Kanal gewinnt günstig Kunden, und welcher gewinnt günstig Stammkunden? Zeigt für jeden Kanal, für den Krautbox bezahlt, den Kanal, seine CAC und seine Kosten pro Stammkunde, beide auf Cent gerundet."
+      },
+      "workspace": "sql",
+      "data": "krautbox.sql",
+      "starter": {
+        "en": "-- The tables and their columns are listed on the left. Try:\nSELECT *\nFROM marketing_spend\nLIMIT 5;\n",
+        "de": "-- Die Tabellen und ihre Spalten stehen links. Probiert:\nSELECT *\nFROM marketing_spend\nLIMIT 5;\n"
+      },
+      "check": {
+        "type": "sql",
+        "hash": "3afd175426d7ba6f5398aabb37e8e7a8a33bd95512c4730c843b995835e87c66"
+      },
+      "reveal": {
+        "en": "CAC and cost per regular: podcast €165.79 and €331.58, referral €33.23 and €45.26, social_ads €96.85 and €186.36, voucher (FREEBOX) **€24.66** and **€216.00**.",
+        "de": "CAC und Kosten pro Stammkunde: podcast 165,79 € und 331,58 €, referral 33,23 € und 45,26 €, social_ads 96,85 € und 186,36 €, voucher (FREEBOX) **24,66 €** und **216,00 €**."
+      },
+      "practises": {
+        "en": "Unit economics per channel: aggregating each table on its own before joining (a join of monthly rows to customers multiplies the spend), integer division, `ROUND`",
+        "de": "Unit Economics pro Kanal: jede Tabelle für sich aggregieren, bevor man sie verbindet (ein Join monatlicher Zeilen an Kunden vervielfacht die Ausgaben), ganzzahlige Division, `ROUND`"
+      },
+      "clues": [
+        "marketing-wall",
+        "funnel-poster",
+        "metrics-board"
+      ],
+      "hints": [
+        {
+          "en": "The sticky notes on the office wall say how CAC and the cost per regular are worked out. Customers and regulars are stages on the funnel poster, and Kim's whiteboard says which orders and accounts count.",
+          "de": "Die Haftzettel an der Bürowand sagen, wie CAC und Kosten pro Stammkunde berechnet werden. Kunden und Stammkunden sind Stufen auf dem Trichterplakat, und Kims Whiteboard sagt, welche Bestellungen und Konten zählen."
+        },
+        {
+          "en": "Add up each side on its own before you join: one CTE with each channel's total spend (`SUM(spend) … GROUP BY channel`), one with each channel's customers and regulars. Joining `marketing_spend`'s monthly rows straight to the customers repeats every month's spend once per customer. Divide with `1.0 * spend / customers`, or SQLite drops the cents.",
+          "de": "Summiert jede Seite für sich, bevor ihr verbindet: eine CTE mit den gesamten Ausgaben jedes Kanals (`SUM(spend) … GROUP BY channel`), eine mit den Kunden und Stammkunden jedes Kanals. Verbindet ihr die Monatszeilen von `marketing_spend` direkt mit den Kunden, wiederholt sich die Ausgabe jedes Monats einmal pro Kunde. Teilt mit `1.0 * spend / customers`, sonst lässt SQLite die Cent weg."
+        },
+        {
+          "en": "`WITH per_person AS (SELECT c.customer_id, c.channel, COUNT(o.order_id) AS orders FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status = 'delivered' WHERE c.email NOT LIKE '%@krautbox.de' GROUP BY c.customer_id), funnel AS (SELECT channel, SUM(orders >= 1) AS customers, SUM(orders >= 2) AS regulars FROM per_person GROUP BY channel), spend AS (SELECT channel, SUM(spend) AS spend FROM marketing_spend GROUP BY channel) SELECT s.channel, ROUND(1.0 * s.spend / f.customers, 2) AS cac, ROUND(1.0 * s.spend / f.regulars, 2) AS cost_per_regular FROM spend AS s JOIN funnel AS f ON f.channel = s.channel;`",
+          "de": "`WITH per_person AS (SELECT c.customer_id, c.channel, COUNT(o.order_id) AS orders FROM customers AS c LEFT JOIN orders AS o ON o.customer_id = c.customer_id AND o.status = 'delivered' WHERE c.email NOT LIKE '%@krautbox.de' GROUP BY c.customer_id), funnel AS (SELECT channel, SUM(orders >= 1) AS customers, SUM(orders >= 2) AS regulars FROM per_person GROUP BY channel), spend AS (SELECT channel, SUM(spend) AS spend FROM marketing_spend GROUP BY channel) SELECT s.channel, ROUND(1.0 * s.spend / f.customers, 2) AS cac, ROUND(1.0 * s.spend / f.regulars, 2) AS cost_per_regular FROM spend AS s JOIN funnel AS f ON f.channel = s.channel;`"
+        }
+      ]
+    },
+    {
+      "id": "deck",
+      "title": {
+        "en": "Lena's laptop",
+        "de": "Lenas Laptop"
+      },
+      "text": {
+        "en": "The deck is open, the email to Nordwind Ventures half written. Lena looks over your shoulder: \"Which of my six claims can I keep?\"\n\nCheck every claim with the numbers counted the way Kim defined them. Type the numbers of the claims that hold, in ascending order and without spaces.\n\nYou can still query the database here.",
+        "de": "Das Deck ist offen, die E-Mail an Nordwind Ventures halb geschrieben. Lena schaut euch über die Schulter: „Welche meiner sechs Behauptungen kann ich behalten?“\n\nPrüft jede Behauptung mit Zahlen, die so gezählt sind, wie Kim sie definiert hat. Gebt die Nummern der Behauptungen ein, die stimmen, aufsteigend und ohne Leerzeichen.\n\nIhr könnt die Datenbank hier weiter abfragen."
+      },
+      "workspace": "sql",
+      "data": "krautbox.sql",
+      "starter": {
+        "en": "-- The tables and their columns are listed on the left. Try:\nSELECT *\nFROM customers\nLIMIT 5;\n",
+        "de": "-- Die Tabellen und ihre Spalten stehen links. Probiert:\nSELECT *\nFROM customers\nLIMIT 5;\n"
+      },
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "1eb5a0a4bf8687d2c9fdac86e07754435d2c152a5d9d3ac0d0fdb67ba6d259b3"
+      },
+      "lock": {
+        "text": {
+          "en": "Lena's laptop is locked. On the lid, a sticky note in Kim's handwriting: \"New PIN = the number of customers who were really active in October. Learn it by heart, Lena!\"",
+          "de": "Lenas Laptop ist gesperrt. Auf dem Deckel klebt ein Zettel in Kims Handschrift: „Neue PIN = die Zahl der Kunden, die im Oktober wirklich aktiv waren. Lern sie auswendig, Lena!“"
+        },
+        "from": "dashboard",
+        "mode": "number",
+        "hash": "02d671f958eff1a042927c223c8f96cc9eecdb2ebd2dfbf787cf53392f1ba240"
+      },
+      "uses": [
+        "dashboard",
+        "funnel",
+        "cohorts",
+        "basket",
+        "channels"
+      ],
+      "final": true,
+      "practises": {
+        "en": "Checking claims against written definitions; churn from two months of active customers with a CTE joined to itself",
+        "de": "Behauptungen an schriftlichen Definitionen prüfen; Churn aus zwei Monaten aktiver Kunden mit einer CTE, die mit sich selbst verbunden wird"
+      },
+      "clues": [
+        "pitch-slide",
+        "investor-email",
+        "metrics-board"
+      ],
+      "hints": [
+        {
+          "en": "The claims are on the big screen in the pitch corner. Five of them are about numbers you found at the other stations. Claim 6 is churn: the investor's email on the printer says how Nordwind defines it.",
+          "de": "Die Behauptungen stehen auf dem großen Bildschirm in der Pitch-Ecke. Fünf davon betreffen Zahlen, die ihr an den anderen Stationen gefunden habt. Behauptung 6 ist der Churn: Die E-Mail der Investorin am Drucker sagt, wie Nordwind ihn definiert."
+        },
+        {
+          "en": "For churn, take the customers active in September and look up whether each was active in October: a CTE of active customer-months joined to itself, `FROM active AS s LEFT JOIN active AS o ON o.customer_id = s.customer_id AND o.month = '2026-10' WHERE s.month = '2026-09'`; those with `o.customer_id IS NULL` churned. A claim only holds if its number is exactly what the definitions give.",
+          "de": "Für den Churn nehmt ihr die Kunden, die im September aktiv waren, und schaut für jeden nach, ob er im Oktober aktiv war: eine CTE aktiver Kunden-Monate, mit sich selbst verbunden, `FROM active AS s LEFT JOIN active AS o ON o.customer_id = s.customer_id AND o.month = '2026-10' WHERE s.month = '2026-09'`; wer `o.customer_id IS NULL` hat, ist abgewandert. Eine Behauptung stimmt nur, wenn ihre Zahl genau die ist, die die Definitionen ergeben."
+        },
+        {
+          "en": "Claim 1: 314 active customers, not 332. Claim 2: 658 of 1,020 = 64.5 %, holds. Claim 3: August and September kept only 20 % and 24 %. Claim 4: the mean is €63.87, holds (the median is €39.33). Claim 5: FREEBOX's CAC is €24.66, the cheapest, holds (a regular from it costs €216.00). Claim 6: 105 of the 264 customers active in September were not active in October, 39.8 %. The answer is 245.",
+          "de": "Behauptung 1: 314 aktive Kunden, nicht 332. Behauptung 2: 658 von 1.020 = 64,5 %, stimmt. Behauptung 3: August und September hielten nur 20 % und 24 %. Behauptung 4: Der Mittelwert ist 63,87 €, stimmt (der Median ist 39,33 €). Behauptung 5: Die CAC von FREEBOX ist 24,66 €, die günstigste, stimmt (ein Stammkunde daraus kostet 216,00 €). Behauptung 6: 105 der 264 im September aktiven Kunden waren im Oktober nicht aktiv, 39,8 %. Die Antwort ist 245."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "metrics-board",
+      "title": {
+        "en": "Kim's whiteboard",
+        "de": "Kims Whiteboard"
+      },
+      "text": {
+        "en": "WHAT WE COUNT (Kim, please don't wipe!)\n\nAn order counts once it has been delivered: `status = 'delivered'`. Cancelled and refunded orders never count.\nAddresses ending in @krautbox.de are our own test and staff accounts. They never count, in any number.\nA customer is **active** in a month if they have at least one order that counts in that calendar month.",
+        "de": "WAS WIR ZÄHLEN (Kim, bitte nicht wegwischen!)\n\nEine Bestellung zählt, sobald sie geliefert ist: `status = 'delivered'`. Stornierte und erstattete Bestellungen zählen nie.\nAdressen, die auf @krautbox.de enden, sind unsere eigenen Test- und Mitarbeiterkonten. Sie zählen nie, in keiner Zahl.\nEin Kunde ist in einem Monat **aktiv**, wenn er in diesem Kalendermonat mindestens eine Bestellung hat, die zählt."
+      }
+    },
+    {
+      "id": "funnel-poster",
+      "title": {
+        "en": "The funnel poster",
+        "de": "Das Trichterplakat"
+      },
+      "text": {
+        "en": "THE KRAUTBOX FUNNEL\n\n1 **Sign-up**: someone opened an account.\n2 **Customer**: they placed their first order that counts.\n3 **Regular**: they placed their second order that counts.\n\nEvery stage is a person, not an order.",
+        "de": "DER KRAUTBOX-TRICHTER\n\n1 **Anmeldung**: Jemand hat ein Konto eröffnet.\n2 **Kunde**: Er hat seine erste Bestellung aufgegeben, die zählt.\n3 **Stammkunde**: Er hat seine zweite Bestellung aufgegeben, die zählt.\n\nJede Stufe ist eine Person, keine Bestellung."
+      }
+    },
+    {
+      "id": "kim-notebook",
+      "title": {
+        "en": "Kim's notebook",
+        "de": "Kims Notizbuch"
+      },
+      "text": {
+        "en": "A black notebook with Kim's name inside the cover. One page has a folded corner:\n\nCOHORTS\nA customer's **cohort** is the calendar month in which they signed up.\nA cohort's **month-1 retention**: of everyone in the cohort, whether they ever ordered or not, the ones who are active in the calendar month after the cohort's month.",
+        "de": "Ein schwarzes Notizbuch, innen im Deckel Kims Name. Bei einer Seite ist die Ecke umgeknickt:\n\nKOHORTEN\nDie **Kohorte** eines Kunden ist der Kalendermonat, in dem er sich angemeldet hat.\n**Retention in Monat 1** einer Kohorte: von allen in der Kohorte, ob sie je bestellt haben oder nicht, diejenigen, die im Kalendermonat nach dem Monat der Kohorte aktiv sind."
+      }
+    },
+    {
+      "id": "finance-note",
+      "title": {
+        "en": "A note on the fridge",
+        "de": "Ein Zettel am Kühlschrank"
+      },
+      "text": {
+        "en": "A yellow sticky note on the drinks fridge, from Bea in accounting:\n\nFor everyone who keeps asking: an order's **value** is what the customer actually paid, the `total` minus the `voucher`. Don't forget the vouchers!",
+        "de": "Ein gelber Zettel am Getränkekühlschrank, von Bea aus der Buchhaltung:\n\nFür alle, die immer wieder fragen: Der **Wert** einer Bestellung ist das, was der Kunde wirklich bezahlt hat, also `total` minus `voucher`. Vergesst die Gutscheine nicht!"
+      }
+    },
+    {
+      "id": "marketing-wall",
+      "title": {
+        "en": "The sticky-note wall",
+        "de": "Die Zettelwand"
+      },
+      "text": {
+        "en": "Sticky notes in all colours. One row is headed MARKETING MATHS:\n\n**CAC** (customer acquisition cost) of a channel = everything we paid that channel ÷ the customers it brought us.\n**Cost per regular** = everything we paid that channel ÷ the regulars it brought us.\nA customer belongs to the channel they signed up through.",
+        "de": "Haftzettel in allen Farben. Über einer Reihe steht MARKETING-MATHE:\n\n**CAC** (Kundenakquisekosten) eines Kanals = alles, was wir diesem Kanal gezahlt haben ÷ die Kunden, die er uns gebracht hat.\n**Kosten pro Stammkunde** = alles, was wir diesem Kanal gezahlt haben ÷ die Stammkunden, die er uns gebracht hat.\nEin Kunde gehört zu dem Kanal, über den er sich angemeldet hat."
+      }
+    },
+    {
+      "id": "pitch-slide",
+      "title": {
+        "en": "The pitch screen",
+        "de": "Der Pitch-Bildschirm"
+      },
+      "text": {
+        "en": "Slide 7 of 12, in big green letters: **KRAUTBOX: GROWTH IS GREAT**\n\n1. 332 active customers in October.\n2. 64.5 % of everyone who signs up becomes a customer.\n3. Every cohort since January keeps at least 30 % in month 1.\n4. Average order value in October: €63.87.\n5. Our cheapest channel: FREEBOX wins a customer for just €24.66.\n6. Churn in October: only 10.2 %.",
+        "de": "Folie 7 von 12, in großen grünen Buchstaben: **KRAUTBOX: DAS WACHSTUM IST GROSSARTIG**\n\n1. 332 aktive Kunden im Oktober.\n2. 64,5 % aller, die sich anmelden, werden Kunden.\n3. Jede Kohorte seit Januar hält in Monat 1 mindestens 30 %.\n4. Durchschnittlicher Bestellwert im Oktober: 63,87 €.\n5. Unser günstigster Kanal: FREEBOX gewinnt einen Kunden für nur 24,66 €.\n6. Churn im Oktober: nur 10,2 %."
+      }
+    },
+    {
+      "id": "investor-email",
+      "title": {
+        "en": "A printed email",
+        "de": "Eine ausgedruckte E-Mail"
+      },
+      "text": {
+        "en": "Still warm in the printer tray:\n\nFrom: Dr. Helga Brandt, Nordwind Ventures\nTo: Lena Fuchs\nSubject: Tomorrow, 9:00\n\nDear Lena, looking forward to tomorrow. Please bring your October **churn**. We define it the same way for every company we look at: of all customers who were active in September, the share who were not active in October. Best, Helga",
+        "de": "Noch warm im Ausgabefach des Druckers:\n\nVon: Dr. Helga Brandt, Nordwind Ventures\nAn: Lena Fuchs\nBetreff: Morgen, 9:00\n\nLiebe Lena, ich freue mich auf morgen. Bitte bring euren **Churn** für Oktober mit. Wir definieren ihn bei jeder Firma, die wir uns ansehen, gleich: von allen Kunden, die im September aktiv waren, der Anteil, der im Oktober nicht aktiv war. Viele Grüße, Helga"
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "The metrics binder",
+      "de": "Der Kennzahlen-Ordner"
+    },
+    "intro": {
+      "en": "A green ring binder labelled KRAUTBOX · DATA, left behind by Kim. It assumes you know `SELECT`, `WHERE`, `JOIN`, `GROUP BY` and `ORDER BY`, and covers what turns them into business numbers. Each page links to the official SQLite documentation.",
+      "de": "Ein grüner Ringordner mit der Aufschrift KRAUTBOX · DATEN, von Kim zurückgelassen. Er setzt `SELECT`, `WHERE`, `JOIN`, `GROUP BY` und `ORDER BY` voraus und erklärt, was daraus Geschäftszahlen macht. Jede Seite verweist auf die offizielle SQLite-Dokumentation."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Counting people, not rows",
+          "de": "Personen zählen, nicht Zeilen"
+        },
+        "entries": [
+          {
+            "name": "COUNT(DISTINCT x)",
+            "text": {
+              "en": "Counts the different non-`NULL` values of `x`: `COUNT(DISTINCT customer_id)` counts each customer once, however many orders they placed. `COUNT(*)` counts rows, `COUNT(x)` the rows where `x` isn't `NULL`.",
+              "de": "Zählt die verschiedenen Werte von `x`, die nicht `NULL` sind: `COUNT(DISTINCT customer_id)` zählt jeden Kunden einmal, egal wie viele Bestellungen er hat. `COUNT(*)` zählt Zeilen, `COUNT(x)` die Zeilen, in denen `x` nicht `NULL` ist."
+            },
+            "link": "https://www.sqlite.org/lang_aggfunc.html#count"
+          },
+          {
+            "name": "SUM(condition)",
+            "text": {
+              "en": "In SQLite a comparison is `1` when true and `0` when false, so `SUM(n >= 2)` counts the rows where `n` is at least 2.",
+              "de": "In SQLite ist ein Vergleich `1`, wenn er wahr ist, und `0`, wenn nicht. `SUM(n >= 2)` zählt also die Zeilen, in denen `n` mindestens 2 ist."
+            },
+            "link": "https://www.sqlite.org/lang_aggfunc.html#sumunc"
+          },
+          {
+            "name": "x LIKE '%…' / x NOT LIKE '%…'",
+            "text": {
+              "en": "Matches text against a pattern in which `%` stands for any run of characters: `email LIKE '%@example.org'` is true for every address at example.org.",
+              "de": "Vergleicht Text mit einem Muster, in dem `%` für beliebig viele Zeichen steht: `email LIKE '%@example.org'` ist für jede Adresse bei example.org wahr."
+            },
+            "link": "https://www.sqlite.org/lang_expr.html#like"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Joins that keep everyone",
+          "de": "Joins, die alle behalten"
+        },
+        "entries": [
+          {
+            "name": "a LEFT JOIN b ON … AND …",
+            "text": {
+              "en": "Keeps every row of `a`; where no row of `b` matches, `b`'s columns are `NULL`. A condition on `b` in `WHERE` throws those rows away again, because a comparison with `NULL` is never true. A condition inside `ON` only decides which rows of `b` match.",
+              "de": "Behält jede Zeile von `a`; wo keine Zeile von `b` passt, sind die Spalten von `b` `NULL`. Eine Bedingung auf `b` im `WHERE` wirft diese Zeilen wieder hinaus, weil ein Vergleich mit `NULL` nie wahr ist. Eine Bedingung im `ON` entscheidet nur, welche Zeilen von `b` passen."
+            },
+            "link": "https://www.sqlite.org/lang_select.html#fromclause"
+          },
+          {
+            "name": "WITH a AS (…), b AS (…) SELECT …",
+            "text": {
+              "en": "Names intermediate results so the main query can use them like tables, also twice under two aliases (`FROM a AS x JOIN a AS y …`). Joining two tables that each have several rows per key multiplies the rows; aggregate each to one row per key in its own CTE first, then join.",
+              "de": "Gibt Zwischenergebnissen Namen, sodass die Hauptabfrage sie wie Tabellen verwenden kann, auch zweimal unter zwei Aliasen (`FROM a AS x JOIN a AS y …`). Verbindet man zwei Tabellen, die je mehrere Zeilen pro Schlüssel haben, vervielfachen sich die Zeilen; aggregiert jede zuerst in einer eigenen CTE auf eine Zeile pro Schlüssel und verbindet dann."
+            },
+            "link": "https://www.sqlite.org/lang_with.html#ordinarycte"
+          },
+          {
+            "name": "(SELECT AVG(x) FROM t)",
+            "text": {
+              "en": "A query in brackets that returns one value can be used like a number, for example `WHERE x > (SELECT AVG(x) FROM t)`.",
+              "de": "Eine Abfrage in Klammern, die einen Wert liefert, kann wie eine Zahl verwendet werden, zum Beispiel `WHERE x > (SELECT AVG(x) FROM t)`."
+            },
+            "link": "https://www.sqlite.org/lang_expr.html#subq"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Dates",
+          "de": "Datumsangaben"
+        },
+        "entries": [
+          {
+            "name": "strftime('%Y-%m', d)",
+            "text": {
+              "en": "Formats a date: `strftime('%Y-%m', '2026-03-17')` is `'2026-03'`, handy for grouping by month. It takes the same modifiers as `date()` after the date.",
+              "de": "Formatiert ein Datum: `strftime('%Y-%m', '2026-03-17')` ergibt `'2026-03'`, praktisch zum Gruppieren nach Monat. Nach dem Datum nimmt es dieselben Modifikatoren wie `date()`."
+            },
+            "link": "https://www.sqlite.org/lang_datefunc.html#strftm"
+          },
+          {
+            "name": "date(d, 'start of month', '+1 month')",
+            "text": {
+              "en": "Shifts a date with modifiers, applied from left to right: `'start of month'` goes back to the 1st, `'+1 month'` adds a month. A month shift from a day the target month doesn't have (the 29th to the 31st) runs over into the month after it.",
+              "de": "Verschiebt ein Datum mit Modifikatoren, die von links nach rechts angewendet werden: `'start of month'` geht zurück auf den 1., `'+1 month'` addiert einen Monat. Eine Monatsverschiebung von einem Tag, den der Zielmonat nicht hat (dem 29. bis 31.), läuft in den Monat danach über."
+            },
+            "link": "https://www.sqlite.org/lang_datefunc.html#dtmods"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Averages and middles",
+          "de": "Mittelwerte und Mitten"
+        },
+        "entries": [
+          {
+            "name": "AVG(x)",
+            "text": {
+              "en": "The mean. A few very large values pull it far up.",
+              "de": "Der Mittelwert. Ein paar sehr große Werte ziehen ihn weit nach oben."
+            },
+            "link": "https://www.sqlite.org/lang_aggfunc.html#avg"
+          },
+          {
+            "name": "median(x)",
+            "text": {
+              "en": "The middle value of a group; with an even number of values, the mean of the two middle ones. This SQLite has it, but many databases and older SQLite versions don't.",
+              "de": "Der mittlere Wert einer Gruppe; bei einer geraden Zahl von Werten der Mittelwert der beiden mittleren. Dieses SQLite hat die Funktion, viele Datenbanken und ältere SQLite-Versionen aber nicht."
+            },
+            "link": "https://www.sqlite.org/lang_aggfunc.html#median"
+          },
+          {
+            "name": "ROW_NUMBER() OVER (ORDER BY x) / COUNT(*) OVER ()",
+            "text": {
+              "en": "`ROW_NUMBER()` numbers the rows 1, 2, 3, … in the order of `x`; `COUNT(*) OVER ()` puts the number of all rows on every row. Together they find the middle without `median()`.",
+              "de": "`ROW_NUMBER()` nummeriert die Zeilen 1, 2, 3, … in der Reihenfolge von `x`; `COUNT(*) OVER ()` schreibt die Zahl aller Zeilen in jede Zeile. Zusammen finden sie die Mitte ohne `median()`."
+            },
+            "link": "https://www.sqlite.org/windowfunctions.html#builtins"
+          },
+          {
+            "name": "1.0 * a / b",
+            "text": {
+              "en": "Dividing two integers gives an integer in SQLite: `7 / 2` is `3`. Multiply by `1.0` first to keep the decimals.",
+              "de": "Die Division zweier ganzer Zahlen ergibt in SQLite eine ganze Zahl: `7 / 2` ist `3`. Multipliziert zuerst mit `1.0`, damit die Nachkommastellen bleiben."
+            },
+            "link": "https://www.sqlite.org/lang_expr.html#binaryops"
+          },
+          {
+            "name": "ROUND(x, 2)",
+            "text": {
+              "en": "Rounds `x` to two decimal places, for euros and cents.",
+              "de": "Rundet `x` auf zwei Nachkommastellen, für Euro und Cent."
+            },
+            "link": "https://www.sqlite.org/lang_corefunc.html#round"
+          }
+        ]
+      }
+    ]
+  }
+}
