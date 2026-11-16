@@ -228,7 +228,10 @@
     "diffLabel_one": "{{count}} geänderte Zeile gegenüber dem Original",
     "diffLabel_other": "{{count}} geänderte Zeilen gegenüber dem Original",
     "diffGap_one": "⋯ {{count}} unveränderte Zeile",
-    "diffGap_other": "⋯ {{count}} unveränderte Zeilen"
+    "diffGap_other": "⋯ {{count}} unveränderte Zeilen",
+    "choicesLabel": "Kreuzt alles an, was zutrifft",
+    "cooldown_one": "Wartet {{count}} Sekunde bis zum nächsten Versuch.",
+    "cooldown_other": "Wartet {{count}} Sekunden bis zum nächsten Versuch."
   },
   "debrief": {
     "open": "Auswertung",

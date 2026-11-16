@@ -337,7 +337,7 @@ JOIN funnel AS f ON f.channel = s.channel;
 
 > The deck is open, the email to Nordwind Ventures half written. Lena looks over your shoulder: "Which of my six claims can I keep?"
 >
-> Check every claim with the numbers counted the way Kim defined them. Type the numbers of the claims that hold, in ascending order and without spaces.
+> Check every claim with the numbers counted the way Kim defined them. Tick the claims that hold.
 >
 > You can still query the database here.
 
@@ -406,13 +406,13 @@ FROM claims
 WHERE holds;
 ```
 
-**Answer:** `245`
+**Answer:** `245` (Claim 2, Claim 4, Claim 5)
 
 **Hints:**
 
 1. The claims are on the big screen in the pitch corner. Five of them are about numbers you found at the other stations. Claim 6 is churn: the investor's email on the printer says how Nordwind defines it.
 2. For churn, take the customers active in September and look up whether each was active in October: a CTE of active customer-months joined to itself, `FROM active AS s LEFT JOIN active AS o ON o.customer_id = s.customer_id AND o.month = '2026-10' WHERE s.month = '2026-09'`; those with `o.customer_id IS NULL` churned. A claim only holds if its number is exactly what the definitions give.
-3. Claim 1: 314 active customers, not 332. Claim 2: 658 of 1,020 = 64.5 %, holds. Claim 3: August and September kept only 20 % and 24 %. Claim 4: the mean is €63.87, holds (the median is €39.33). Claim 5: FREEBOX's CAC is €24.66, the cheapest, holds (a regular from it costs €216.00). Claim 6: 105 of the 264 customers active in September were not active in October, 39.8 %. The answer is 245.
+3. Claim 1: 314 active customers, not 332. Claim 2: 658 of 1,020 = 64.5 %, holds. Claim 3: August and September kept only 20 % and 24 %. Claim 4: the mean is €63.87, holds (the median is €39.33). Claim 5: FREEBOX's CAC is €24.66, the cheapest, holds (a regular from it costs €216.00). Claim 6: 105 of the 264 customers active in September were not active in October, 39.8 %. Tick claims 2, 4 and 5.
 
 ## Clues in the room
 

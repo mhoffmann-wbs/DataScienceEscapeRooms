@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { hintKey, type RunSync } from '../net/run';
-import { canonicalRows, hashAnswer, normalizeAnswer } from '../rooms/answers';
+import { canonicalRows, choicesAnswer, hashAnswer, normalizeAnswer } from '../rooms/answers';
 import { getPuzzle, isUnlocked, loadSetup, loc, ROOMS } from '../rooms';
 import { lockKey, type Puzzle } from '../rooms/manifest';
 import { RUN_TIMEOUT_MS, RunTimeout, runners } from '../runners';
@@ -11,6 +11,7 @@ import type { CodeShare } from '../net/codeShare';
 import type { Notebook } from '../net/notebook';
 import type { Presence } from '../net/presence';
 import { CodeEditor, CodeViewer } from './CodeEditor';
+import { useCooldown } from './cooldown';
 import { foldUnchanged, lineDiff } from './lineDiff';
 import { Modal } from './Modal';
 import { PinButton, plainNote } from './NotesPanel';
@@ -69,6 +70,8 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
   const [output, setOutput] = useState<Output | null>(null);
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState('');
+  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
+  const cooldown = useCooldown(`${roomId}/${puzzle.id}`);
   const [wrong, setWrong] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
   const [watching, setWatching] = useState<string | null>(null);
@@ -131,14 +134,16 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
     setWatching(null);
   };
 
+  /** Marks the puzzle solved if `canonical` is right, else records a wrong attempt; returns whether it was right. */
   const accept = async (canonical: string) => {
     if ((await hashAnswer(salt, puzzle.id, canonical)) === puzzle.check.hash) {
       run.markSolved(puzzle.id);
       setWrong(false);
-    } else {
-      setWrong(true);
-      run.recordAttempt(puzzle.id);
+      return true;
     }
+    setWrong(true);
+    run.recordAttempt(puzzle.id);
+    return false;
   };
 
   const execute = async (check: boolean) => {
@@ -172,9 +177,18 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
 
   const submitAnswer = async (e: FormEvent) => {
     e.preventDefault();
-    if (puzzle.check.type !== 'answer' || !answer.trim()) return;
-    await accept(normalizeAnswer(answer, puzzle.check.mode));
+    if (puzzle.check.type !== 'answer' || cooldown.wait > 0) return;
+    const typed = puzzle.check.choices ? choicesAnswer(ticked) : answer;
+    if (!typed.trim()) return;
+    cooldown.guessed(await accept(normalizeAnswer(typed, puzzle.check.mode)));
   };
+
+  const toggle = (i: number) =>
+    setTicked((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(i)) next.add(i);
+      return next;
+    });
 
   const revealed = puzzle.hints.map((_, i) => hintKey(puzzle.id, i) in state.hints);
   const nextHint = revealed.indexOf(false);
@@ -194,7 +208,7 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
     );
   }
 
-  if (codeLocked && puzzle.lock) return <LockDialog title={title} puzzleId={puzzle.id} lock={puzzle.lock} salt={salt} run={run} onClose={onClose} />;
+  if (codeLocked && puzzle.lock) return <LockDialog title={title} roomId={roomId} puzzleId={puzzle.id} lock={puzzle.lock} salt={salt} run={run} onClose={onClose} />;
 
   return (
     <Modal title={title} onClose={onClose} wide>
@@ -230,16 +244,28 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
 
           {puzzle.check.type === 'answer' && !solved && (
             <form className="answer-form" onSubmit={(e) => void submitAnswer(e)}>
-              <label>
-                <span>{t('puzzle.answerLabel')}</span>
-                <input value={answer} onChange={(e) => setAnswer(e.target.value)} />
-              </label>
-              <button type="submit" className="primary">
+              {puzzle.check.choices ? (
+                <fieldset className="choices">
+                  <legend>{t('puzzle.choicesLabel')}</legend>
+                  {puzzle.check.choices.map((c, i) => (
+                    <label key={i}>
+                      <input type="checkbox" checked={ticked.has(i)} onChange={() => toggle(i)} /> {loc(c, lang)}
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <label>
+                  <span>{t('puzzle.answerLabel')}</span>
+                  <input value={answer} onChange={(e) => setAnswer(e.target.value)} />
+                </label>
+              )}
+              <button type="submit" className="primary" disabled={cooldown.wait > 0 || (!!puzzle.check.choices && ticked.size === 0)}>
                 {t('puzzle.unlock')}
               </button>
             </form>
           )}
           {wrong && <p className="error" role="alert">{t('puzzle.wrong')}</p>}
+          {cooldown.wait > 0 && !solved && <p className="muted" aria-live="polite">{t('puzzle.cooldown', { count: cooldown.wait })}</p>}
 
           {workspace === 'sql' && schema.length > 0 && (
             <section aria-label={t('puzzle.tables')}>
@@ -319,16 +345,18 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
 }
 
 /** A code lock in front of a puzzle: the team opens it with a code found elsewhere in the room. */
-function LockDialog({ title, puzzleId, lock, salt, run, onClose }: { title: string; puzzleId: string; lock: NonNullable<Puzzle['lock']>; salt: string; run: RunSync; onClose: () => void }) {
+function LockDialog({ title, roomId, puzzleId, lock, salt, run, onClose }: { title: string; roomId: string; puzzleId: string; lock: NonNullable<Puzzle['lock']>; salt: string; run: RunSync; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const [code, setCode] = useState('');
   const [wrong, setWrong] = useState(false);
+  const cooldown = useCooldown(`${roomId}/${lockKey(puzzleId)}`);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!code.trim()) return;
+    if (!code.trim() || cooldown.wait > 0) return;
     const ok = (await hashAnswer(salt, lockKey(puzzleId), normalizeAnswer(code, lock.mode))) === lock.hash;
     setWrong(!ok);
+    cooldown.guessed(ok);
     if (ok) run.unlock(puzzleId);
   };
 
@@ -343,13 +371,18 @@ function LockDialog({ title, puzzleId, lock, salt, run, onClose }: { title: stri
           <span>{t('puzzle.lockCode')}</span>
           <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
         </label>
-        <button type="submit" className="primary">
+        <button type="submit" className="primary" disabled={cooldown.wait > 0}>
           {t('puzzle.openLock')}
         </button>
       </form>
       {wrong && (
         <p className="error" role="alert">
           {t('puzzle.lockWrong')}
+        </p>
+      )}
+      {cooldown.wait > 0 && (
+        <p className="muted" aria-live="polite">
+          {t('puzzle.cooldown', { count: cooldown.wait })}
         </p>
       )}
     </Modal>

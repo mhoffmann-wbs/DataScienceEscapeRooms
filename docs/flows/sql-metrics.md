@@ -23,7 +23,7 @@ flowchart LR
   end
 
   subgraph p3["Final lock"]
-    deck{{"6 · Lena's laptop 🔒<br/>churn by self-join; final code 245"}}
+    deck{{"6 · Lena's laptop 🔒<br/>churn by self-join; ticks claims 2, 4, 5"}}
   end
 
   d_krautbox --> dashboard

@@ -34,7 +34,8 @@ Puzzles should combine the room with the code: **clues** (photos, posters, manua
 - Data files are shared by both languages, so checks stay language-independent. When students must read text from the data (like encrypted notes), provide both languages in it (e.g. `notes["en"]`, `notes["de"]`) and make the check cover both.
 - Rooms are discovered with `import.meta.glob` (`src/rooms/index.ts`). Adding a room means adding a folder, with no engine changes. Room titles and all in-room text come from manifests, never from the locale files.
 - Check types (`check.type`); every one compares a salted PBKDF2 hash, so plaintext answers never go in the bundle:
-  - `answer`: typed text, normalized per `mode` (`caseless`/`exact`/`number`).
+  - `answer`: typed text, normalized per `mode` (`caseless`/`exact`/`number`). With `choices` (2–9 DE/EN labels) the team ticks boxes instead, and the answer is the ticked numbers in ascending order without separators (`"245"`, also in solutions.json); use it for "which of these hold" finals, and keep the labels short (`Claim 1`) when the content lives in a clue.
+  - After two wrong guesses at a typed answer, tick boxes or a code lock, each further one makes that player wait 5, 10, 20, then 30 seconds (`src/ui/cooldown.ts`), so trying every combination of a few options takes longer than working them out. Code checks (`python`, `sql`) have no wait.
   - `python`: after the student's code runs, `expr` is evaluated in its namespace and compared as canonical JSON.
   - `sql`: the last statement's rows, with column names ignored and floats rounded; sorted unless `ordered`.
   - Results that aren't exact (forecasts) use a `python` check whose `expr` calls a grader function defined in the puzzle's data file, e.g. `_supply_check(mae_chief, mae_sarima, jan_2026)` in `ts-nordlys`: it prints what is wrong (in both languages) and returns a fixed string such as `"approved"`, which is what gets hashed.

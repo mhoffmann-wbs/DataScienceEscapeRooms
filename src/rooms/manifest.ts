@@ -11,8 +11,16 @@ const puzzleId = z.string().regex(/^[a-z0-9-]{1,40}$/);
 const clueId = puzzleId;
 
 export const checkSchema = z.discriminatedUnion('type', [
-  /** A typed answer (code, name, number). */
-  z.object({ type: z.literal('answer'), mode: z.enum(['caseless', 'exact', 'number']).default('caseless'), hash }),
+  /**
+   * A typed answer (code, name, number). With `choices`, the team ticks boxes instead of typing, and the
+   * answer is the ticked numbers (1-based) in ascending order without separators, e.g. "245".
+   */
+  z.object({
+    type: z.literal('answer'),
+    mode: z.enum(['caseless', 'exact', 'number']).default('caseless'),
+    choices: z.array(localized).min(2).max(9).optional(),
+    hash,
+  }),
   /** After the student's code runs, `expr` is evaluated in its namespace and its JSON compared. */
   z.object({ type: z.literal('python'), expr: z.string().min(1), hash }),
   /** The student's query result (last statement) is compared; column names are ignored. */

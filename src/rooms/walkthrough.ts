@@ -141,7 +141,9 @@ export function renderWalkthrough(roomId: string, manifest: Manifest, lang: Lang
 
     if (p.check.type === 'answer') {
       if (typeof s.solution !== 'string') out.push(`**${t.solution}:**`, fence(s.solution.code, p.workspace));
-      out.push(`**${t.answer}:** \`${answerOf(s.solution)}\``);
+      const ticks = p.check.choices;
+      const ticked = ticks ? ` (${[...answerOf(s.solution)].map((n) => tr(ticks[Number(n) - 1]!)).join(', ')})` : '';
+      out.push(`**${t.answer}:** \`${answerOf(s.solution)}\`${ticked}`);
     } else {
       out.push(`**${t.solution}:**`, fence(answerOf(s.solution), p.workspace));
       const what = p.check.type === 'python' ? `\`${p.check.expr}\`` : `${t.sqlRows}, ${p.check.ordered ? t.sqlOrdered : t.sqlUnordered}`;

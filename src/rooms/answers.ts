@@ -12,6 +12,15 @@ export function normalizeAnswer(input: string, mode: AnswerMode): string {
   return Number.isFinite(n) ? String(n) : s.toLowerCase();
 }
 
+/** The answer of a tick-box check: the ticked choices' 1-based numbers in ascending order, e.g. "245". */
+export const choicesAnswer = (ticked: Iterable<number>): string => [...new Set(ticked)].sort((a, b) => a - b).map((i) => i + 1).join('');
+
+/** Whether `answer` is a valid tick-box answer for `count` choices: at least one, each once, ascending. */
+export function isChoicesAnswer(answer: string, count: number): boolean {
+  const nums = [...answer].map(Number);
+  return nums.length > 0 && nums.every((n, i) => Number.isInteger(n) && n >= 1 && n <= count && (i === 0 || n > nums[i - 1]!));
+}
+
 export type SqlValue = number | string | null | Uint8Array;
 
 /**

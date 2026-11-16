@@ -337,7 +337,7 @@ JOIN funnel AS f ON f.channel = s.channel;
 
 > Das Deck ist offen, die E-Mail an Nordwind Ventures halb geschrieben. Lena schaut euch über die Schulter: „Welche meiner sechs Behauptungen kann ich behalten?“
 >
-> Prüft jede Behauptung mit Zahlen, die so gezählt sind, wie Kim sie definiert hat. Gebt die Nummern der Behauptungen ein, die stimmen, aufsteigend und ohne Leerzeichen.
+> Prüft jede Behauptung mit Zahlen, die so gezählt sind, wie Kim sie definiert hat. Kreuzt die Behauptungen an, die stimmen.
 >
 > Ihr könnt die Datenbank hier weiter abfragen.
 
@@ -406,13 +406,13 @@ FROM claims
 WHERE holds;
 ```
 
-**Antwort:** `245`
+**Antwort:** `245` (Behauptung 2, Behauptung 4, Behauptung 5)
 
 **Hinweise:**
 
 1. Die Behauptungen stehen auf dem großen Bildschirm in der Pitch-Ecke. Fünf davon betreffen Zahlen, die ihr an den anderen Stationen gefunden habt. Behauptung 6 ist der Churn: Die E-Mail der Investorin am Drucker sagt, wie Nordwind ihn definiert.
 2. Für den Churn nehmt ihr die Kunden, die im September aktiv waren, und schaut für jeden nach, ob er im Oktober aktiv war: eine CTE aktiver Kunden-Monate, mit sich selbst verbunden, `FROM active AS s LEFT JOIN active AS o ON o.customer_id = s.customer_id AND o.month = '2026-10' WHERE s.month = '2026-09'`; wer `o.customer_id IS NULL` hat, ist abgewandert. Eine Behauptung stimmt nur, wenn ihre Zahl genau die ist, die die Definitionen ergeben.
-3. Behauptung 1: 314 aktive Kunden, nicht 332. Behauptung 2: 658 von 1.020 = 64,5 %, stimmt. Behauptung 3: August und September hielten nur 20 % und 24 %. Behauptung 4: Der Mittelwert ist 63,87 €, stimmt (der Median ist 39,33 €). Behauptung 5: Die CAC von FREEBOX ist 24,66 €, die günstigste, stimmt (ein Stammkunde daraus kostet 216,00 €). Behauptung 6: 105 der 264 im September aktiven Kunden waren im Oktober nicht aktiv, 39,8 %. Die Antwort ist 245.
+3. Behauptung 1: 314 aktive Kunden, nicht 332. Behauptung 2: 658 von 1.020 = 64,5 %, stimmt. Behauptung 3: August und September hielten nur 20 % und 24 %. Behauptung 4: Der Mittelwert ist 63,87 €, stimmt (der Median ist 39,33 €). Behauptung 5: Die CAC von FREEBOX ist 24,66 €, die günstigste, stimmt (ein Stammkunde daraus kostet 216,00 €). Behauptung 6: 105 der 264 im September aktiven Kunden waren im Oktober nicht aktiv, 39,8 %. Kreuzt die Behauptungen 2, 4 und 5 an.
 
 ## Hinweise im Raum
 

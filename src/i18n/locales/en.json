@@ -228,7 +228,10 @@
     "diffLabel_one": "{{count}} changed line compared with the original",
     "diffLabel_other": "{{count}} changed lines compared with the original",
     "diffGap_one": "⋯ {{count}} unchanged line",
-    "diffGap_other": "⋯ {{count}} unchanged lines"
+    "diffGap_other": "⋯ {{count}} unchanged lines",
+    "choicesLabel": "Tick everything that applies",
+    "cooldown_one": "Wait {{count}} second before the next try.",
+    "cooldown_other": "Wait {{count}} seconds before the next try."
   },
   "debrief": {
     "open": "Debrief",

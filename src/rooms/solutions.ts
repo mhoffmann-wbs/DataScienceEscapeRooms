@@ -1,7 +1,7 @@
 import type { PyodideAPI } from 'pyodide';
 import type { SqlJsStatic } from 'sql.js';
 // Explicit .ts extensions: this module also runs directly under Node (scripts/hash-answer.ts).
-import { canonicalRows, hashAnswer, normalizeAnswer } from './answers.ts';
+import { canonicalRows, hashAnswer, isChoicesAnswer, normalizeAnswer } from './answers.ts';
 import { lockKey, type Manifest, type Puzzle } from './manifest.ts';
 import { runPython } from '../runners/pythonCore.ts';
 import { runSql } from '../runners/sqlCore.ts';
@@ -34,6 +34,8 @@ export async function canonicalSolution(puzzle: Puzzle, solution: ReferenceSolut
   solution = solutionText(solution);
   switch (puzzle.check.type) {
     case 'answer':
+      if (puzzle.check.choices && !isChoicesAnswer(solution, puzzle.check.choices.length))
+        throw new Error(`${puzzle.id}: a tick-box answer is the ticked numbers in ascending order (e.g. "245"), not ${solution}`);
       return normalizeAnswer(solution, puzzle.check.mode);
     case 'python': {
       const out = await runPython(engines.py, solution, data, puzzle.check.expr);
