@@ -3,8 +3,8 @@ import { ROOMS } from './index';
 import { DOORS, scenariosAt } from './doors';
 
 describe('scenariosAt', () => {
-  it('lists the rooms at the Python door easiest first, Quarantine before Market Day', () => {
-    expect(scenariosAt('python').flatMap((s) => (s.roomId ? [s.roomId] : []))).toEqual(['python-lab', 'pandas-market', 'python-debug', 'python-docs']);
+  it('lists the rooms at the Python door easiest first, Quarantine before Market Day, The Inherited Ledger last', () => {
+    expect(scenariosAt('python').flatMap((s) => (s.roomId ? [s.roomId] : []))).toEqual(['python-lab', 'pandas-market', 'python-debug', 'python-docs', 'pandas-ledger']);
   });
 
   it('lists the rooms at the SQL door easiest first: The Blue Index, The Last Show, Night Train', () => {

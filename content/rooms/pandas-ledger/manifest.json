@@ -1,0 +1,645 @@
+{
+  "version": 1,
+  "salt": "b7e41d09c3a85f62",
+  "title": {
+    "en": "The Inherited Ledger",
+    "de": "Das geerbte Inventar"
+  },
+  "category": "python",
+  "difficulty": "intermediate",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas"
+    ],
+    "practises": {
+      "en": "Data quality before any analysis: dtypes and `info()`, missing values and when to drop or fill them, duplicates that aren't exact, mixed date formats, numbers stored as text, impossible values, and merges that multiply rows.",
+      "de": "Datenqualität vor jeder Analyse: Datentypen und `info()`, fehlende Werte und wann man sie löscht oder füllt, Duplikate, die nicht exakt gleich sind, gemischte Datumsformate, Zahlen als Text, unmögliche Werte und Merges, die Zeilen vervielfachen."
+    },
+    "story": {
+      "en": "A museum merged three old inventory systems, and the insurer counts one painting fewer than the museum does; audit the data before the inspector arrives.",
+      "de": "Ein Museum hat drei alte Inventarsysteme zusammengeführt, und die Versicherung zählt ein Gemälde weniger als das Museum; prüft die Daten, bevor der Prüfer kommt."
+    }
+  },
+  "intro": {
+    "en": "Monday, 7:15, Wendeburg City Museum. At 9:00 Mr Haverkamp, the inspector from Nordstern Art Insurance, arrives for the annual count. His schedule lists 140 paintings. Dr Sommerfeld, the director, is certain the museum owns one more, and an uninsured painting is exactly what an inspector should never find first.\n\nOver the weekend Jonas, the intern, merged the museum's three old inventory systems into one register: the card catalogue of the founding collection, typed up by volunteers in 1998; the Access database the museum used from 1990 to 2015; and the web collection system it has used since 2016. He pasted them one under the other, exactly as they were, and went home proud.\n\nAudit the register before the inspector arrives. This room loads Python with pandas: the first puzzle you open takes a moment.",
+    "de": "Montag, 7:15 Uhr, Städtisches Museum Wendeburg. Um 9:00 Uhr kommt Herr Haverkamp, der Prüfer der Nordstern Kunstversicherung, zur jährlichen Zählung. Seine Liste führt 140 Gemälde. Dr. Sommerfeld, die Direktorin, ist sicher, dass das Museum eins mehr besitzt, und ein unversichertes Gemälde ist genau das, was ein Prüfer nie als Erster finden sollte.\n\nÜbers Wochenende hat Jonas, der Praktikant, die drei alten Inventarsysteme des Museums zu einem Register zusammengeführt: den Zettelkatalog der Gründungssammlung, 1998 von Ehrenamtlichen abgetippt; die Access-Datenbank, die das Museum von 1990 bis 2015 benutzt hat; und das Web-Sammlungssystem, das es seit 2016 benutzt. Er hat sie einfach untereinander kopiert, genau so, wie sie waren, und ist stolz nach Hause gegangen.\n\nNehmt euch das Register vor, bevor der Prüfer kommt. Dieser Raum lädt Python mit pandas: Das erste Rätsel, das ihr öffnet, braucht einen Moment."
+  },
+  "packages": [
+    "pandas"
+  ],
+  "puzzles": [
+    {
+      "id": "stocktake",
+      "title": {
+        "en": "Jonas's laptop",
+        "de": "Jonas' Laptop"
+      },
+      "text": {
+        "en": "Jonas's laptop is still open on his desk, with the register he built: `register.csv`, one row per entry from any of the three systems, and a column `system` that says which one (`cards`, `access` or `web`). Before anyone cleans anything: what did pandas make of it?\n\n1. Store the columns that should hold numbers (years, sizes, money) but that pandas read as text, as a list `text_cols`.\n2. Store the number of rows that aren't paintings at all, with neither an artist nor a title, as `blank_rows`.\n3. Store the number of rows with a width or height that no painting can have as `bad_sizes`.\n4. A tempting shortcut is to throw out every row with a gap. Store how many rows `register.dropna()` would keep as `survivors`.",
+        "de": "Jonas' Laptop steht noch offen auf seinem Schreibtisch, mit dem Register, das er gebaut hat: `register.csv`, eine Zeile pro Eintrag aus einem der drei Systeme, und eine Spalte `system`, die sagt, aus welchem (`cards`, `access` oder `web`). Bevor irgendwer etwas bereinigt: Was hat pandas daraus gemacht?\n\n1. Speichert die Spalten, die Zahlen enthalten sollten (Jahre, Maße, Geld), die pandas aber als Text gelesen hat, als Liste `text_cols`.\n2. Speichert die Zahl der Zeilen, die gar keine Gemälde sind, ohne Künstler und ohne Titel, als `blank_rows`.\n3. Speichert die Zahl der Zeilen mit einer Breite oder Höhe, die kein Gemälde haben kann, als `bad_sizes`.\n4. Eine verlockende Abkürzung ist, jede Zeile mit einer Lücke wegzuwerfen. Speichert, wie viele Zeilen `register.dropna()` übrig ließe, als `survivors`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nprint(register.head())\n\ntext_cols = []      # columns that should hold numbers but were read as text\nblank_rows = None   # rows with neither an artist nor a title\nbad_sizes = None    # rows with a width or height no painting can have\nsurvivors = None    # rows that register.dropna() would keep\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nprint(register.head())\n\ntext_cols = []      # Spalten, die Zahlen enthalten sollten, aber als Text gelesen wurden\nblank_rows = None   # Zeilen ohne Künstler und ohne Titel\nbad_sizes = None    # Zeilen mit einer Breite oder Höhe, die kein Gemälde haben kann\nsurvivors = None    # Zeilen, die register.dropna() übrig ließe\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "[sorted(text_cols), int(blank_rows), int(bad_sizes), int(survivors)]",
+        "hash": "9cca73698f0aede3a4fc4cc9c0302a1df4336c7118a500832a825425f9e81ac9"
+      },
+      "practises": {
+        "en": "A first look at a new table: `info()` and dtypes, a number column that turned into text, missing values per column and per row, impossible values, and why `dropna()` on everything throws away most of the data.",
+        "de": "Ein erster Blick auf eine neue Tabelle: `info()` und Datentypen, eine Zahlenspalte, die zu Text wurde, fehlende Werte pro Spalte und pro Zeile, unmögliche Werte, und warum `dropna()` auf alles den Großteil der Daten wegwirft."
+      },
+      "hints": [
+        {
+          "en": "`register.info()` shows each column's dtype and how many values it really has. A column of numbers with a single `\"60 cm\"` in it is read as text.",
+          "de": "`register.info()` zeigt den Datentyp jeder Spalte und wie viele Werte sie wirklich hat. Eine Zahlenspalte mit einem einzigen `\"60 cm\"` darin wird als Text gelesen."
+        },
+        {
+          "en": "`register[[\"artist\", \"title\"]].isna().all(axis=1)` is True where both are missing. `pd.to_numeric(register[\"height_cm\"], errors=\"coerce\")` turns what it can into numbers and the rest into NaN; a size of zero or less can't be right.",
+          "de": "`register[[\"artist\", \"title\"]].isna().all(axis=1)` ist True, wo beides fehlt. `pd.to_numeric(register[\"height_cm\"], errors=\"coerce\")` macht aus allem, was geht, Zahlen und aus dem Rest NaN; ein Maß von null oder weniger kann nicht stimmen."
+        },
+        {
+          "en": "`text_cols = [\"height_cm\", \"value\"]`, `blank_rows = register[[\"artist\", \"title\"]].isna().all(axis=1).sum()`, `h = pd.to_numeric(register[\"height_cm\"], errors=\"coerce\")`, `bad_sizes = ((register[\"width_cm\"] <= 0) | (h <= 0)).sum()` and `survivors = len(register.dropna())`.",
+          "de": "`text_cols = [\"height_cm\", \"value\"]`, `blank_rows = register[[\"artist\", \"title\"]].isna().all(axis=1).sum()`, `h = pd.to_numeric(register[\"height_cm\"], errors=\"coerce\")`, `bad_sizes = ((register[\"width_cm\"] <= 0) | (h <= 0)).sum()` und `survivors = len(register.dropna())`."
+        }
+      ],
+      "reveal": {
+        "en": "The register has 168 rows. `value` and `height_cm` are text, so nothing can add them up yet. **9** rows are blank cards, typed up from empty or torn cards, and **4** rows have a width or height of zero or less. `dropna()` would keep only **56** rows: most gaps are in `note`, which nobody needs for a count. Whether a gap matters depends on the column, not on the row.",
+        "de": "Das Register hat 168 Zeilen. `value` und `height_cm` sind Text, also kann noch nichts sie addieren. **9** Zeilen sind leere Karten, abgetippt von leeren oder zerrissenen Karteikarten, und **4** Zeilen haben eine Breite oder Höhe von null oder weniger. `dropna()` ließe nur **56** Zeilen übrig: Die meisten Lücken stecken in `note`, und die braucht niemand zum Zählen. Ob eine Lücke zählt, hängt an der Spalte, nicht an der Zeile."
+      }
+    },
+    {
+      "id": "valuations",
+      "title": {
+        "en": "The old Access computer",
+        "de": "Der alte Access-Rechner"
+      },
+      "text": {
+        "en": "The archive's beige computer still runs the Access database, and the museum's valuations have passed through it for years. In the register, `value` is text, and each system wrote money its own way. What is each system's share of the collection worth?\n\nTurn `value` into numbers, in euros, as a new column `register[\"value_eur\"]`, with NaN where there is no valuation. Store the total per system as `by_system` (a Series indexed by `system`) and the number of rows without a valuation as `n_unvalued`.",
+        "de": "Auf dem beigen Rechner im Archiv läuft noch die Access-Datenbank, und die Schätzwerte des Museums sind jahrelang durch sie gegangen. Im Register ist `value` Text, und jedes System hat Geld auf seine eigene Art geschrieben. Was ist der Teil der Sammlung in jedem System wert?\n\nMacht aus `value` Zahlen in Euro, als neue Spalte `register[\"value_eur\"]`, mit NaN, wo es keinen Schätzwert gibt. Speichert die Summe pro System als `by_system` (eine Series mit `system` als Index) und die Zahl der Zeilen ohne Schätzwert als `n_unvalued`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nfor system in [\"cards\", \"access\", \"web\"]:\n    print(system, register.loc[register[\"system\"] == system, \"value\"].unique()[:8])\n\n# register[\"value_eur\"] = ...   (euros as numbers, NaN where there is no valuation)\n\nby_system = None    # total valuation per system\nn_unvalued = None   # rows without a valuation\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nfor system in [\"cards\", \"access\", \"web\"]:\n    print(system, register.loc[register[\"system\"] == system, \"value\"].unique()[:8])\n\n# register[\"value_eur\"] = ...   (Euro als Zahlen, NaN, wo es keinen Schätzwert gibt)\n\nby_system = None    # Summe der Schätzwerte pro System\nn_unvalued = None   # Zeilen ohne Schätzwert\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "[round(float(by_system[s])) for s in [\"access\", \"cards\", \"web\"]] + [int(n_unvalued)]",
+        "hash": "3649c6b2911a85c20e6ae6f112e69202b129e545c90486023c52d04ce2c91830"
+      },
+      "practises": {
+        "en": "Numbers stored as text: currency signs, German and English thousands and decimal separators in one column, words for \"no value\", `pd.to_numeric(errors=\"coerce\")`, and a cleaning rule per source with `.loc` and a mask.",
+        "de": "Zahlen, die als Text gespeichert sind: Währungszeichen, deutsche und englische Tausender- und Dezimaltrennzeichen in einer Spalte, Wörter für „kein Wert“, `pd.to_numeric(errors=\"coerce\")` und eine Bereinigungsregel pro Quelle mit `.loc` und einer Maske."
+      },
+      "hints": [
+        {
+          "en": "Print a handful of values from each system. Look at what separates the thousands, what separates the cents, and what stands for \"no valuation\". One rule for all three systems gets at least one of them wrong, without any error.",
+          "de": "Gebt ein paar Werte aus jedem System aus. Schaut, was die Tausender trennt, was die Cent trennt und was für „kein Schätzwert“ steht. Eine Regel für alle drei Systeme macht mindestens eins davon falsch, ganz ohne Fehlermeldung."
+        },
+        {
+          "en": "Clean each system with its own rule: `cards = register[\"system\"] == \"cards\"`, then `register.loc[cards, \"value_eur\"] = pd.to_numeric(…, errors=\"coerce\")`. `errors=\"coerce\"` turns `k. A.`, empty cells and `n/a` into NaN.",
+          "de": "Bereinigt jedes System mit seiner eigenen Regel: `cards = register[\"system\"] == \"cards\"`, dann `register.loc[cards, \"value_eur\"] = pd.to_numeric(…, errors=\"coerce\")`. `errors=\"coerce\"` macht aus `k. A.`, leeren Zellen und `n/a` NaN."
+        },
+        {
+          "en": "Cards: `.str.replace(\" €\", \"\").str.replace(\".\", \"\").str.replace(\",\", \".\")`. Access: `.str.replace(\",\", \".\")`. Web: `.str.replace(\",\", \"\")`. Then `by_system = register.groupby(\"system\")[\"value_eur\"].sum()` and `n_unvalued = register[\"value_eur\"].isna().sum()`.",
+          "de": "Karten: `.str.replace(\" €\", \"\").str.replace(\".\", \"\").str.replace(\",\", \".\")`. Access: `.str.replace(\",\", \".\")`. Web: `.str.replace(\",\", \"\")`. Dann `by_system = register.groupby(\"system\")[\"value_eur\"].sum()` und `n_unvalued = register[\"value_eur\"].isna().sum()`."
+        }
+      ],
+      "reveal": {
+        "en": "The card catalogue's rows add up to **€768,210**, the Access database's to €479,174 and the web system's to €422,732. **26** rows have no valuation. `8.450,50 €` and `8,450.50` are the same amount; read with the wrong rule, one of them silently becomes €8.45.",
+        "de": "Die Zeilen des Zettelkatalogs ergeben **768.210 €**, die der Access-Datenbank 479.174 € und die des Websystems 422.732 €. **26** Zeilen haben keinen Schätzwert. `8.450,50 €` und `8,450.50` sind derselbe Betrag; mit der falschen Regel gelesen, wird einer davon stillschweigend zu 8,45 €."
+      }
+    },
+    {
+      "id": "dates",
+      "title": {
+        "en": "The accession books",
+        "de": "Die Eingangsbücher"
+      },
+      "text": {
+        "en": "Every painting that came into the museum was entered in the accession books on this desk, and each system copied the date of acquisition its own way. Some dates in the register can't be right. How many?\n\n1. Turn `acquired` into real dates, as a new column `register[\"acquired_on\"]`. A date that can't be read becomes NaT.\n2. Store the number of rows that have a date written down that can't be read as `n_unreadable`.\n3. Store the number of rows whose date says the museum acquired the painting before the museum existed as `n_before`.",
+        "de": "Jedes Gemälde, das ins Museum kam, wurde in die Eingangsbücher auf diesem Pult eingetragen, und jedes System hat das Erwerbsdatum auf seine eigene Art übernommen. Manche Daten im Register können nicht stimmen. Wie viele?\n\n1. Macht aus `acquired` echte Daten, als neue Spalte `register[\"acquired_on\"]`. Ein Datum, das sich nicht lesen lässt, wird NaT.\n2. Speichert die Zahl der Zeilen, in denen ein Datum steht, das sich nicht lesen lässt, als `n_unreadable`.\n3. Speichert die Zahl der Zeilen, deren Datum behauptet, das Museum habe das Gemälde erworben, bevor es das Museum gab, als `n_before`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nprint(register.groupby(\"system\")[\"acquired\"].head(3))\n\n# register[\"acquired_on\"] = ...   (real dates, NaT where a date can't be read)\n\nn_unreadable = None   # rows with a date written down that can't be read\nn_before = None       # rows dated before the museum existed\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nprint(register.groupby(\"system\")[\"acquired\"].head(3))\n\n# register[\"acquired_on\"] = ...   (echte Daten, NaT, wo sich ein Datum nicht lesen lässt)\n\nn_unreadable = None   # Zeilen mit einem Datum, das sich nicht lesen lässt\nn_before = None       # Zeilen mit einem Datum vor der Gründung des Museums\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "[int(n_unreadable), int(n_before)]",
+        "hash": "094fd5f86e43260aa8e724edd47e37c485effc2d8bb9e746a4b014f0389dac7a"
+      },
+      "practises": {
+        "en": "Mixed date formats: `pd.to_datetime` with an explicit `format=` per source instead of letting pandas guess (day and month swap without an error), `errors=\"coerce\"`, telling unreadable dates from missing ones, and impossible values found by comparing with a known date.",
+        "de": "Gemischte Datumsformate: `pd.to_datetime` mit einem ausdrücklichen `format=` pro Quelle, statt pandas raten zu lassen (Tag und Monat tauschen ohne Fehlermeldung), `errors=\"coerce\"`, unlesbare Daten von fehlenden unterscheiden, und unmögliche Werte durch den Vergleich mit einem bekannten Datum finden."
+      },
+      "clues": [
+        "plaque",
+        "it-memo"
+      ],
+      "hints": [
+        {
+          "en": "The founding date is on the bronze plaque in the entrance hall, and IT left a memo by the old computer in the archive. `pd.to_datetime(…, format=…, errors=\"coerce\")` reads one format and turns everything else into NaT.",
+          "de": "Das Gründungsdatum steht auf der Bronzetafel in der Eingangshalle, und die IT hat ein Memo beim alten Rechner im Archiv hinterlassen. `pd.to_datetime(…, format=…, errors=\"coerce\")` liest ein Format und macht aus allem anderen NaT."
+        },
+        {
+          "en": "Parse each system with its own format: `rows = register[\"system\"] == \"cards\"`, then `register.loc[rows, \"acquired_on\"] = pd.to_datetime(register.loc[rows, \"acquired\"], format=\"%d.%m.%Y\", errors=\"coerce\")`. A date that is NaT although `acquired` isn't empty couldn't be read: `register[\"acquired_on\"].isna() & register[\"acquired\"].notna()`.",
+          "de": "Lest jedes System mit seinem eigenen Format: `rows = register[\"system\"] == \"cards\"`, dann `register.loc[rows, \"acquired_on\"] = pd.to_datetime(register.loc[rows, \"acquired\"], format=\"%d.%m.%Y\", errors=\"coerce\")`. Ein Datum, das NaT ist, obwohl `acquired` nicht leer ist, ließ sich nicht lesen: `register[\"acquired_on\"].isna() & register[\"acquired\"].notna()`."
+        },
+        {
+          "en": "Start with `register[\"acquired_on\"] = pd.NaT` and fill it per system: cards `\"%d.%m.%Y\"`, Access `\"%m/%d/%Y\"`, web `\"%Y-%m-%d\"`. Then `n_before = (register[\"acquired_on\"] < pd.Timestamp(\"1903-10-14\")).sum()`.",
+          "de": "Beginnt mit `register[\"acquired_on\"] = pd.NaT` und füllt die Spalte pro System: Karten `\"%d.%m.%Y\"`, Access `\"%m/%d/%Y\"`, Web `\"%Y-%m-%d\"`. Dann `n_before = (register[\"acquired_on\"] < pd.Timestamp(\"1903-10-14\")).sum()`."
+        }
+      ],
+      "reveal": {
+        "en": "**5** dates can't be read at all (`um 1920`, `Schenkung 1931`, `unbekannt` …): they stay NaT and go on the registrar's list. **6** rows say the museum bought a painting before it existed; mostly someone typed a year from the painting's own history into the wrong field. Those dates are wrong, but the paintings are real: blank the date, don't drop the painting.\n\nRead without a format, pandas would have guessed: the founder's gifts of November 1903 turn into March, and the count moves without a single error.",
+        "de": "**5** Daten lassen sich gar nicht lesen (`um 1920`, `Schenkung 1931`, `unbekannt` …): Sie bleiben NaT und kommen auf die Liste der Registrarin. **6** Zeilen behaupten, das Museum habe ein Gemälde gekauft, bevor es das Museum gab; meist hat jemand ein Jahr aus der Geschichte des Bildes ins falsche Feld getippt. Diese Daten sind falsch, die Gemälde aber echt: Leert das Datum, werft nicht das Gemälde weg.\n\nOhne Format gelesen hätte pandas geraten: Die Schenkungen des Gründers vom November 1903 werden zu März, und die Zahl verschiebt sich ohne eine einzige Fehlermeldung."
+      }
+    },
+    {
+      "id": "twins",
+      "title": {
+        "en": "The depot racks",
+        "de": "Die Depotregale"
+      },
+      "text": {
+        "en": "In the depot every painting hangs on a sliding rack, exactly once. In the register, some of them turn up two or three times: entered again when a newer system came in, typed by someone else. How many different paintings does the register describe?\n\nBuild `paintings`, a table with one row per painting and the columns of the register, and store how many there are as `n_paintings`.",
+        "de": "Im Depot hängt jedes Gemälde an einem Schiebegitter, genau einmal. Im Register tauchen manche zwei- oder dreimal auf: neu eingetragen, als ein neueres System kam, von jemand anderem getippt. Wie viele verschiedene Gemälde beschreibt das Register?\n\nBaut `paintings`, eine Tabelle mit einer Zeile pro Gemälde und den Spalten des Registers, und speichert, wie viele es sind, als `n_paintings`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nprint(len(register), \"rows\")\nprint(register.sort_values(\"title\")[[\"system\", \"artist\", \"title\", \"year\"]].head(20))\n\npaintings = None     # one row per painting\nn_paintings = None   # how many paintings that is\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nprint(len(register), \"Zeilen\")\nprint(register.sort_values(\"title\")[[\"system\", \"artist\", \"title\", \"year\"]].head(20))\n\npaintings = None     # eine Zeile pro Gemälde\nn_paintings = None   # wie viele Gemälde das sind\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "_twins_check(paintings, n_paintings)",
+        "hash": "762f88b06662ae80dadcdb48c5725cc7ec9f5017a67fe2c0d8d5ae33b67ec56a"
+      },
+      "practises": {
+        "en": "Duplicates that aren't exact: a clean key with `.str.strip()`, `.str.casefold()`, collapsing inner spaces with a regular expression and removing accents with `.str.normalize(\"NFKD\")`; `duplicated(keep=False)` to look before `drop_duplicates(subset=…)`; and choosing the key so that real look-alikes survive.",
+        "de": "Duplikate, die nicht exakt gleich sind: ein sauberer Schlüssel mit `.str.strip()`, `.str.casefold()`, mehrfachen Leerzeichen per regulärem Ausdruck und Akzenten per `.str.normalize(\"NFKD\")`; `duplicated(keep=False)`, um hinzuschauen, bevor `drop_duplicates(subset=…)` löscht; und den Schlüssel so wählen, dass echte Doppelgänger erhalten bleiben."
+      },
+      "clues": [
+        "registrar-rule"
+      ],
+      "uses": [
+        "stocktake"
+      ],
+      "hints": [
+        {
+          "en": "The registrar's rule hangs framed in her office. Compare rows that look alike, e.g. `register[register[\"title\"].str.contains(\"Werft\", case=False, na=False)]`: what differs between them?",
+          "de": "Die Regel der Registrarin hängt gerahmt in ihrem Büro. Vergleicht Zeilen, die sich ähneln, z. B. `register[register[\"title\"].str.contains(\"Werft\", case=False, na=False)]`: Was unterscheidet sie?"
+        },
+        {
+          "en": "Make clean keys for artist and title: `.str.strip()`, `.str.casefold()`, `.str.replace(r\"\\s+\", \" \", regex=True)`, and for accents `.str.normalize(\"NFKD\").str.encode(\"ascii\", \"ignore\").str.decode(\"ascii\")`. Blank rows aren't paintings, and `drop_duplicates` would keep one of them.",
+          "de": "Baut saubere Schlüssel für Künstler und Titel: `.str.strip()`, `.str.casefold()`, `.str.replace(r\"\\s+\", \" \", regex=True)` und für Akzente `.str.normalize(\"NFKD\").str.encode(\"ascii\", \"ignore\").str.decode(\"ascii\")`. Leere Zeilen sind keine Gemälde, und `drop_duplicates` würde eine davon behalten."
+        },
+        {
+          "en": "`paintings = register.dropna(subset=[\"title\"]).copy()`, then `paintings[\"artist_key\"] = …` and `paintings[\"title_key\"] = …` with all four steps, `paintings = paintings.drop_duplicates(subset=[\"artist_key\", \"title_key\", \"year\"])` and `n_paintings = len(paintings)`.",
+          "de": "`paintings = register.dropna(subset=[\"title\"]).copy()`, dann `paintings[\"artist_key\"] = …` und `paintings[\"title_key\"] = …` mit allen vier Schritten, `paintings = paintings.drop_duplicates(subset=[\"artist_key\", \"title_key\", \"year\"])` und `n_paintings = len(paintings)`."
+        }
+      ],
+      "reveal": {
+        "en": "The register describes **141** paintings. 18 rows were second entries of a painting already listed, spelled differently: in capitals, with stray spaces, or without the accents a 1950s typewriter didn't have. And the museum really does own four pairs of paintings with the same artist and the same title, painted in different years: a key without the year would have merged them.",
+        "de": "Das Register beschreibt **141** Gemälde. 18 Zeilen waren zweite Einträge eines schon verzeichneten Gemäldes, anders geschrieben: in Großbuchstaben, mit überzähligen Leerzeichen oder ohne die Akzente, die eine Schreibmaschine aus den 1950ern nicht hatte. Und das Museum besitzt wirklich vier Paare von Gemälden mit demselben Künstler und demselben Titel, in verschiedenen Jahren gemalt: Ein Schlüssel ohne Jahr hätte sie zusammengelegt."
+      }
+    },
+    {
+      "id": "gaps",
+      "title": {
+        "en": "The card catalogue",
+        "de": "Der Zettelkatalog"
+      },
+      "text": {
+        "en": "The oak card catalogue holds the founding collection, the paintings that came to the museum before 1990. They have their own insurance policy, and Mr Haverkamp wants a single number for it. Some cards have no valuation, and a painting without a valuation is still a painting, not a painting worth nothing.\n\nStore the sum the founding collection's policy must cover, in euros, as `sum_insured`.",
+        "de": "Der Zettelkatalog aus Eiche enthält die Gründungssammlung, die Gemälde, die vor 1990 ins Museum kamen. Sie haben ihre eigene Versicherungspolice, und Herr Haverkamp will dafür eine einzige Zahl. Manche Karten haben keinen Schätzwert, und ein Gemälde ohne Schätzwert ist trotzdem ein Gemälde, keins, das nichts wert ist.\n\nSpeichert die Summe, die die Police der Gründungssammlung decken muss, in Euro, als `sum_insured`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\n\nsum_insured = None   # what the founding collection's policy must cover, in euros\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\n\nsum_insured = None   # was die Police der Gründungssammlung decken muss, in Euro\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "round(float(sum_insured))",
+        "hash": "280fbb061a2383d9673f81d09a22077c0f66c40e27a32f78b709ea4b66381589"
+      },
+      "practises": {
+        "en": "Missing values: drop or fill? Dropping only the rows that aren't data (`dropna(subset=…)`), filling a gap with the median of its group (`groupby(…).transform(\"median\")`), a fallback for groups with nothing to fill from, and how `sum()` silently skips NaN.",
+        "de": "Fehlende Werte: löschen oder füllen? Nur die Zeilen löschen, die keine Daten sind (`dropna(subset=…)`), eine Lücke mit dem Median ihrer Gruppe füllen (`groupby(…).transform(\"median\")`), ein Ersatzwert für Gruppen, aus denen sich nichts füllen lässt, und wie `sum()` NaN stillschweigend überspringt."
+      },
+      "clues": [
+        "conditions"
+      ],
+      "uses": [
+        "valuations",
+        "stocktake"
+      ],
+      "hints": [
+        {
+          "en": "The insurer's conditions are in the blue binder in the meeting room. The card catalogue writes money the way it does at the old Access computer.",
+          "de": "Die Bedingungen der Versicherung stehen im blauen Ordner im Besprechungsraum. Der Zettelkatalog schreibt Geld so wie beim alten Access-Rechner."
+        },
+        {
+          "en": "Keep the card catalogue's rows that are paintings: `dropna(subset=[\"title\"])` drops just the blank cards, not every row with an empty `note`. Turn `value` into numbers, then `cards.groupby(\"artist\")[\"value_eur\"].transform(\"median\")` gives every row the median of its artist.",
+          "de": "Behaltet die Zeilen des Zettelkatalogs, die Gemälde sind: `dropna(subset=[\"title\"])` löscht nur die leeren Karten, nicht jede Zeile mit leerer `note`. Macht aus `value` Zahlen, dann gibt `cards.groupby(\"artist\")[\"value_eur\"].transform(\"median\")` jeder Zeile den Median ihres Künstlers."
+        },
+        {
+          "en": "`cards = register[register[\"system\"] == \"cards\"].dropna(subset=[\"title\"]).copy()`, the values as at the Access computer, then `sum_insured = cards[\"value_eur\"].fillna(median_by_artist).fillna(5000).sum()`.",
+          "de": "`cards = register[register[\"system\"] == \"cards\"].dropna(subset=[\"title\"]).copy()`, die Werte wie beim Access-Rechner, dann `sum_insured = cards[\"value_eur\"].fillna(median_by_artist).fillna(5000).sum()`."
+        }
+      ],
+      "reveal": {
+        "en": "The founding collection's policy must cover **€876,041**. Nine paintings had no valuation: eight took the median of their artist's other cards, and Lotte Behrens's only painting took the flat sum. Summed as they were, they would have counted as nothing: `sum()` skips NaN without a word.",
+        "de": "Die Police der Gründungssammlung muss **876.041 €** decken. Neun Gemälde hatten keinen Schätzwert: Acht bekamen den Median der übrigen Karten ihres Künstlers, und das einzige Gemälde von Lotte Behrens die Pauschale. So summiert, wie sie waren, hätten sie als nichts gezählt: `sum()` überspringt NaN ohne ein Wort."
+      }
+    },
+    {
+      "id": "schedule",
+      "title": {
+        "en": "The insurer's laptop",
+        "de": "Der Laptop der Versicherung"
+      },
+      "text": {
+        "en": "Mr Haverkamp sent his laptop ahead with the insurer's schedule, `schedule.csv`: one row per insured painting, with its `sum_insured`. Jonas tried to attach it to the web system's paintings and got more paintings than he started with. What does the insurer really hold for the web system's paintings?\n\nAttach `sum_insured` from the schedule to the web system's rows. Store the result as `web_insured`, with exactly one row per web row, and the total sum insured over them as `web_total`.",
+        "de": "Herr Haverkamp hat seinen Laptop mit der Liste der Versicherung vorausgeschickt, `schedule.csv`: eine Zeile pro versichertem Gemälde, mit seiner `sum_insured`. Jonas hat versucht, sie an die Gemälde des Websystems zu hängen, und hatte danach mehr Gemälde als vorher. Was hält die Versicherung wirklich für die Gemälde des Websystems?\n\nHängt `sum_insured` aus der Liste an die Zeilen des Websystems. Speichert das Ergebnis als `web_insured`, mit genau einer Zeile pro Web-Zeile, und die Versicherungssumme über alle als `web_total`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nschedule = pd.read_csv(\"schedule.csv\")\nweb = register[register[\"system\"] == \"web\"]\n\n# Jonas's attempt\nweb_insured = web.merge(schedule, on=[\"artist\", \"title\"])\nprint(len(web), \"web rows ->\", len(web_insured), \"rows after the merge\")\n\nweb_total = None   # the sum insured over the web system's rows\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nschedule = pd.read_csv(\"schedule.csv\")\nweb = register[register[\"system\"] == \"web\"]\n\n# Jonas' Versuch\nweb_insured = web.merge(schedule, on=[\"artist\", \"title\"])\nprint(len(web), \"Web-Zeilen ->\", len(web_insured), \"Zeilen nach dem Merge\")\n\nweb_total = None   # die Versicherungssumme über die Zeilen des Websystems\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "[len(web_insured), round(float(web_total))]",
+        "hash": "6c3cc5a61e4afc51231e2952dbc13ebecdfa17ca5c6d7b37f36726e32a23a9eb"
+      },
+      "practises": {
+        "en": "Joins that multiply rows: what `merge` does with a key that isn't unique, `validate=\"one_to_one\"` to make it fail loudly, choosing the full key, `how=\"left\"` and `indicator=True` to see which rows found a partner.",
+        "de": "Joins, die Zeilen vervielfachen: was `merge` mit einem Schlüssel macht, der nicht eindeutig ist, `validate=\"one_to_one\"`, damit es laut scheitert, den vollständigen Schlüssel wählen, `how=\"left\"` und `indicator=True`, um zu sehen, welche Zeilen einen Partner gefunden haben."
+      },
+      "clues": [
+        "registrar-rule"
+      ],
+      "hints": [
+        {
+          "en": "The registrar's rule in her office says what identifies a painting. `validate=\"one_to_one\"` makes `merge` raise an error instead of quietly multiplying rows.",
+          "de": "Die Regel der Registrarin in ihrem Büro sagt, was ein Gemälde ausmacht. `validate=\"one_to_one\"` lässt `merge` einen Fehler werfen, statt still Zeilen zu vervielfachen."
+        },
+        {
+          "en": "Merge on all three columns that identify a painting, with `how=\"left\"` so no web row can get lost and `validate=\"one_to_one\"`. `indicator=True` adds a column `_merge` that says which rows found a partner.",
+          "de": "Merged über alle drei Spalten, die ein Gemälde ausmachen, mit `how=\"left\"`, damit keine Web-Zeile verloren geht, und `validate=\"one_to_one\"`. `indicator=True` fügt eine Spalte `_merge` hinzu, die sagt, welche Zeilen einen Partner gefunden haben."
+        },
+        {
+          "en": "`web_insured = web.merge(schedule, on=[\"artist\", \"title\", \"year\"], how=\"left\", validate=\"one_to_one\")`, then `web_total = web_insured[\"sum_insured\"].sum()`.",
+          "de": "`web_insured = web.merge(schedule, on=[\"artist\", \"title\", \"year\"], how=\"left\", validate=\"one_to_one\")`, dann `web_total = web_insured[\"sum_insured\"].sum()`."
+        }
+      ],
+      "reveal": {
+        "en": "41 web rows in, 41 rows out, and the insurer holds **€424,300** for them. Jonas's merge matched on artist and title only: Marta Engel's two \"Ohne Titel\" and Hélène Duval's \"Seerosen\" each found two rows in the schedule, and 41 rows silently became 44, with €22,600 that doesn't exist. `validate=\"one_to_one\"` would have stopped it with a `MergeError`.",
+        "de": "41 Web-Zeilen hinein, 41 Zeilen heraus, und die Versicherung hält **424.300 €** für sie. Jonas' Merge hat nur über Künstler und Titel gesucht: Marta Engels zwei „Ohne Titel“ und Hélène Duvals „Seerosen“ fanden je zwei Zeilen in der Liste, und aus 41 Zeilen wurden stillschweigend 44, mit 22.600 €, die es nicht gibt. `validate=\"one_to_one\"` hätte das mit einem `MergeError` gestoppt."
+      },
+      "lock": {
+        "text": {
+          "en": "The insurer's laptop is locked. Someone has stuck a note on the lid, in Jonas's handwriting: \"PIN = the blank rows in my register, then the impossible sizes, then the rows that survive `dropna()`. (Don't tell Mr Haverkamp.)\"",
+          "de": "Der Laptop der Versicherung ist gesperrt. Auf dem Deckel klebt ein Zettel in Jonas' Handschrift: „PIN = die leeren Zeilen in meinem Register, dann die unmöglichen Maße, dann die Zeilen, die `dropna()` überleben. (Nicht Herrn Haverkamp verraten.)“"
+        },
+        "from": "stocktake",
+        "mode": "number",
+        "hash": "557afc5bd30a461b520dcc450e6ed5722b40b7f903f807ba2a30de2fdfddda18"
+      }
+    },
+    {
+      "id": "inspector",
+      "title": {
+        "en": "The director's safe",
+        "de": "Der Safe der Direktorin"
+      },
+      "text": {
+        "en": "Inside the safe lies Mr Haverkamp's form, with one question on it: \"Every painting the museum owns is listed in our schedule. Yes / No. If no, which?\" It's 8:50. Which painting does the museum own that the insurer doesn't cover?\n\n1. Build `paintings` from the register: one row per painting the museum owns.\n2. Find the paintings in `paintings` that aren't in `schedule.csv` and store their rows as `uninsured`.",
+        "de": "Im Safe liegt das Formular von Herrn Haverkamp, mit einer einzigen Frage: „Jedes Gemälde im Besitz des Museums ist in unserer Liste verzeichnet. Ja / Nein. Wenn nein, welches?“ Es ist 8:50 Uhr. Welches Gemälde besitzt das Museum, das die Versicherung nicht deckt?\n\n1. Baut `paintings` aus dem Register: eine Zeile pro Gemälde, das dem Museum gehört.\n2. Findet die Gemälde in `paintings`, die nicht in `schedule.csv` stehen, und speichert ihre Zeilen als `uninsured`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nschedule = pd.read_csv(\"schedule.csv\")\n\npaintings = None   # one row per painting the museum owns\nuninsured = None   # the row(s) of the painting(s) the schedule doesn't list\n",
+        "de": "import pandas as pd\n\nregister = pd.read_csv(\"register.csv\")\nschedule = pd.read_csv(\"schedule.csv\")\n\npaintings = None   # eine Zeile pro Gemälde, das dem Museum gehört\nuninsured = None   # die Zeile(n) der Gemälde, die die Liste nicht enthält\n"
+      },
+      "data": "ledger.py",
+      "check": {
+        "type": "python",
+        "expr": "_inspector_check(paintings, uninsured)",
+        "hash": "3ee034e145fc8a078a3a485dc88a8819cbc3d8a5aede2a62d337bb5863f81d8c"
+      },
+      "practises": {
+        "en": "Putting it together: one clean key for two sources that spell names differently, deduplicating before a join, and an anti-join with `merge(how=\"left\", validate=\"one_to_one\", indicator=True)` to find what one table has and the other lacks.",
+        "de": "Alles zusammen: ein sauberer Schlüssel für zwei Quellen, die Namen verschieden schreiben, Duplikate vor einem Join entfernen, und ein Anti-Join mit `merge(how=\"left\", validate=\"one_to_one\", indicator=True)`, um zu finden, was eine Tabelle hat und der anderen fehlt."
+      },
+      "clues": [
+        "registrar-rule"
+      ],
+      "uses": [
+        "twins",
+        "schedule"
+      ],
+      "hints": [
+        {
+          "en": "Both sides need the same clean key: the schedule spells names properly, the register in three different ways. The registrar's rule in her office says which columns make the key, and the depot racks show how to clean it.",
+          "de": "Beide Seiten brauchen denselben sauberen Schlüssel: Die Liste schreibt Namen korrekt, das Register auf drei verschiedene Arten. Die Regel der Registrarin in ihrem Büro sagt, welche Spalten den Schlüssel bilden, und die Depotregale zeigen, wie man ihn bereinigt."
+        },
+        {
+          "en": "Build `paintings` as at the depot racks, give `schedule` the same `artist_key` and `title_key`, then merge with `how=\"left\"`, `validate=\"one_to_one\"` and `indicator=True`. Rows with `_merge == \"left_only\"` found no partner in the schedule.",
+          "de": "Baut `paintings` wie bei den Depotregalen, gebt `schedule` dieselben `artist_key` und `title_key`, dann merged mit `how=\"left\"`, `validate=\"one_to_one\"` und `indicator=True`. Zeilen mit `_merge == \"left_only\"` haben in der Liste keinen Partner gefunden."
+        },
+        {
+          "en": "`m = paintings.merge(schedule, on=[\"artist_key\", \"title_key\", \"year\"], how=\"left\", validate=\"one_to_one\", indicator=True, suffixes=(\"\", \"_insurer\"))` and `uninsured = m[m[\"_merge\"] == \"left_only\"]`.",
+          "de": "`m = paintings.merge(schedule, on=[\"artist_key\", \"title_key\", \"year\"], how=\"left\", validate=\"one_to_one\", indicator=True, suffixes=(\"\", \"_insurer\"))` und `uninsured = m[m[\"_merge\"] == \"left_only\"]`."
+        }
+      ],
+      "reveal": {
+        "en": "8:58. One row: **Anton Kessler, \"Hafen bei Nacht\", 1924**. The museum owns two of Kessler's harbours at night. The 1921 one hangs in the entrance hall; the 1924 one has hung in the depot since 1952. When the schedule was drawn up, someone matched the paintings by artist and title, the second harbour found the first one's line, and nobody noticed it had no line of its own.\n\nAt 9:00 Mr Haverkamp walks in. Dr Sommerfeld hands him the form with \"No: Kessler, Hafen bei Nacht, 1924\" on it, a register of 141 paintings and the registrar's list of dates and sizes to check. He reads it twice. \"In twenty years,\" he says, \"no museum has ever found its own missing painting before I did.\"",
+        "de": "8:58 Uhr. Eine Zeile: **Anton Kessler, „Hafen bei Nacht“, 1924**. Das Museum besitzt zwei von Kesslers nächtlichen Häfen. Der von 1921 hängt in der Eingangshalle, der von 1924 hängt seit 1952 im Depot. Als die Liste aufgestellt wurde, hat jemand die Gemälde über Künstler und Titel zugeordnet, der zweite Hafen fand die Zeile des ersten, und niemand hat gemerkt, dass er keine eigene hatte.\n\nUm 9:00 Uhr kommt Herr Haverkamp herein. Dr. Sommerfeld reicht ihm das Formular mit „Nein: Kessler, Hafen bei Nacht, 1924“, ein Register mit 141 Gemälden und die Liste der Registrarin mit Daten und Maßen, die zu prüfen sind. Er liest es zweimal. „In zwanzig Jahren“, sagt er, „hat noch kein Museum sein eigenes fehlendes Gemälde vor mir gefunden.“"
+      },
+      "lock": {
+        "text": {
+          "en": "Dr Sommerfeld's safe has a four-digit dial. Her note on the door: \"Code: how many register rows say we acquired a painting before the museum existed, then what the founding collection's policy must cover, in thousands of euros.\"",
+          "de": "Der Safe von Dr. Sommerfeld hat ein vierstelliges Zahlenschloss. Ihr Zettel an der Tür: „Code: wie viele Zeilen im Register behaupten, wir hätten ein Gemälde erworben, bevor es das Museum gab, dann was die Police der Gründungssammlung decken muss, in tausend Euro.“"
+        },
+        "from": "gaps",
+        "mode": "number",
+        "hash": "c6787bb38facdfb7b789af2d8524d432c23b919f2674bd4cb68df1745dded8ee"
+      },
+      "final": true
+    }
+  ],
+  "clues": [
+    {
+      "id": "plaque",
+      "title": {
+        "en": "The bronze plaque",
+        "de": "Die Bronzetafel"
+      },
+      "text": {
+        "en": "A bronze plaque beside the entrance, polished by a century of hands:\n\n**STÄDTISCHES MUSEUM WENDEBURG**\nFounded by resolution of the city council\non **14 October 1903**.\n*For the citizens, from the citizens.*",
+        "de": "Eine Bronzetafel neben dem Eingang, von hundert Jahren Händen blank poliert:\n\n**STÄDTISCHES MUSEUM WENDEBURG**\nGegründet durch Beschluss des Stadtrats\nam **14. Oktober 1903**.\n*Von den Bürgern, für die Bürger.*"
+      }
+    },
+    {
+      "id": "it-memo",
+      "title": {
+        "en": "The IT memo",
+        "de": "Das IT-Memo"
+      },
+      "text": {
+        "en": "A yellowed memo, taped to the wall above the old computer:\n\n\"**Re: the Access database.** The computer our database runs on came from our partner museum in Boston and still has American regional settings. Access therefore writes every date **month first**: 3/12/2004 is the twelfth of March, not the third of December. Please don't 'correct' them by hand. — K. Wendt, IT, spring 2004\"",
+        "de": "Ein vergilbtes Memo, über dem alten Rechner an die Wand geklebt:\n\n„**Betr.: die Access-Datenbank.** Der Rechner, auf dem unsere Datenbank läuft, kam von unserem Partnermuseum in Boston und hat noch amerikanische Ländereinstellungen. Access schreibt deshalb jedes Datum **mit dem Monat zuerst**: 3/12/2004 ist der zwölfte März, nicht der dritte Dezember. Bitte nicht von Hand ‚korrigieren‘. — K. Wendt, IT, Frühjahr 2004“"
+      }
+    },
+    {
+      "id": "registrar-rule",
+      "title": {
+        "en": "The registrar's rule",
+        "de": "Die Regel der Registrarin"
+      },
+      "text": {
+        "en": "Framed above the registrar's desk, typed on an old typewriter:\n\n**A painting is its artist, its title and the year it was painted.**\nTwo paintings may share an artist and a title. They never share all three.\nInventory numbers belong to the system that gave them: the cards, Access and the web system each counted from scratch.\n— I. Brandt, Registrar",
+        "de": "Gerahmt über dem Schreibtisch der Registrarin, auf einer alten Schreibmaschine getippt:\n\n**Ein Gemälde ist sein Künstler, sein Titel und das Jahr, in dem es gemalt wurde.**\nZwei Gemälde können Künstler und Titel teilen. Alle drei teilen sie nie.\nInventarnummern gehören dem System, das sie vergeben hat: Karten, Access und das Websystem haben jedes von vorn gezählt.\n— I. Brandt, Registrarin"
+      }
+    },
+    {
+      "id": "conditions",
+      "title": {
+        "en": "The insurer's binder",
+        "de": "Der Ordner der Versicherung"
+      },
+      "text": {
+        "en": "A blue binder with the Nordstern logo on the side table, open at the policy for the founding collection:\n\n**Policy 1903-A: the founding collection**\n§ 4 Valuation\n(1) A painting is insured at its recorded valuation.\n(2) A painting without a valuation is insured at the **median** valuation of the other paintings by the same artist under this policy.\n(3) Where no other painting by that artist under this policy has a valuation, it is insured at a flat **€5,000**.",
+        "de": "Ein blauer Ordner mit dem Nordstern-Logo auf dem Beistelltisch, aufgeschlagen bei der Police für die Gründungssammlung:\n\n**Police 1903-A: die Gründungssammlung**\n§ 4 Bewertung\n(1) Ein Gemälde ist mit seinem verzeichneten Schätzwert versichert.\n(2) Ein Gemälde ohne Schätzwert ist mit dem **Median** der Schätzwerte der übrigen Gemälde desselben Künstlers unter dieser Police versichert.\n(3) Hat kein anderes Gemälde dieses Künstlers unter dieser Police einen Schätzwert, ist es pauschal mit **5.000 €** versichert."
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "The registrar's handbook",
+      "de": "Das Handbuch der Registrarin"
+    },
+    "intro": {
+      "en": "A binder on the lectern in the entrance hall: Ida Brandt's notes on checking data with pandas before anyone counts anything, with a link to the official documentation for each entry.",
+      "de": "Ein Ordner auf dem Pult in der Eingangshalle: Ida Brandts Notizen dazu, wie man Daten mit pandas prüft, bevor irgendwer etwas zählt, mit einem Link zur offiziellen Dokumentation bei jedem Eintrag."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "A first look",
+          "de": "Ein erster Blick"
+        },
+        "entries": [
+          {
+            "name": "df.info()",
+            "text": {
+              "en": "Lists every column with its dtype and how many values it really has (non-null). A column of numbers with a single word in it is read as text (`str`).",
+              "de": "Listet jede Spalte mit ihrem Datentyp und wie viele Werte sie wirklich hat (non-null). Eine Zahlenspalte mit einem einzigen Wort darin wird als Text gelesen (`str`)."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.info.html"
+          },
+          {
+            "name": "df.isna()",
+            "text": {
+              "en": "True where a value is missing (NaN, NaT, None). `.sum()` counts per column; `.all(axis=1)` and `.any(axis=1)` ask per row.",
+              "de": "True, wo ein Wert fehlt (NaN, NaT, None). `.sum()` zählt pro Spalte; `.all(axis=1)` und `.any(axis=1)` fragen pro Zeile."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.isna.html"
+          },
+          {
+            "name": "df.dropna(subset=[…])",
+            "text": {
+              "en": "Drops the rows with a missing value in the `subset` columns. Without `subset`, one gap anywhere drops the whole row.",
+              "de": "Löscht die Zeilen mit einem fehlenden Wert in den Spalten von `subset`. Ohne `subset` löscht eine Lücke irgendwo die ganze Zeile."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html"
+          },
+          {
+            "name": "s.sum(), s.mean(), s.count()",
+            "text": {
+              "en": "Skip missing values without a word: the sum of a column with NaN is the sum of the rest. `count()` counts only real values, `len()` counts rows.",
+              "de": "Überspringen fehlende Werte ohne ein Wort: Die Summe einer Spalte mit NaN ist die Summe des Rests. `count()` zählt nur echte Werte, `len()` zählt Zeilen."
+            },
+            "link": "https://pandas.pydata.org/docs/user_guide/missing_data.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Text into numbers, gaps into values",
+          "de": "Text zu Zahlen, Lücken zu Werten"
+        },
+        "entries": [
+          {
+            "name": "pd.to_numeric(s, errors=\"coerce\")",
+            "text": {
+              "en": "Turns text into numbers. With `errors=\"coerce\"`, whatever can't be read becomes NaN instead of raising an error, so look at what became NaN.",
+              "de": "Macht aus Text Zahlen. Mit `errors=\"coerce\"` wird alles, was sich nicht lesen lässt, zu NaN statt zu einem Fehler, also schaut nach, was NaN geworden ist."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html"
+          },
+          {
+            "name": "s.str.replace(old, new)",
+            "text": {
+              "en": "Replaces text in every value. `old` is plain text; with `regex=True` it is a regular expression, e.g. `r\"\\s+\"` for any run of whitespace.",
+              "de": "Ersetzt Text in jedem Wert. `old` ist einfacher Text; mit `regex=True` ist es ein regulärer Ausdruck, z. B. `r\"\\s+\"` für beliebig viele Leerzeichen."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.str.replace.html"
+          },
+          {
+            "name": "df.loc[mask, col] = …",
+            "text": {
+              "en": "Sets values only in the rows where `mask` is True, e.g. the rows of one source; creates the column if it doesn't exist yet.",
+              "de": "Setzt Werte nur in den Zeilen, in denen `mask` True ist, z. B. in den Zeilen einer Quelle; legt die Spalte an, wenn es sie noch nicht gibt."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html"
+          },
+          {
+            "name": "s.fillna(value)",
+            "text": {
+              "en": "Fills missing values. `value` can be a number or a Series with the same index, so every row gets its own fill.",
+              "de": "Füllt fehlende Werte. `value` kann eine Zahl sein oder eine Series mit demselben Index, sodass jede Zeile ihren eigenen Wert bekommt."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.fillna.html"
+          },
+          {
+            "name": "df.groupby(col)[c].transform(\"median\")",
+            "text": {
+              "en": "Computes the median of `c` per group and hands it back on every row of its group: a Series as long as the table, ready for `fillna`. The median ignores NaN.",
+              "de": "Berechnet den Median von `c` pro Gruppe und gibt ihn auf jeder Zeile der Gruppe zurück: eine Series so lang wie die Tabelle, fertig für `fillna`. Der Median ignoriert NaN."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.api.typing.DataFrameGroupBy.transform.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Dates",
+          "de": "Datumsangaben"
+        },
+        "entries": [
+          {
+            "name": "pd.to_datetime(s, format=…, errors=\"coerce\")",
+            "text": {
+              "en": "Reads dates written in one `format`; with `errors=\"coerce\"` anything else becomes NaT. Without a `format`, pandas guesses, and a guess can swap day and month without an error.",
+              "de": "Liest Daten in einem `format`; mit `errors=\"coerce\"` wird alles andere NaT. Ohne `format` rät pandas, und beim Raten können Tag und Monat ohne Fehlermeldung vertauscht werden."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html"
+          },
+          {
+            "name": "%d %m %Y",
+            "text": {
+              "en": "Format codes: `%d` day, `%m` month, `%Y` four-digit year. The separators are written as they appear: `\"%d.%m.%Y\"` reads `24.12.1931`.",
+              "de": "Formatcodes: `%d` Tag, `%m` Monat, `%Y` vierstelliges Jahr. Trennzeichen schreibt man, wie sie dastehen: `\"%d.%m.%Y\"` liest `24.12.1931`."
+            },
+            "link": "https://docs.python.org/3/library/datetime.html#format-codes"
+          },
+          {
+            "name": "pd.Timestamp(\"YYYY-MM-DD\")",
+            "text": {
+              "en": "One point in time, to compare a date column with: `dates < pd.Timestamp(\"2000-01-01\")` is True for every earlier date and False for NaT.",
+              "de": "Ein Zeitpunkt, mit dem man eine Datumsspalte vergleichen kann: `dates < pd.Timestamp(\"2000-01-01\")` ist True für jedes frühere Datum und False für NaT."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Duplicates that aren't exact",
+          "de": "Duplikate, die nicht exakt gleich sind"
+        },
+        "entries": [
+          {
+            "name": "s.str.strip()",
+            "text": {
+              "en": "Removes spaces (and other whitespace) at both ends of every value.",
+              "de": "Entfernt Leerzeichen (und anderen Leerraum) an beiden Enden jedes Werts."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.str.strip.html"
+          },
+          {
+            "name": "s.str.casefold()",
+            "text": {
+              "en": "Folds upper and lower case for comparing, a little more thoroughly than `lower()`.",
+              "de": "Gleicht Groß- und Kleinschreibung zum Vergleichen an, etwas gründlicher als `lower()`."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.str.casefold.html"
+          },
+          {
+            "name": "s.str.normalize(\"NFKD\")",
+            "text": {
+              "en": "Splits an accented letter into the letter and its accent. Followed by `.str.encode(\"ascii\", \"ignore\").str.decode(\"ascii\")`, the accents are dropped: `É` becomes `E`.",
+              "de": "Zerlegt einen Buchstaben mit Akzent in den Buchstaben und den Akzent. Gefolgt von `.str.encode(\"ascii\", \"ignore\").str.decode(\"ascii\")` fallen die Akzente weg: Aus `É` wird `E`."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.str.normalize.html"
+          },
+          {
+            "name": "df.duplicated(subset=[…], keep=False)",
+            "text": {
+              "en": "True for every row whose values in `subset` appear more than once: look at the duplicates before you drop any.",
+              "de": "True für jede Zeile, deren Werte in `subset` mehr als einmal vorkommen: Schaut euch die Duplikate an, bevor ihr eins löscht."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html"
+          },
+          {
+            "name": "df.drop_duplicates(subset=[…])",
+            "text": {
+              "en": "Keeps the first row of each group of rows that agree in the `subset` columns. Missing values count as equal to each other.",
+              "de": "Behält die erste Zeile jeder Gruppe von Zeilen, die in den Spalten von `subset` übereinstimmen. Fehlende Werte gelten als gleich."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Merging",
+          "de": "Zusammenführen"
+        },
+        "entries": [
+          {
+            "name": "left.merge(right, on=[…], how=\"left\")",
+            "text": {
+              "en": "Joins the rows whose key columns are equal. Every match makes a row: a key that appears twice on one side doubles its rows. `how=\"left\"` keeps every left row, with NaN where nothing matched.",
+              "de": "Verbindet die Zeilen, deren Schlüsselspalten gleich sind. Jeder Treffer ergibt eine Zeile: Ein Schlüssel, der auf einer Seite zweimal vorkommt, verdoppelt seine Zeilen. `how=\"left\"` behält jede linke Zeile, mit NaN, wo nichts passte."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+          },
+          {
+            "name": "merge(…, validate=\"one_to_one\")",
+            "text": {
+              "en": "Checks that the keys are unique on both sides and raises a `MergeError` if they aren't. `\"many_to_one\"` only checks the right side.",
+              "de": "Prüft, ob die Schlüssel auf beiden Seiten eindeutig sind, und wirft einen `MergeError`, wenn nicht. `\"many_to_one\"` prüft nur die rechte Seite."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.errors.MergeError.html"
+          },
+          {
+            "name": "merge(…, indicator=True)",
+            "text": {
+              "en": "Adds a column `_merge` with `both`, `left_only` or `right_only`, so you can see which rows found no partner.",
+              "de": "Fügt eine Spalte `_merge` mit `both`, `left_only` oder `right_only` hinzu, sodass man sieht, welche Zeilen keinen Partner gefunden haben."
+            },
+            "link": "https://pandas.pydata.org/docs/user_guide/merging.html"
+          }
+        ]
+      }
+    ]
+  }
+}
