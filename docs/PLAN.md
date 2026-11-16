@@ -2,7 +2,7 @@
 
 A browser-based, gather.town-style escape room game for data science students. Players walk around a 2D lobby, chat and talk with people nearby, form teams at doors, and solve themed data science puzzles together. It runs as a static site on GitHub Pages with no backend and no third-party accounts.
 
-Architecture details live in [CLAUDE.md](../CLAUDE.md). This file tracks *what* gets built and in which order. Finished steps are summarised; each room's stations, values and solutions are in its walkthrough (`docs/walkthroughs/`) and flow page (`docs/flows/`), and the git history has the full step notes.
+Architecture details live in [CLAUDE.md](../CLAUDE.md). This file tracks *what* gets built and in which order. Finished steps are listed in one line each; each room's stations, values and solutions are in its walkthrough (`docs/walkthroughs/`) and flow page (`docs/flows/`), and the git history has the full step notes.
 
 ## Decisions
 
@@ -27,77 +27,28 @@ Architecture details live in [CLAUDE.md](../CLAUDE.md). This file tracks *what* 
 
 Each step ends with typecheck, lint, tests and build passing, and a git commit.
 
-### 1–5. Engine ✅
-Scaffold (event bus, DE/EN with a key-parity test, the `src/net/` lint rule, Pages deploy); lobby with walking, collision and doors from Tiled; P2P presence and lobby/nearby chat behind `Transport`; teams at doors with their own room instance and leaderless shared state (earliest timestamp per key), rejoin after a refresh; the room engine: zod manifests and `validate-rooms`, puzzle dialogs with CodeMirror, Pyodide and sql.js workers (a stuck run restarts the worker), `answer`/`python`/`sql` checks with `hash-answer`, tiered team hints, and the author shortcut `#/room/<id>?puzzle=<n>`.
+### Done ✅
+1–5. **Engine:** scaffold, lobby, P2P presence and chat, teams with leaderless shared state, room engine (manifests, puzzle dialogs, Pyodide/sql.js workers, checks, hints, author shortcut).
+6. **Starter rooms:** `python-lab`, `sql-hotel`; clues, reveals, debrief.
+7. **Collaboration:** proximity voice/video, areas, team notebook, shared code view.
+8. **Progress:** saved runs, scoreboard, signed instructor mode, help page, solo mode. 8b: doors as room types with scenario lists and difficulty badges (`content/lobby/doors.json`).
+9. **Polish:** generated art, avatar customization, accessibility pass.
+10. **Time series rooms:** `ts-nordlys`, `ts-festival`; per-room packages, charts, tolerance graders.
+11. **Playtest fixes** (November 2026).
+12–13. **Market Day and statistics rooms:** `pandas-market`, `stats-fair`, `stats-ab`; code locks, `show_hist`/`show_bars`.
+14–15. **Room flows and handbooks** for every room.
+16–17. **Python rooms:** `python-docs` (facts pinned to `docs.python.org/3.14/`), `python-debug`.
+18–19. **SQL rooms:** `sql-train`, `sql-cinema`.
+20. **Neural network rooms:** `nn-post`, `nn-tablets` on the TensorFlow-style model.
+21. **Machine learning rooms** on real scikit-learn 1.8: `ml-seeds`, `ml-customs`, `ml-auction`, `ml-courier`, `ml-avalanche`. Rules for trained answers are in [architecture/rooms.md](architecture/rooms.md).
+22. **Room restyle:** own layout and art per room, maps from ASCII scripts in `scripts/maps/`.
+23. **Shortcut review** of every room, with redesigns in `sql-cinema`, `pandas-market`, `nn-tablets`, `ts-nordlys`, `stats-fair`, `python-docs` and sealed holdout sets in `nn-post`/`nn-tablets` (details in each room's flow page).
 
-### 6. The two starter rooms ✅ content built, playtest pending
-Quarantine (`python-lab`) and The Blue Index (`sql-hotel`); clues and reveals; the debrief screen after escaping (what each puzzle practised, model solutions, time and hints), reopenable from the HUD.
-
-### 7. Proximity, voice/video and collaboration ✅
-A/V with players nearby in the lobby and the whole team in a room (hysteresis, mute, camera, devices, a clear message when the network blocks it); the nearby ring; speech bubbles; private `area` zones; the team notebook (leaderless notes with last-write-wins fields and sortable positions, "pin to notes" from clues and reveals); the shared code view (watch and copy; real-time co-editing would need a text CRDT such as Yjs).
-
-### 8. Progress, scoreboard, instructor mode, solo mode ✅
-Saved runs and rejoin from the door; the lobby scoreboard (not cheat-proof); instructor mode with signed messages (progress, hints and wrong attempts per puzzle, resets, announcements, calls, visits, removing scoreboard entries); the help page (`HelpDialog`, `help.*`; keep it in sync when mechanics change); solo practice mode.
-
-### 8b. Doors as room types ✅
-Lobby doors stand for room types, with a scenario list per door, a five-tier difficulty badge (beginner, elementary, intermediate, advanced, expert) and an ⓘ with story, topics and tools. Planned scenarios show as "Coming soon" from `content/lobby/doors.json`; move an entry from `upcoming` into a manifest when the room is built.
-
-### 9. Polish
-- ✅ Art from our own generator (`scripts/generate-art.mjs`), avatar customization from a recoloured parts sheet, an accessibility pass (focus handling, Esc, focus ring, announced chat, reduced motion; keyboard-only play works).
-- **Open:** an optional TURN server setting for networks that block P2P; an audio cue or text description of the map for blind players.
-
-### 10. Time series rooms ✅ content built (`ts-nordlys`, `ts-festival`), playtest pending
-Per-room Python packages served from our own site (`npm run fetch-packages`), charts in the output panel, and tolerance graders in data files. Station Nordlys teaches the statsmodels path (interpolate, detrend + AR, baselines, log and differencing, ACF/PACF and AIC, a SARIMA forecast); Festival Season the Prophet-style one (gaps left empty, changepoints, baselines, multiplicative seasonality, holidays). The rule for both: every preprocessing step only where it fits the model (no differencing for Prophet, never both detrending and differencing). The Prophet-style model fits by Gauss-Newton with non-negative least squares, so CPython and Pyodide agree.
-
-### 11. Playtest fixes (November 2026) ✅
-Content fixes in Quarantine and The Blue Index, `from helpers import …`, Tab indents and Esc in the editor, pin once, notes above the video tiles, mic noise suppression, "Go to a player" for instructors, players who left early shown in results.
-- **Watch for:** if the instructor panel again shows no running rooms (not reproduced), suspect a network blocking P2P between instructor and students, and relay summaries through other lobby peers as the scoreboard does. If mic noise is still a problem: push-to-talk or a WASM noise filter.
-
-### 12–13. Market Day and the statistics rooms ✅ content built (`pandas-market`, `stats-fair`, `stats-ab`), playtest pending
-Market Day: pandas cleaning, `groupby` and `merge`, with CSVs written into Pyodide's file system for `pd.read_csv`. A 📊 statistics door in a side wall (doors take a `facing`), with The Rigged Fair (descriptive statistics, probability, binomial and normal) and The Chocolate Experiment (power, t-tests, CLT, chi-squared). These introduced player-opened code locks (manifest `lock`) and `show_hist`/`show_bars`.
-
-### 14–15. Room flows and handbooks ✅
-A flow page per room (`room-flow` skill); no room uses `requires` any more (stations need an earlier result through `uses`, or sit behind a code lock), and clue values were taken out of the task texts. Every room has a 📖 handbook on a lectern with DE/EN entries linking the official docs, at the room's level.
-
-### 16–17. The Silent Archive and The Butterfly House ✅ content built (`python-docs`, `python-debug`), playtest pending
-The Silent Archive practises finding facts in the official Python docs (clues only say where to look); every link and fact is pinned to `docs.python.org/3.14/`, the Python Pyodide 0.29 runs. The Butterfly House is debugging prewritten scripts; student code runs as `script.py`, so tracebacks show Python 3.14's markers, and every starter puzzle has a "± Changes" view of the player's edits.
-- **Open:** whether 30 minutes is enough when nobody knows the docs (the fees station's first hint may need to name `decimal`); when Pyodide moves to a new Python, re-check the archive's facts and move the pin; an optional `npm run check-doc-facts` that fetches the pinned pages (network, not in CI); a pandas docs room would fit behind the 🐍 door too. In The Butterfly House, "nectar → 6" isn't derived from the script's output like the other digits.
-
-### 18–19. Night Train and The Last Show ✅ content built (`sql-train`, `sql-cinema`), playtest pending
-Night Train: subqueries, CTEs, `LEFT JOIN … IS NULL`, `LAG` and `ROW_NUMBER`. The Last Show, between it and The Blue Index: `HAVING`, `CASE` pivots, date functions, gaps in a sequence and a running total. Both databases come from `generate_data.py`, which asserts the room's results.
-- **Open:** window functions are new to most students, so the speed recorder may need its first hint early; The Last Show's database is 380 KB (6,000 tickets), so check runs stay quick on slow laptops.
-
-### 20. Neural network rooms ✅ content built (`nn-post`, `nn-tablets`), playtests pending
-A 🧠 door with The Night Post (a dense network on 16 × 16 digits) and The Varda Tablets (a CNN on 24 × 24 signs anywhere in the image), on `content/python/tensorflow.py`, a numpy-only TensorFlow-style model whose maths match Keras (gradient-tested), plus `show_images`. Budget per run: 16 × 16 images, at most about 3,000 training images and 20 epochs; convolutions run about 5× slower than native numpy (no BLAS in Pyodide). Training differs slightly between CPython and Pyodide, so exact answers only come from deterministic steps (given weights, parameter counts, recorded logs); anything trained goes through a threshold grader.
-- **Open:** training speed on slow laptops (the Tablets' final takes about 4 s in Node against the 10 s run limit); whether advanced teams find the seal's kernel layout too fiddly; both archives are about 300 KB.
-
-### 21. Machine learning rooms: `ml-seeds`, `ml-customs`, `ml-auction`, `ml-courier` and `ml-avalanche` ✅ content built, playtests pending
-A 🤖 door with five rooms on **real scikit-learn** (Pyodide ships 1.8.0; `import sklearn` goes into `PRELOAD`, `n_jobs` stays 1, everything fits the 10 s limit). Built: The Seed Bank (KMeans: scaling, elbow and silhouette, init, outliers), Pier 9 (trees, KNN in a pipeline, logistic regression, metrics) and Going Once (linear regression: metrics, log target, dummies, residuals, age²), plus `show_scatter`, and Rush Hour (feature engineering and selection) and The Pass Road (ensembles), both below.
-
-**Checks:** with a fixed `random_state` the results are deterministic within the one Pyodide build that the game and `hash-answer` share. Answers must still survive harmless differences in students' code (another seed, `drop_first` or not): prefer counts on well-separated data, hyperparameters with a clear optimum, IDs and feature names over long decimals; anything trained freely goes through a threshold grader that passes every sound run (test seeds 0–20); cluster numbers are arbitrary, so no answer may depend on them. A final that names items should also check the team's own fitted objects, so the answer can't be read off a table.
-
-- **Open:** whether the Seed Bank's elbow station is too easy; whether Pier 9's threshold of 40 in the chief's test is too tight for scaled KNN with k = 5 (41–42); whether Going Once's final starter (log target and dummies already in it) gives too much away; `show_matrix(m, x=, y=)` (a heatmap for confusion matrices) if a later room needs it; LightGBM 4.6 loads and fits fast if a later room wants it.
-
-**ML4 "Rush Hour"** (`ml-courier`, advanced) ✅ content built, playtest pending. Blitzkurier's depot on marathon Sunday with a storm coming; Jonas's delivery-time model read columns the new app doesn't have yet. Stations: the raw log (rush flag from `ordered_at` with weekdays; 9 min), couriers can't fly (street vs straight-line distance; 85 s per block), weather and vehicles (`OrdinalEncoder` with the service's scale, which knows a storm the log never saw; 12 min), too good to be true (🔒 912: three leaky columns, 48 refunds), forty sensors (🔒 85: the filter picks the nav unit's route length, selection inside the model picks channels 14 and 31), tonight's promises (🔒 143148). **Every station is needed for the final:** the final's check takes the team's own pipeline on raw rows, scores it on 1,500 sealed orders in the grader's closure (MAE under 2.4) and on tonight's storm orders (±3 min), and shifts the leaky and telemetry columns to see which ones the pipeline reads; each missing lesson fails with its own message (table in [flows/ml-courier.md](flows/ml-courier.md)).
-- **Open:** whether 30 minutes is enough (the final is the biggest station); whether the weather starter's crash on `'storm'` reads as part of the puzzle; the orders file is 325 KB (zlib-packed, with the sealed orders).
-
-**ML5 "The Pass Road"** (`ml-avalanche`, advanced; ensembles) ✅ content built, playtest pending. The avalanche office below the pass at 2:40 on a Sunday night; the 6:00 bulletin decides which slopes close, and Ines, the forecaster, is snowed in on the other side. 3,000 slope-days from 15 winters (eight measurements), the jury as the metaphor throughout. Stations: one forecaster (five unpruned trees on bootstrap samples seeded with the logbooks' first winters disagree on 308 of 750 test days), the committee (their vote by hand, then `BaggingClassifier`: 87 %), the forest (the night shift's forest with `max_features=None, bootstrap=False` is no better than one tree; a real one scores 88 % with OOB 0.880, and relies most on measurements 6 and 3), the apprentices (`GradientBoostingClassifier` at depth 5 scored by `staged_predict_proba` and log loss on an exam split: best after 95 trees at 0.1, after 4 at 1.0), the council (🔒 3687: hard vs soft `VotingClassifier`, soft beats every member and the hard vote but catches only 56 % of avalanches) and the bulletin (🔒 9556, final: any ensemble and a threshold that meet the standard, recall ≥ 0.85 and accuracy ≥ 0.80, on 1,500 sealed slope-days in the grader's closure; no threshold above about 0.3 does, and no single tree at all; slopes 5, 7 and 12 close, 7 only below 0.5). Pyodide's scikit-learn 1.8 fits slightly differently from newer versions, so the reveals quote Pyodide's numbers. Details in [flows/ml-avalanche.md](flows/ml-avalanche.md).
-- **Open:** whether 30 minutes is enough with four python stations before the locks; whether the forest station's "office's numbers" (the measurement board) reads clearly; the apprentices' fits take about 1.5 s in Node, more on slow laptops.
-
-### 22. Room restyle ✅ (playtests pending)
-Every room has its own layout, size and art instead of the shared 22 x 15 template: separate areas that tell the story, themed walls and floors, `decor` and `above` layers, a block of 32 tiles per room from 208 on, solid tiles declared in the art generator, and a map test that every object can be walked to from the spawn. Each map is built by an ASCII script in `scripts/maps/<roomId>.mjs` (helpers in `mapkit.mjs`, previews with `render.mjs`).
-- **To check in playtests:** walking distances changed. In `stats-ab` the agenda hangs in Ana's office, far from the console; in `sql-train` every clue stands next to its station, which may make the room easier.
-
-### 23. Shortcut review follow-ups ✅ (playtests pending)
-Every room was checked for shortcuts (November 2026) ✅: data that gives a later answer away, reveals that show another station's result, guessable inputs and codes, checks a typed or hard-coded answer passes. The fixes are in each room's "Fixed in the shortcut review" block in `docs/flows/`. Several lock codes, starters and checks changed, so playtest those rooms again. These needed a bigger redesign; all seven are done (November 2026) and need a playtest:
-
-1. ✅ **The Last Show (`sql-cinema`): the ticket printers are needed.** A second foyer counter (the drinks bar, `snack_sales.counter`) and a decoy swap (Marta planned at the drinks bar, stood at till 1) make rota plus foyer tills name two suspects, Tobias and Marta; only the printers' result (all gaps on till 2) picks Tobias. Rota, foyer tills, office hints and reveals reworked; see "Fixed in step 23" in `docs/flows/sql-cinema.md`. Playtest again.
-2. ✅ **Market Day (`pandas-market`): the register feeds the final.** The complaint is now an honest customer's note (€80 change brought back to the honey stall next to the fountain, S04, badge 9); Tobi's theft is another €80 from the other honey stall (S07). Two badges are €80 short, and only the register's S04 rules one out; lock code 160. See "Fixed in step 23" in `docs/flows/pandas-market.md`. Playtest again.
-3. ✅ **The Varda Tablets (`nn-tablets`): Mika's notebook feeds the cabinet code.** Crate 7 (`x_crate`, `y_mika`, 60 fragments Mika sorted by hand, 13 of them wrong) is read with the trained reader at the notebook (`mika_wrong`, the same for every passing reader); the cabinet code is six digits, 189813. See "Fixed in step 23" in `docs/flows/nn-tablets.md`. Playtest again.
-4. ✅ **Station Nordlys (`ts-nordlys`): the true model is not the airline model.** The fuel data comes from (1,1,1)(0,1,1,12); the AIC picks it over the airline model by 7.5, the airline model misses the chief's test period by 342 vs 177 l and fails the supply check (chief's MAE 440, January ≈ 7426 l), and the ACF/PACF reading is mixed (seasonal MA, short lags AR and MA). See "Fixed in step 23" in `docs/flows/ts-nordlys.md`. Playtest again.
-5. ✅ **The Rigged Fair (`stats-fair`): the gate code can't be brute-forced any more.** The seals are code words instead of digits (RADAR, KIWI, OPAL, PANDA, the same in English and German); the gate wants all four in stall order, so a missing one can't be guessed. Details in [docs/flows/stats-fair.md](flows/stats-fair.md).
-6. ✅ **The Silent Archive (`python-docs`): the docs are needed.** The packing table wants a `pack(ids)` that refuses a part-full last box with `batched`'s own `strict=True` error (28 books, hidden pile of 23); the returns cart has 40 books sorted by shelf, author (Z to A) and title, which takes three stable sorts; the ledger wants every fee and the total as `Decimal` amounts to the cent. Details in [docs/flows/python-docs.md](flows/python-docs.md). Playtest again.
-7. ✅ **The Night Post and The Varda Tablets (`nn-post`, `nn-tablets`): hidden holdout set.** Each `archive.py` holds 600 sealed cards or fragments inside the graders' closure, and the accuracy checks score on them instead of `x_test`, so training on the test set gains nothing. Details in the rooms' flow pages.
+### Open
+- **Playtests:** every room from step 6 on still needs one, especially those changed in steps 22–23. Watch for: 30-minute fit (`python-docs` without docs knowledge, `ml-courier`'s big final, `ml-avalanche`'s four python stations); run speed on slow laptops (`sql-cinema`'s 380 KB database, `nn-tablets`' final at ~4 s of 10 s, `ml-avalanche`'s boosting ~1.5 s); early first hints for window functions (`sql-train`) and the fees station (`python-docs`); difficulty (`ml-seeds`' elbow maybe too easy, `ml-customs`' threshold of 40 maybe too tight, `ml-auction`'s final starter maybe too generous, `sql-train`'s clues next to stations, `nn-tablets`' seal kernel layout); clarity (`ml-courier`'s `'storm'` crash, `ml-avalanche`'s measurement board); walking distances (`stats-ab`'s agenda); `python-debug`'s "nectar → 6" isn't derived from output.
+- **Networking:** optional TURN server setting. If the instructor panel again shows no running rooms, relay summaries through lobby peers as the scoreboard does. If mic noise persists: push-to-talk or a WASM noise filter.
+- **Accessibility:** an audio cue or text description of the map for blind players.
+- **Maintenance:** when Pyodide moves to a new Python, re-check `python-docs`' facts and move the pin (an optional `npm run check-doc-facts` could help).
 
 ## Known limits
 
