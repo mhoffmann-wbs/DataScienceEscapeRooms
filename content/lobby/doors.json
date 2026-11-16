@@ -71,7 +71,8 @@
         "ml-customs",
         "ml-auction",
         "ml-courier",
-        "ml-avalanche"
+        "ml-avalanche",
+        "ml-fraud"
       ]
     }
   ]
