@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 94 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 98 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 94;
+const TILESET_ROWS = 98;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -2777,7 +2777,7 @@ solid(
 const ROOM_BLOCKS = [
   'python-lab', 'sql-hotel', 'sql-cinema', 'sql-train', 'pandas-market', 'ts-nordlys', 'ts-festival', 'python-docs',
   'python-debug', 'stats-fair', 'stats-ab', 'nn-post', 'nn-tablets', 'ml-seeds', 'ml-customs', 'ml-auction',
-  'ml-courier',
+  'ml-courier', 'ml-avalanche',
 ];
 /** The first tile index of a room's block. */
 const blockOf = (roomId) => 208 + 32 * ROOM_BLOCKS.indexOf(roomId);
@@ -8655,6 +8655,439 @@ function onWall(index, src, wall, seed = 3) {
   solid(B + 26, B + 27, B + 28, B + 30, B + 31);
 }
 // --- end ml-courier ---
+
+// --- ml-avalanche restyle (tiles 752-783) ---
+// The Pass Road: the avalanche warning office of a mountain village on a deep winter night. A snowy boot room with
+// the exit, the map room with the big topographic map of the pass road, the forecasters' room with the old desks and
+// the committee table, the apprentices' workshop and the radio room with the teleprinter that sends the 6:00 bulletin.
+{
+  const B = blockOf('ml-avalanche');
+  const PINE = [190, 140, 88];
+  const SNOW = [236, 244, 252];
+  const NIGHT = [22, 30, 62];
+  const DANGER = [[110, 190, 80], [250, 222, 60], [250, 150, 40], [224, 56, 44], [120, 20, 34]];
+  /** The wall face: vertical pine panelling with grain and knots, a dark skirting board and a trim under the ceiling. */
+  const pineWall = (g) => {
+    g.rect(0, 0, T, T, PINE);
+    g.noise(0, 0, T, T, 0.09, B);
+    for (let x = 0; x < T; x += 8) {
+      g.rect(x, 2, 1, 23, sh(PINE, 0.7));
+      g.rect(x + 1, 2, 1, 23, sh(PINE, 1.12));
+    }
+    for (const [x, y] of [[4, 8], [13, 15], [21, 6], [29, 17]]) {
+      g.rect(x - 1, y, 3, 3, sh(PINE, 0.68));
+      g.set(x, y + 1, sh(PINE, 0.5));
+    }
+    g.rect(0, 0, T, 3, [96, 62, 38]);
+    g.rect(0, 3, T, 1, sh(PINE, 0.6));
+    g.rect(0, 25, T, 7, [96, 62, 38]);
+    g.rect(0, 25, T, 1, sh(PINE, 1.1));
+    g.rect(0, 26, T, 1, [140, 96, 60]);
+  };
+  drawTile(B, pineWall);
+  drawTile(B + 1, turned(pineWall, 'ccw'));
+  drawTile(B + 2, turned(pineWall, 'cw'));
+  // B+3 boot room floor: grey flagstones with melted snow, a wet shine and a few boot prints
+  drawTile(B + 3, (g) => {
+    const c = [112, 118, 128];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.12, B + 3);
+    for (const [x, y, w, h] of [[0, 0, 16, 16], [16, 0, 16, 16], [0, 16, 16, 16], [16, 16, 16, 16]]) {
+      g.rect(x, y, w, 1, sh(c, 0.7));
+      g.rect(x, y, 1, h, sh(c, 0.7));
+      g.rect(x + 1, y + 1, w - 1, 1, sh(c, 1.15));
+    }
+    g.ellipse(9, 22, 5, 3, [200, 220, 245, 110]);
+    g.ellipse(24, 8, 3, 2, [230, 242, 255, 140]);
+    g.rect(21, 20, 3, 5, [70, 76, 88, 150]);
+    g.rect(26, 24, 3, 5, [70, 76, 88, 150]);
+  });
+  // B+4 forecasters' room: wide honey planks with a darker joint
+  drawTile(B + 4, (g) => {
+    const c = [168, 118, 72];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.1, B + 4);
+    for (let x = 0; x < T; x += 16) {
+      g.rect(x, 0, 1, T, sh(c, 0.62));
+      g.rect(x + 1, 0, 1, T, sh(c, 1.12));
+    }
+    g.rect(0, 11, 16, 1, sh(c, 0.7));
+    g.rect(16, 23, 16, 1, sh(c, 0.7));
+    g.set(6, 5, sh(c, 0.6));
+    g.set(22, 16, sh(c, 0.6));
+  });
+  // B+5 map room: dark green felt carpet with a fine weave
+  drawTile(B + 5, (g) => {
+    const c = [46, 86, 72];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.16, B + 5);
+    for (let y = 0; y < T; y += 2) for (let x = (y / 2) % 2; x < T; x += 2) g.set(x, y, sh(c, 1.18));
+    g.rect(0, 0, T, 1, sh(c, 0.75));
+    g.rect(0, 0, 1, T, sh(c, 0.75));
+  });
+  // B+6 radio room: dark herringbone parquet
+  drawTile(B + 6, (g) => {
+    const c = [104, 68, 44];
+    g.rect(0, 0, T, T, c);
+    for (let k = 0; k < 4; k++) {
+      for (let i = 0; i < 8; i++) {
+        const f = 0.9 + ((i + k) % 3) * 0.08;
+        const x = k * 8, y = i * 4;
+        g.rect(x, y, 8, 4, sh(c, f));
+        g.rect(x, y, 8, 1, sh(c, 0.6));
+        g.rect(x, y, 1, 4, sh(c, 0.7));
+      }
+    }
+    g.noise(0, 0, T, T, 0.08, B + 6);
+  });
+  // B+7 workshop floor: rough planks with sawdust and a few wood chips
+  drawTile(B + 7, (g) => {
+    const c = [150, 112, 74];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.18, B + 7);
+    for (let y = 0; y < T; y += 8) g.rect(0, y, T, 1, sh(c, 0.65));
+    const r = rng(B + 77);
+    for (let i = 0; i < 12; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), [226, 200, 150]);
+    g.rect(8, 11, 3, 1, [226, 200, 150]);
+    g.rect(22, 25, 3, 1, [226, 200, 150]);
+  });
+  /** A pine-framed tile of the wall with a painted layer on top, outlined: `draw` gets the layer. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      pineWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+      g.rect(5, 23, 22, 1, [0, 0, 0, 50]);
+    });
+  // B+8 an old forecaster's desk: dark wood, a green-shaded lamp, an inkwell and a stack of paper
+  drawTile(B + 8, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [112, 74, 46]);
+      o.rect(5, 18, 8, 3, [112, 74, 46]);
+      o.rect(9, 9, 1, 5, [170, 150, 80]);
+      o.box(6, 5, 8, 5, [50, 130, 90], 1.3);
+      o.box(17, 8, 9, 5, [248, 246, 238], 1, 0.85);
+      o.rect(18, 10, 6, 1, [130, 130, 145]);
+      o.box(26, 10, 3, 3, [30, 30, 50], 1.2);
+    });
+  });
+  // B+9 a window onto the night: snow-capped peaks under a moon, flakes drifting, a heap of snow on the sill
+  drawTile(B + 9, (g) => {
+    pineWall(g);
+    const o = canvas(T, T);
+    o.box(3, 2, 26, 21, [210, 190, 150], 1.2, 0.7);
+    o.rect(5, 4, 22, 16, NIGHT);
+    for (let j = 0; j < 16; j++) o.rect(5, 4 + j, 22, 1, [60, 70, 130, j * 8]);
+    o.ellipse(22, 8, 2, 2, [250, 246, 210]);
+    for (let x = 0; x < 22; x++) {
+      const h = Math.round(11 - Math.abs(((x + 2) % 14) - 7) * 1.2 - (x > 12 ? 1 : 0));
+      o.rect(5 + x, 20 - h, 1, h, [34, 42, 78]);
+      if (h > 7) o.rect(5 + x, 20 - h, 1, h - 7, SNOW);
+    }
+    const r = rng(B + 9);
+    for (let i = 0; i < 12; i++) o.set(6 + Math.floor(r() * 20), 5 + Math.floor(r() * 13), [255, 255, 255, 230]);
+    o.rect(15, 4, 1, 16, [210, 190, 150]);
+    o.rect(5, 12, 22, 1, [210, 190, 150]);
+    o.rect(3, 21, 26, 2, SNOW);
+    o.ellipse(10, 21, 4, 2, SNOW);
+    o.outline();
+    g.paste(o);
+  });
+  // B+10 the window onto the protection forest above the road: snow-laden firs in the moonlight
+  drawTile(B + 10, (g) => {
+    pineWall(g);
+    const o = canvas(T, T);
+    o.box(3, 2, 26, 21, [210, 190, 150], 1.2, 0.7);
+    o.rect(5, 4, 22, 16, [34, 52, 96]);
+    for (let j = 0; j < 16; j++) o.rect(5, 4 + j, 22, 1, [90, 110, 170, j * 6]);
+    o.rect(5, 17, 22, 3, SNOW);
+    for (const [cx, base, h] of [[9, 18, 11], [15, 18, 13], [21, 18, 10], [12, 19, 8], [25, 19, 8]]) {
+      for (let k = 0; k < h; k++) {
+        const w = Math.round(k * 0.45);
+        o.rect(cx - w, base - h + k, 2 * w + 1, 1, k % 3 === 0 ? SNOW : [24, 74, 56]);
+      }
+      o.rect(cx, base, 1, 2, [70, 44, 30]);
+    }
+    o.rect(5, 12, 22, 1, [210, 190, 150, 0]);
+    o.outline();
+    g.paste(o);
+  });
+  solid(B, B + 1, B + 2, B + 9, B + 10);
+  // B+11 a tiled stove: a tall green-glazed body with a glowing fire door, a black pipe and logs beside it
+  drawTile(B + 11, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.rect(14, 0, 4, 6, [40, 40, 46]);
+      o.box(5, 4, 22, 25, [70, 150, 110], 1.3, 0.65);
+      for (let y = 6; y < 28; y += 4) o.rect(6, y, 20, 1, [40, 100, 74]);
+      for (let x = 9; x < 26; x += 5) o.rect(x, 5, 1, 23, [40, 100, 74]);
+      o.box(11, 14, 10, 9, [30, 30, 36], 1.3);
+      o.rect(13, 17, 6, 4, [255, 160, 40]);
+      o.rect(14, 18, 4, 2, [255, 230, 120]);
+      o.rect(5, 4, 22, 2, [150, 210, 170]);
+      o.rect(7, 26, 18, 3, [60, 56, 54]);
+    });
+  });
+  // B+12, B+13 the big topographic map of the pass road: contour rings, a lake, the red road and numbered slopes
+  drawPiece([[B + 12, B + 13]], (g) => {
+    const half = canvas(T, T);
+    pineWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.box(2, 2, 60, 21, [96, 62, 38], 1.2, 0.7);
+    o.rect(4, 4, 56, 17, [232, 220, 184]);
+    o.ellipse(22, 12, 7, 5, [116, 170, 214]);
+    for (const [cx, cy, rx, ry] of [[40, 10, 14, 8], [52, 15, 8, 5], [12, 8, 7, 5]]) {
+      for (let k = 0; k < 4; k++) {
+        const rr = 1 - k * 0.26;
+        o.ellipse(cx, cy, rx * rr, ry * rr, [150, 100, 60]);
+        o.ellipse(cx, cy, rx * rr - 0.9, ry * rr - 0.9, k % 2 ? [232, 220, 184] : [214, 204, 160]);
+      }
+    }
+    o.rect(5, 16, 54, 1, [120, 150, 104, 0]);
+    for (const [x, y] of [[5, 17], [9, 17], [13, 16], [17, 18], [21, 18], [26, 17], [30, 16], [34, 16], [38, 17], [43, 18], [47, 18], [52, 17], [56, 16]]) o.rect(x, y, 3, 1, [216, 50, 40]);
+    for (const [x, y] of [[12, 7], [30, 8], [40, 6], [46, 12], [54, 11], [24, 14]]) {
+      o.rect(x, y, 3, 3, [250, 250, 244]);
+      o.set(x + 1, y + 1, [30, 30, 40]);
+      o.rect(x + 1, y + 3, 1, 2, [216, 50, 40]);
+    }
+    o.outline();
+    g.paste(o);
+  });
+  // B+14 the jury poster: five round heads in a row in front of a long table, a red stamp (clue jury-poster)
+  hung(B + 14, (o) => {
+    o.box(3, 2, 26, 20, [244, 238, 220], 1.05, 0.75);
+    o.rect(5, 4, 22, 3, [60, 80, 130]);
+    for (let i = 0; i < 5; i++) {
+      o.ellipse(8 + i * 4, 11, 1.6, 1.6, [214, 170, 130]);
+      o.rect(6 + i * 4, 13, 4, 4, [70 + i * 20, 90, 130 - i * 10]);
+    }
+    o.rect(5, 18, 22, 2, [134, 92, 58]);
+    o.ellipse(23, 8, 2, 2, [216, 50, 40]);
+  });
+  // B+15 a note pinned on a cork square beside the door: the office rule (clue office-rule)
+  hung(B + 15, (o) => {
+    o.box(4, 3, 24, 18, [186, 140, 90], 1.15, 0.7);
+    o.box(8, 5, 15, 13, [250, 246, 226], 1.05, 0.8);
+    for (const y of [8, 10, 12, 14]) o.rect(10, y, 9 + (y % 3), 1, [110, 110, 130]);
+    o.rect(10, 15, 5, 1, [216, 50, 40]);
+    o.ellipse(15, 6, 1.5, 1.5, [216, 50, 40]);
+    o.box(24, 6, 3, 3, [120, 200, 240], 1.1);
+  });
+  // B+16 the measurement board: a green chalkboard in a wooden frame with eight lines of chalk (clue measurement-board)
+  hung(B + 16, (o) => {
+    o.box(2, 3, 28, 19, [134, 92, 58], 1.2, 0.7);
+    o.rect(4, 5, 24, 15, [32, 66, 56]);
+    for (let i = 0; i < 4; i++) for (const c of [0, 1]) o.rect(6 + c * 11, 7 + i * 3, 5 + ((i + c) % 3) * 2, 1, [226, 232, 226]);
+    o.rect(26, 7, 1, 11, [226, 232, 226, 120]);
+    o.rect(5, 20, 8, 1, [226, 232, 226]);
+  });
+  // B+17 a wall shelf of thick logbooks in dark spines with year labels (clue logbooks)
+  hung(B + 17, (o) => {
+    o.rect(2, 20, 28, 3, WOOD);
+    o.rect(2, 12, 28, 2, WOOD);
+    const cols = [[120, 40, 40], [40, 70, 120], [50, 100, 70], [100, 74, 40], [70, 50, 100]];
+    for (let i = 0; i < 9; i++) {
+      const c = cols[i % 5];
+      o.box(3 + i * 3, 2 + (i % 3), 3, 10 - (i % 3), c, 1.25, 0.7);
+      o.rect(4 + i * 3, 5 + (i % 3), 1, 2, [230, 210, 140]);
+    }
+    for (let i = 0; i < 8; i++) {
+      const c = cols[(i + 2) % 5];
+      o.box(3 + i * 3, 14 + (i % 2), 3, 6 - (i % 2), c, 1.25, 0.7);
+      o.rect(4 + i * 3, 16 + (i % 2), 1, 2, [230, 210, 140]);
+    }
+    o.box(27, 15, 3, 5, [236, 232, 214], 1.1);
+  });
+  // B+18 the avalanche danger scale poster: five stacked bars from green to dark red, each with its level dots
+  hung(B + 18, (o) => {
+    o.box(4, 1, 24, 22, [250, 248, 240], 1.05, 0.75);
+    o.rect(6, 3, 20, 2, [60, 60, 70]);
+    DANGER.forEach((c, i) => {
+      const y = 6 + (4 - i) * 3;
+      o.rect(6, y, 6 + i * 3, 3, c);
+      for (let d = 0; d <= i; d++) o.set(23 - d * 2, y + 1, [255, 255, 255]);
+    });
+  });
+  // B+19 the apprentice board: a pegboard hung with name tags in all colours, one still blank (clue apprentice-board)
+  hung(B + 19, (o) => {
+    o.box(2, 2, 28, 20, [150, 120, 84], 1.15, 0.7);
+    for (let y = 4; y < 21; y += 3) for (let x = 4; x < 29; x += 3) o.set(x, y, [90, 66, 44]);
+    [[5, 5, [240, 120, 100]], [12, 5, [110, 180, 240]], [19, 5, [250, 222, 90]], [5, 12, [130, 210, 140]], [12, 12, [200, 150, 230]], [19, 12, [248, 246, 238]]].forEach(([x, y, c]) => {
+      o.box(x, y, 6, 5, c, 1.15, 0.8);
+      o.rect(x + 1, y + 2, 4, 1, [60, 60, 70]);
+      o.set(x + 3, y - 1, [60, 60, 70]);
+    });
+    o.box(25, 5, 4, 12, [250, 250, 244], 1, 0.85);
+  });
+  // B+20 a table with the council's minutes: a fat red folder with a ribbon, loose pages and a brass lamp (clue council-minutes)
+  drawTile(B + 20, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [92, 62, 44]);
+      o.box(5, 6, 18, 9, [170, 40, 44], 1.25);
+      o.rect(5, 9, 18, 1, [230, 210, 140]);
+      o.rect(12, 6, 2, 9, [230, 210, 140]);
+      o.box(8, 15, 12, 2, [250, 246, 226], 1, 0.85);
+      o.rect(26, 11, 2, 3, [212, 170, 80]);
+      o.box(24, 6, 6, 5, [212, 170, 80], 1.3);
+    });
+  });
+  // B+21 the framed bulletin standard: a gold frame round a certificate with a red seal (clue bulletin-standard)
+  hung(B + 21, (o) => {
+    o.box(3, 2, 26, 20, [212, 170, 80], 1.3, 0.65);
+    o.rect(6, 5, 20, 14, [248, 244, 226]);
+    o.rect(8, 7, 16, 2, [60, 60, 90]);
+    for (const y of [11, 13, 15]) o.rect(8, y, 12 + (y % 3), 1, [140, 140, 150]);
+    o.ellipse(22, 16, 2.5, 2.5, [200, 40, 40]);
+  });
+  solid(B + 12, B + 13, B + 14, B + 15, B + 16, B + 17, B + 18, B + 19, B + 20, B + 21);
+  /** A desk with something on it, drawn by `top`. */
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  // B+22 the forecasters' archive terminal: a beige CRT with a green screen beside a card index drawer
+  deskWith(B + 22, [120, 80, 50], (o) => {
+    o.box(4, 2, 14, 12, [214, 204, 178], 1.2);
+    o.rect(6, 4, 10, 7, [14, 40, 26]);
+    for (const y of [5, 7, 9]) o.rect(7, y, 6 + (y % 3), 1, [90, 255, 150]);
+    o.rect(7, 10, 2, 1, [255, 255, 255]);
+    o.box(20, 6, 9, 8, [150, 110, 70], 1.2);
+    o.rect(22, 9, 5, 1, [230, 210, 140]);
+    o.rect(23, 11, 3, 1, [212, 170, 80]);
+  });
+  // B+23 the committee's round meeting table: a round top with papers, a carafe and name cards
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.rect(14, 18, 4, 10, [96, 64, 40]);
+      o.rect(8, 27, 16, 2, [96, 64, 40]);
+      o.ellipse(16, 14, 14, 8, [112, 74, 46]);
+      o.ellipse(16, 13, 13, 7, [150, 104, 64]);
+      o.box(6, 9, 8, 6, [250, 246, 226], 1, 0.85);
+      o.box(17, 11, 8, 5, [250, 246, 226], 1, 0.85);
+      o.rect(15, 5, 4, 5, [150, 200, 240]);
+      o.rect(8, 16, 3, 2, [250, 222, 90]);
+      o.rect(22, 8, 3, 2, [216, 90, 80]);
+    });
+  });
+  // B+24 the map desk: a lamp, binoculars, a rolled chart and a ruler with dividers
+  deskWith(B + 24, [126, 88, 56], (o) => {
+    o.rect(6, 6, 1, 7, [170, 150, 80]);
+    o.box(3, 2, 8, 5, [50, 130, 90], 1.3);
+    o.box(14, 5, 5, 8, [40, 44, 56], 1.3);
+    o.box(20, 5, 5, 8, [40, 44, 56], 1.3);
+    o.rect(18, 8, 3, 2, [40, 44, 56]);
+    o.box(5, 14, 20, 3, [236, 224, 188], 1.1);
+    o.rect(7, 15, 16, 1, [180, 90, 60]);
+    o.rect(26, 8, 3, 7, [214, 204, 170]);
+  });
+  // B+25 the apprentice's workbench: a vice, a small laptop with a sticker, tools hung on the front
+  deskWith(B + 25, [168, 124, 80], (o) => {
+    o.box(4, 7, 7, 6, [90, 96, 110], 1.3);
+    o.rect(6, 4, 3, 3, [60, 66, 80]);
+    o.box(14, 3, 14, 10, [200, 204, 214], 1.15);
+    o.rect(16, 5, 10, 6, [24, 36, 60]);
+    for (const [x, y, c] of [[17, 6, [250, 222, 90]], [21, 8, [110, 200, 240]], [18, 9, [240, 120, 100]]]) o.rect(x, y, 3, 1, c);
+    o.rect(7, 18, 1, 5, [210, 210, 220]);
+    o.rect(12, 18, 3, 1, [200, 70, 50]);
+  });
+  // B+26 the council's locked steel cabinet: grey doors, a brass padlock and a laptop on top
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(5, 12, 22, 17, [96, 112, 124], 1.25, 0.65);
+      o.rect(15, 13, 1, 15, [60, 72, 84]);
+      o.rect(8, 16, 4, 1, [150, 164, 176]);
+      o.rect(19, 16, 4, 1, [150, 164, 176]);
+      o.box(13, 19, 6, 5, [212, 170, 80], 1.3);
+      o.rect(14, 17, 4, 2, [212, 170, 80]);
+      o.set(16, 21, [60, 40, 20]);
+      o.box(7, 6, 18, 5, [200, 204, 214], 1.15);
+      o.rect(9, 2, 14, 5, [30, 40, 60]);
+      o.rect(10, 3, 5, 1, [110, 200, 240]);
+      o.rect(10, 5, 8, 1, [250, 222, 90]);
+    });
+  });
+  // B+27 the teleprinter: a heavy grey machine with a paper roll, a strip of printed bulletin and a red lamp
+  deskWith(B + 27, [90, 98, 110], (o) => {
+    o.box(5, 4, 22, 10, [150, 156, 166], 1.2);
+    o.rect(7, 2, 18, 3, [60, 66, 78]);
+    o.rect(8, 6, 16, 3, [30, 34, 44]);
+    o.box(10, 14, 12, 4, [250, 246, 226], 1, 0.85);
+    o.rect(12, 16, 7, 1, [110, 110, 130]);
+    o.ellipse(24, 11, 1.5, 1.5, [255, 70, 60]);
+    o.ellipse(7, 11, 1.5, 1.5, [90, 255, 150]);
+  });
+  // B+28 the radio set: a ham radio with an antenna mast, dials and a coiled headset cable
+  deskWith(B + 28, [112, 74, 46], (o) => {
+    o.rect(23, 0, 1, 7, [200, 200, 210]);
+    o.rect(21, 1, 5, 1, [200, 200, 210]);
+    o.box(4, 5, 21, 10, [70, 78, 70], 1.3);
+    o.rect(6, 7, 8, 4, [250, 190, 70]);
+    o.rect(7, 8, 6, 1, [120, 70, 20]);
+    o.ellipse(19, 8, 2.5, 2.5, [220, 220, 230]);
+    o.ellipse(19, 8, 1, 1, [40, 40, 50]);
+    o.rect(7, 12, 3, 1, [255, 90, 90]);
+    o.box(26, 8, 4, 6, [40, 44, 54], 1.3);
+  });
+  // B+29 a rack of skis, shovels and avalanche probes: three pairs of skis, orange shovels and a bundle of long probes
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.rect(3, 26, 26, 3, WOOD);
+      o.rect(3, 8, 26, 2, WOOD);
+      o.rect(3, 8, 2, 20, sh(WOOD, 0.8));
+      o.rect(27, 8, 2, 20, sh(WOOD, 0.8));
+      [[7, [220, 60, 50]], [11, [60, 110, 210]], [15, [250, 200, 50]]].forEach(([x, c]) => {
+        o.rect(x, 1, 2, 26, c);
+        o.rect(x + 2, 3, 1, 24, sh(c, 0.7));
+        o.rect(x, 1, 2, 3, sh(c, 1.3));
+      });
+      o.rect(20, 2, 2, 20, [170, 170, 180]);
+      o.box(18, 22, 6, 5, [250, 150, 40], 1.25);
+      o.rect(25, 2, 1, 24, [250, 150, 40]);
+      o.rect(23, 2, 1, 24, [60, 60, 70]);
+    });
+  });
+  // B+30 weather instruments on a stand: an anemometer with three cups on a spindle and a snow gauge with a red scale
+  drawTile(B + 30, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.rect(15, 8, 2, 20, [96, 64, 40]);
+      o.rect(9, 27, 14, 2, [96, 64, 40]);
+      o.rect(8, 7, 16, 1, [200, 200, 210]);
+      for (const x of [6, 22]) o.box(x, 4, 4, 5, [240, 240, 244], 1.1, 0.75);
+      o.rect(15, 2, 2, 6, [200, 200, 210]);
+      o.rect(12, 2, 1, 1, [200, 200, 210]);
+      o.box(21, 12, 5, 15, [236, 244, 252], 1.05, 0.8);
+      for (let y = 14; y < 26; y += 3) o.rect(21, y, 3, 1, [224, 60, 50]);
+      o.rect(22, 20, 3, 6, [180, 210, 240]);
+    });
+  });
+  // B+31 a wooden swivel chair seen from behind (a seat, not solid)
+  drawTile(B + 31, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.rect(15, 20, 2, 7, [70, 46, 30]);
+      o.rect(9, 27, 14, 2, [70, 46, 30]);
+      o.box(8, 15, 16, 6, [150, 100, 62], 1.2, 0.7);
+      o.box(9, 3, 14, 13, [128, 84, 52], 1.25, 0.7);
+      for (const x of [12, 15, 18]) o.rect(x, 5, 1, 9, [96, 62, 38]);
+    });
+  });
+  solid(B + 8, B + 11, B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 28, B + 29, B + 30);
+}
+// --- end ml-avalanche ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

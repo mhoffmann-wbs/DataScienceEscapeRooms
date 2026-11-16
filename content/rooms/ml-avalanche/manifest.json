@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "salt": "5cda21f8aa2fc453",
+  "title": {
+    "en": "The Pass Road",
+    "de": "Die Passstraße"
+  },
+  "category": "ml",
+  "difficulty": "advanced",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas",
+      "scikit-learn"
+    ],
+    "practises": {
+      "en": "Ensemble methods: bagging, random forests and out-of-bag scores, boosting and when to stop it, hard and soft voting.",
+      "de": "Ensemble-Methoden: Bagging, Random Forests und Out-of-Bag-Scores, Boosting und wann man es stoppt, hartes und weiches Voting."
+    },
+    "story": {
+      "en": "The avalanche office's 6:00 bulletin decides whether the pass road opens, and the forecaster is snowed in.",
+      "de": "Das Bulletin der Lawinenwarnstelle um 6:00 Uhr entscheidet, ob die Passstraße öffnet, und die Prognostikerin ist eingeschneit."
+    }
+  },
+  "intro": {
+    "en": "Sunday, 17 January, 2:40 at night, the avalanche warning office below the pass. It has snowed for two days, and the wind is still loading the slopes above the road.\n\nAt 6:00 the office's bulletin decides which slopes are closed and whether the pass road opens. Ines, the forecaster, is snowed in at the hut on the other side, and the radio only gets through now and then. Her last message: \"Don't trust one tree. Trust a jury.\" What the office has: fifteen winters of records, the logbooks of the forecasters before her, and you.\n\nWrite the bulletin. This room loads Python with pandas and scikit-learn, so the first puzzle you open takes a little while.",
+    "de": "Sonntag, 17. Januar, 2:40 in der Nacht, die Lawinenwarnstelle unterhalb des Passes. Seit zwei Tagen schneit es, und der Wind verfrachtet immer noch Schnee auf die Hänge über der Straße.\n\nUm 6:00 entscheidet das Bulletin der Stelle, welche Hänge gesperrt werden und ob die Passstraße öffnet. Ines, die Prognostikerin, ist in der Hütte auf der anderen Seite eingeschneit, und der Funk kommt nur ab und zu durch. Ihre letzte Nachricht: „Traut keinem einzelnen Baum. Traut einer Jury.“ Was die Stelle hat: fünfzehn Winter an Aufzeichnungen, die Dienstbücher der Prognostiker vor ihr, und euch.\n\nSchreibt das Bulletin. Dieser Raum lädt Python mit pandas und scikit-learn, das erste Rätsel, das ihr öffnet, braucht also einen Moment."
+  },
+  "packages": [
+    "pandas",
+    "scikit-learn"
+  ],
+  "reference": {
+    "title": {
+      "en": "The forecaster's handbook",
+      "de": "Das Handbuch der Prognostikerin"
+    },
+    "intro": {
+      "en": "A thick ring binder on a lectern in the hall: Ines's notes on the scikit-learn ensembles the office uses, with a link to the official documentation for each entry.",
+      "de": "Ein dicker Ringordner auf einem Pult in der Halle: Ines' Notizen zu den scikit-learn-Ensembles, die die Stelle benutzt, mit einem Link zur offiziellen Dokumentation bei jedem Eintrag."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Samples and splits",
+          "de": "Stichproben und Aufteilungen"
+        },
+        "entries": [
+          {
+            "name": "train_test_split(X, y, stratify=y)",
+            "text": {
+              "en": "With `stratify=y`, the training and test parts get the same share of each class as the whole table, so a rare class isn't left out of the test by chance.",
+              "de": "Mit `stratify=y` bekommen Trainings- und Testteil denselben Anteil jeder Klasse wie die ganze Tabelle, sodass eine seltene Klasse nicht zufällig im Test fehlt."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+          },
+          {
+            "name": "resample(X, y, random_state=…)",
+            "text": {
+              "en": "A bootstrap sample: as many rows as the input, drawn with replacement, so some rows come twice and others not at all. `X` and `y` are drawn together, row by row.",
+              "de": "Eine Bootstrap-Stichprobe: so viele Zeilen wie die Eingabe, mit Zurücklegen gezogen, manche Zeilen kommen also doppelt und andere gar nicht. `X` und `y` werden zusammen gezogen, Zeile für Zeile."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.utils.resample.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Trees and bagging",
+          "de": "Bäume und Bagging"
+        },
+        "entries": [
+          {
+            "name": "DecisionTreeClassifier(max_depth=None)",
+            "text": {
+              "en": "Without `max_depth` a tree keeps splitting until its leaves are pure: it fits its training rows perfectly. `tree.get_depth()` shows how deep it went.",
+              "de": "Ohne `max_depth` teilt ein Baum weiter, bis seine Blätter rein sind: Er passt perfekt auf seine Trainingszeilen. `tree.get_depth()` zeigt, wie tief er geworden ist."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html"
+          },
+          {
+            "name": "np.array([...]).mean(axis=0)",
+            "text": {
+              "en": "Stacks a list of prediction arrays into one row per model; `.mean(axis=0)` averages each column, one per row of data, and `np.round` turns a share of votes into the majority.",
+              "de": "Stapelt eine Liste von Vorhersage-Arrays zu einer Zeile pro Modell; `.mean(axis=0)` mittelt jede Spalte, eine pro Datenzeile, und `np.round` macht aus einem Stimmenanteil die Mehrheit."
+            },
+            "link": "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
+          },
+          {
+            "name": "BaggingClassifier(n_estimators=100)",
+            "text": {
+              "en": "Fits `n_estimators` copies of a model (a decision tree by default), each on its own bootstrap sample, and lets them vote.",
+              "de": "Trainiert `n_estimators` Kopien eines Modells (standardmäßig einen Entscheidungsbaum), jede auf ihrer eigenen Bootstrap-Stichprobe, und lässt sie abstimmen."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.BaggingClassifier.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Random forests",
+          "de": "Random Forests"
+        },
+        "entries": [
+          {
+            "name": "RandomForestClassifier(max_features=, bootstrap=)",
+            "text": {
+              "en": "Bagged trees that also look at only a random handful of columns at each split (`max_features`, by default the square root of their number). `bootstrap=True` (the default) gives each tree its own sample.",
+              "de": "Bäume mit Bagging, die außerdem an jeder Verzweigung nur eine zufällige Handvoll Spalten ansehen (`max_features`, standardmäßig die Wurzel ihrer Anzahl). `bootstrap=True` (Standard) gibt jedem Baum seine eigene Stichprobe."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html"
+          },
+          {
+            "name": "oob_score=True  forest.oob_score_",
+            "text": {
+              "en": "Each tree is scored on the rows its bootstrap sample left out; together these out-of-bag scores estimate the test score without a test set.",
+              "de": "Jeder Baum wird auf den Zeilen bewertet, die seine Bootstrap-Stichprobe ausgelassen hat; zusammen schätzen diese Out-of-Bag-Werte den Testwert ohne Testmenge."
+            },
+            "link": "https://scikit-learn.org/stable/modules/ensemble.html#random-forests-and-other-randomized-tree-ensembles"
+          },
+          {
+            "name": "forest.feature_importances_",
+            "text": {
+              "en": "How much each column reduced impurity across all trees, one number per column in the order of the training table; they add up to 1.",
+              "de": "Wie stark jede Spalte die Unreinheit über alle Bäume verringert hat, eine Zahl pro Spalte in der Reihenfolge der Trainingstabelle; zusammen ergeben sie 1."
+            },
+            "link": "https://scikit-learn.org/stable/modules/ensemble.html#feature-importance-evaluation"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Boosting",
+          "de": "Boosting"
+        },
+        "entries": [
+          {
+            "name": "GradientBoostingClassifier(learning_rate=, n_estimators=, max_depth=)",
+            "text": {
+              "en": "Fits small trees one after another, each on what the ones before still get wrong. `learning_rate` scales how much each new tree may correct; a smaller rate needs more trees. `max_depth` is 3 by default.",
+              "de": "Trainiert kleine Bäume nacheinander, jeden auf dem, was die vorigen noch falsch machen. `learning_rate` skaliert, wie viel jeder neue Baum korrigieren darf; eine kleinere Rate braucht mehr Bäume. `max_depth` ist standardmäßig 3."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html"
+          },
+          {
+            "name": "model.staged_predict_proba(X)",
+            "text": {
+              "en": "Yields the probabilities after 1, 2, 3, … trees, so one fit shows every number of trees.",
+              "de": "Liefert die Wahrscheinlichkeiten nach 1, 2, 3, … Bäumen, sodass ein Training jede Zahl an Bäumen zeigt."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.GradientBoostingClassifier.html#sklearn.ensemble.GradientBoostingClassifier.staged_predict_proba"
+          },
+          {
+            "name": "log_loss(y_true, proba)",
+            "text": {
+              "en": "Scores probabilities, not just right and wrong: a confident wrong answer costs far more than an unsure one. Lower is better.",
+              "de": "Bewertet Wahrscheinlichkeiten, nicht nur richtig und falsch: Eine sichere falsche Antwort kostet viel mehr als eine unsichere. Niedriger ist besser."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html"
+          },
+          {
+            "name": "from helpers import show_plot",
+            "text": {
+              "en": "A helper written for these rooms: `show_plot(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` draws one or more series as lines below your output, their index as the x axis.",
+              "de": "Ein Helfer für diese Räume: `show_plot(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` zeichnet eine oder mehrere Reihen als Linien unter eure Ausgabe, ihren Index als x-Achse."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Voting",
+          "de": "Abstimmen"
+        },
+        "entries": [
+          {
+            "name": "VotingClassifier(estimators, voting=)",
+            "text": {
+              "en": "Combines different models given as `(name, model)` pairs. `voting=\"hard\"` takes the majority of their predicted classes, `voting=\"soft\"` the average of their probabilities.",
+              "de": "Kombiniert verschiedene Modelle, angegeben als `(Name, Modell)`-Paare. `voting=\"hard\"` nimmt die Mehrheit ihrer vorhergesagten Klassen, `voting=\"soft\"` den Mittelwert ihrer Wahrscheinlichkeiten."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.VotingClassifier.html"
+          },
+          {
+            "name": "make_pipeline(StandardScaler(), model)",
+            "text": {
+              "en": "A model that scales its columns first, so a distance or a coefficient doesn't depend on units. Fits and predicts like a single model.",
+              "de": "Ein Modell, das zuerst seine Spalten skaliert, sodass eine Distanz oder ein Koeffizient nicht von Einheiten abhängt. Trainiert und sagt vorher wie ein einzelnes Modell."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html"
+          },
+          {
+            "name": "KNeighborsClassifier(n_neighbors=)  LogisticRegression()",
+            "text": {
+              "en": "Two very different classifiers: KNN votes among the most similar rows, logistic regression weighs the columns in one formula.",
+              "de": "Zwei sehr verschiedene Klassifikatoren: KNN stimmt unter den ähnlichsten Zeilen ab, die logistische Regression gewichtet die Spalten in einer Formel."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Decisions",
+          "de": "Entscheidungen"
+        },
+        "entries": [
+          {
+            "name": "model.predict_proba(X)[:, 1]",
+            "text": {
+              "en": "The probability of class 1 for each row. `predict` closes at 0.5; `proba >= t` decides at any threshold `t` you choose.",
+              "de": "Die Wahrscheinlichkeit von Klasse 1 für jede Zeile. `predict` entscheidet bei 0,5; `proba >= t` entscheidet bei jeder Schwelle `t`, die ihr wählt."
+            },
+            "link": "https://scikit-learn.org/stable/glossary.html#term-predict_proba"
+          },
+          {
+            "name": "recall_score(y, pred)  accuracy_score(y, pred)",
+            "text": {
+              "en": "Recall: the share of real positives that were caught. Accuracy: the share of all rows that were right.",
+              "de": "Recall: der Anteil der echten Positiven, die erwischt wurden. Accuracy: der Anteil aller Zeilen, die richtig waren."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html"
+          }
+        ]
+      }
+    ]
+  },
+  "puzzles": [
+    {
+      "id": "forecasters",
+      "title": {
+        "en": "One forecaster",
+        "de": "Ein Prognostiker"
+      },
+      "text": {
+        "en": "The archive terminal holds the office's records: `days` has one row per slope and day from 15 winters, with eight measurements and `avalanche`, 1 if the slope released that day. Five forecasters worked at this office before Ines. None of them saw every winter, and each remembered every single day of the winters they did see. How often would the five have disagreed?\n\n1. Split the days the office's way.\n2. Build each forecaster as an unpruned `DecisionTreeClassifier(random_state=0)`, fitted on a bootstrap sample of the training days: drawn with `resample`, seeded with the first winter that forecaster saw. Keep the five, oldest first, in a list `trees`.\n3. Store the number of test days on which the five don't all say the same as `disagree`.",
+        "de": "Das Archivterminal enthält die Aufzeichnungen der Stelle: `days` hat eine Zeile pro Hang und Tag aus 15 Wintern, mit acht Messungen und `avalanche`, 1, wenn der Hang an dem Tag abgegangen ist. Vor Ines haben fünf Prognostiker an dieser Stelle gearbeitet. Keiner von ihnen hat jeden Winter erlebt, und jeder erinnerte sich an jeden einzelnen Tag der Winter, die er erlebt hat. Wie oft wären sich die fünf uneinig gewesen?\n\n1. Teilt die Tage so auf, wie die Stelle es tut.\n2. Baut jeden Prognostiker als unbeschnittenen `DecisionTreeClassifier(random_state=0)`, trainiert auf einer Bootstrap-Stichprobe der Trainingstage: gezogen mit `resample`, mit dem ersten Winter als Seed, den dieser Prognostiker erlebt hat. Legt die fünf, den ältesten zuerst, in eine Liste `trees`.\n3. Speichert die Zahl der Testtage, an denen die fünf nicht alle dasselbe sagen, als `disagree`."
+      },
+      "workspace": "python",
+      "data": "records.py",
+      "starter": {
+        "en": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.utils import resample\n\nprint(days.head())\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\ntrees = []        # five forecasters, one unpruned tree each\ndisagree = None   # test days on which the five don't all say the same\n",
+        "de": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.utils import resample\n\nprint(days.head())\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\ntrees = []        # fünf Prognostiker, je ein unbeschnittener Baum\ndisagree = None   # Testtage, an denen die fünf nicht alle dasselbe sagen\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_forecasters_check(trees, disagree)",
+        "hash": "c572cfb5307dda6c6f6e29a3486c6447b83906a8f744aa63958c1a0552fae134"
+      },
+      "reveal": {
+        "en": "The five forecasters disagree on **308 of 750** test days, about two in five. Each of them alone is right on 80 to 83 % of the days. An unpruned tree learns the days it saw by heart, noise and all, so a different handful of winters gives a different tree: that's variance.",
+        "de": "Die fünf Prognostiker sind sich an **308 von 750** Testtagen uneinig, etwa zwei von fünf. Jeder von ihnen allein liegt an 80 bis 83 % der Tage richtig. Ein unbeschnittener Baum lernt die Tage, die er gesehen hat, auswendig, samt Rauschen; eine andere Handvoll Winter gibt also einen anderen Baum: Das ist Varianz."
+      },
+      "practises": {
+        "en": "The variance of deep trees: bootstrap samples with resample, unpruned DecisionTreeClassifiers, comparing their predictions on the same test days",
+        "de": "Die Varianz tiefer Bäume: Bootstrap-Stichproben mit resample, unbeschnittene DecisionTreeClassifier, ihre Vorhersagen auf denselben Testtagen vergleichen"
+      },
+      "clues": [
+        "office-rule",
+        "logbooks"
+      ],
+      "hints": [
+        {
+          "en": "The note by the door says how the office splits its days, and the shelf of logbooks says when each forecaster started.",
+          "de": "Der Zettel an der Tür sagt, wie die Stelle ihre Tage aufteilt, und das Regal mit den Dienstbüchern sagt, wann jeder Prognostiker angefangen hat."
+        },
+        {
+          "en": "`train_test_split(X, y, test_size=0.25, stratify=y, random_state=6)`. For each forecaster: `X_boot, y_boot = resample(X_train, y_train, random_state=winter)`, then a tree fitted on them, with no `max_depth`.",
+          "de": "`train_test_split(X, y, test_size=0.25, stratify=y, random_state=6)`. Für jeden Prognostiker: `X_boot, y_boot = resample(X_train, y_train, random_state=winter)`, dann ein Baum, darauf trainiert, ohne `max_depth`."
+        },
+        {
+          "en": "Loop over `[1987, 1994, 2003, 2011, 2019]`. Then `votes = np.array([t.predict(X_test) for t in trees])` has one row per forecaster; a test day is disputed where `votes.min(axis=0) != votes.max(axis=0)`. `disagree = int(that.sum())`.",
+          "de": "Schleife über `[1987, 1994, 2003, 2011, 2019]`. Dann hat `votes = np.array([t.predict(X_test) for t in trees])` eine Zeile pro Prognostiker; ein Testtag ist umstritten, wo `votes.min(axis=0) != votes.max(axis=0)`. `disagree = int(das.sum())`."
+        }
+      ]
+    },
+    {
+      "id": "committee",
+      "title": {
+        "en": "The committee",
+        "de": "Die Kommission"
+      },
+      "text": {
+        "en": "The round table where the forecasters met when they couldn't agree. They settled it by vote. Is the vote better than any one of them, and do a hundred do better than five?\n\n1. Rebuild the five forecasters and let them vote on every test day: avalanche if most of them say so. Store the vote's test accuracy as `vote_acc`, a share between 0 and 1.\n2. A `BaggingClassifier` does the same with as many trees as you like, each on its own bootstrap sample. Fit one with a hundred trees on the training days, keep it as `bagged` and store its test accuracy as `bagged_acc`.",
+        "de": "Der runde Tisch, an dem sich die Prognostiker trafen, wenn sie sich nicht einig waren. Sie haben es per Abstimmung entschieden. Ist die Abstimmung besser als jeder Einzelne, und schaffen hundert mehr als fünf?\n\n1. Baut die fünf Prognostiker noch einmal und lasst sie an jedem Testtag abstimmen: Lawine, wenn die Mehrheit es sagt. Speichert die Test-Accuracy der Abstimmung als `vote_acc`, als Anteil zwischen 0 und 1.\n2. Ein `BaggingClassifier` macht dasselbe mit beliebig vielen Bäumen, jeder auf seiner eigenen Bootstrap-Stichprobe. Trainiert einen mit hundert Bäumen auf den Trainingstagen, behaltet ihn als `bagged` und speichert seine Test-Accuracy als `bagged_acc`."
+      },
+      "workspace": "python",
+      "data": "records.py",
+      "starter": {
+        "en": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.utils import resample\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\ntrees = []          # the five forecasters, as before\nvote_acc = None     # test accuracy of their majority vote\nbagged = None       # a hundred bagged trees\nbagged_acc = None   # their test accuracy\n",
+        "de": "import numpy as np\nfrom sklearn.ensemble import BaggingClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.utils import resample\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\ntrees = []          # die fünf Prognostiker, wie vorher\nvote_acc = None     # Test-Accuracy ihrer Mehrheitsentscheidung\nbagged = None       # hundert Bäume mit Bagging\nbagged_acc = None   # ihre Test-Accuracy\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_committee_check(trees, vote_acc, bagged, bagged_acc)",
+        "hash": "7fc2446a30c1c7d9317720ae92171921c956f333f64ee0311cc598f6d049439a"
+      },
+      "reveal": {
+        "en": "Put to the vote, the five are right on 85.9 % of the test days, better than any of them alone. A hundred bagged trees are right on **87 %** (86.9). That's all bagging is: many deep trees, each on its own bootstrap sample, and a majority vote. Their mistakes cancel out where they disagree.",
+        "de": "Per Abstimmung liegen die fünf an 85,9 % der Testtage richtig, besser als jeder von ihnen allein. Hundert Bäume mit Bagging liegen an **87 %** (86,9) richtig. Mehr ist Bagging nicht: viele tiefe Bäume, jeder auf seiner eigenen Bootstrap-Stichprobe, und eine Mehrheitsentscheidung. Wo sie sich uneinig sind, heben sich ihre Fehler auf."
+      },
+      "practises": {
+        "en": "Bagging: a majority vote of trees by hand, then BaggingClassifier with a hundred trees, compared with single trees on the same test days",
+        "de": "Bagging: eine Mehrheitsentscheidung von Bäumen von Hand, dann BaggingClassifier mit hundert Bäumen, verglichen mit einzelnen Bäumen auf denselben Testtagen"
+      },
+      "clues": [
+        "office-rule",
+        "logbooks"
+      ],
+      "uses": [
+        "forecasters"
+      ],
+      "hints": [
+        {
+          "en": "The five forecasters are the ones from the archive terminal; copy how you built them there.",
+          "de": "Die fünf Prognostiker sind die vom Archivterminal; übernehmt, wie ihr sie dort gebaut habt."
+        },
+        {
+          "en": "With one row of predictions per tree, `votes.mean(axis=0)` is the share of trees that say avalanche; `np.round` of it is the majority (five voters never tie).",
+          "de": "Mit einer Zeile Vorhersagen pro Baum ist `votes.mean(axis=0)` der Anteil der Bäume, die Lawine sagen; `np.round` davon ist die Mehrheit (fünf Stimmen gehen nie unentschieden aus)."
+        },
+        {
+          "en": "`vote_acc = (np.round(votes.mean(axis=0)) == y_test).mean()`. `bagged = BaggingClassifier(n_estimators=100, random_state=0).fit(X_train, y_train)` and `bagged_acc = bagged.score(X_test, y_test)`; its default member is a decision tree.",
+          "de": "`vote_acc = (np.round(votes.mean(axis=0)) == y_test).mean()`. `bagged = BaggingClassifier(n_estimators=100, random_state=0).fit(X_train, y_train)` und `bagged_acc = bagged.score(X_test, y_test)`; sein Standardmitglied ist ein Entscheidungsbaum."
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "title": {
+        "en": "The forest",
+        "de": "Der Wald"
+      },
+      "text": {
+        "en": "The map desk, by the window onto the protection forest above the road. The night shift left a forest model in the drawer: a hundred trees, and somehow no better than one. Fix the forest, and find out what it relies on.\n\n1. Split the office's way, fit the starter's `clones` and store its test accuracy as `clones_acc`. Compare it with a single unpruned tree.\n2. Fit a forest whose trees really differ, keep it as `forest`, and have it keep its out-of-bag score; store that score as `oob`.\n3. Store the office's numbers of the two measurements `forest` relies on most, as a list, as `top_two`.",
+        "de": "Der Kartentisch, am Fenster zum Schutzwald über der Straße. Die Nachtschicht hat ein Waldmodell in der Schublade gelassen: hundert Bäume und irgendwie nicht besser als einer. Repariert den Wald und findet heraus, worauf er sich verlässt.\n\n1. Teilt so auf, wie die Stelle es tut, trainiert `clones` aus dem Startcode und speichert seine Test-Accuracy als `clones_acc`. Vergleicht sie mit einem einzelnen unbeschnittenen Baum.\n2. Trainiert einen Wald, dessen Bäume sich wirklich unterscheiden, behaltet ihn als `forest` und lasst ihn seinen Out-of-Bag-Score behalten; speichert diesen Score als `oob`.\n3. Speichert die Nummern der Stelle für die zwei Messungen, auf die sich `forest` am meisten verlässt, als Liste, als `top_two`."
+      },
+      "workspace": "python",
+      "data": "records.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y)   # split the office's way\n\n# The night shift's forest, as they left it\nclones = RandomForestClassifier(max_features=None, bootstrap=False, random_state=0)\nclones.fit(X_train, y_train)\n\nclones_acc = None   # its test accuracy\nforest = None       # a forest whose trees differ\noob = None          # its out-of-bag score\ntop_two = None      # the office's numbers of the two measurements it relies on most\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y)   # so teilen, wie die Stelle teilt\n\n# Der Wald der Nachtschicht, so wie sie ihn hinterlassen hat\nclones = RandomForestClassifier(max_features=None, bootstrap=False, random_state=0)\nclones.fit(X_train, y_train)\n\nclones_acc = None   # seine Test-Accuracy\nforest = None       # ein Wald, dessen Bäume sich unterscheiden\noob = None          # sein Out-of-Bag-Score\ntop_two = None      # die Nummern der Stelle für die zwei Messungen, auf die er sich am meisten verlässt\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_forest_check(clones, clones_acc, forest, oob, top_two)",
+        "hash": "f3f3c8f9090adb6f4669ec37227d6e18a19102fae4dc249fbfb5ccfd9ff0f414"
+      },
+      "reveal": {
+        "en": "The night shift's forest scores 83.1 %, no better than one tree (82.7): every tree saw all the training days and weighed every measurement at every split, so the hundred are near copies of each other. With bootstrap samples and a random handful of measurements per split, the forest scores 88.0 %, and its out-of-bag score, 0.880, saw that coming without touching a single test day.\n\nThe forest relies most on **measurement 6, new snow, and measurement 3, wind**.",
+        "de": "Der Wald der Nachtschicht kommt auf 83,1 %, nicht besser als ein Baum (82,7): Jeder Baum hat alle Trainingstage gesehen und an jeder Verzweigung jede Messung abgewogen, die hundert sind also fast Kopien voneinander. Mit Bootstrap-Stichproben und einer zufälligen Handvoll Messungen pro Verzweigung kommt der Wald auf 88,0 %, und sein Out-of-Bag-Score, 0,880, hat das vorhergesagt, ohne einen einzigen Testtag anzurühren.\n\nDer Wald verlässt sich am meisten auf **Messung 6, Neuschnee, und Messung 3, Wind**."
+      },
+      "practises": {
+        "en": "Random forests: why trees need to differ (bootstrap, max_features), the out-of-bag score as a free validation, feature_importances_",
+        "de": "Random Forests: warum Bäume sich unterscheiden müssen (Bootstrap, max_features), der Out-of-Bag-Score als Validierung ohne Kosten, feature_importances_"
+      },
+      "clues": [
+        "office-rule",
+        "jury-poster",
+        "measurement-board"
+      ],
+      "hints": [
+        {
+          "en": "The poster on the wall of this room says what a jury needs, and the board in the hall numbers the measurements.",
+          "de": "Das Plakat an der Wand dieses Raums sagt, was eine Jury braucht, und die Tafel in der Halle nummeriert die Messungen."
+        },
+        {
+          "en": "Look at what `clones` switches off: `bootstrap=False` gives every tree the same days, and `max_features=None` lets every tree pick from every measurement at every split. The defaults do neither. `oob_score=True` keeps the out-of-bag score as `forest.oob_score_`.",
+          "de": "Schaut, was `clones` abschaltet: `bootstrap=False` gibt jedem Baum dieselben Tage, und `max_features=None` lässt jeden Baum an jeder Verzweigung aus allen Messungen wählen. Die Standardwerte tun beides nicht. `oob_score=True` behält den Out-of-Bag-Score als `forest.oob_score_`."
+        },
+        {
+          "en": "`forest = RandomForestClassifier(oob_score=True, random_state=0).fit(X_train, y_train)`. `pd.Series(forest.feature_importances_, index=X.columns).sort_values()` shows the importances; the board numbers the columns of `X` from 1, in their order.",
+          "de": "`forest = RandomForestClassifier(oob_score=True, random_state=0).fit(X_train, y_train)`. `pd.Series(forest.feature_importances_, index=X.columns).sort_values()` zeigt die Wichtigkeiten; die Tafel nummeriert die Spalten von `X` ab 1, in ihrer Reihenfolge."
+        }
+      ]
+    },
+    {
+      "id": "apprentices",
+      "title": {
+        "en": "The apprentices",
+        "de": "Die Lehrlinge"
+      },
+      "text": {
+        "en": "The workshop. Boosting trains apprentices one after the other, each one only on the mistakes the ones before still make. At some point a new apprentice stops fixing real mistakes and starts learning the noise of the training days. How many apprentices make the best team?\n\n1. Set an exam aside from the training days, and train the apprentices on the rest.\n2. Fit a `GradientBoostingClassifier` with a learning rate of 0.1 and plenty of trees, keep it as `booster`, and score every stage of it on the exam by log loss. Store the number of trees with the lowest log loss as `best_n`.\n3. Do the same with a learning rate of 1.0, as `fast` and `fast_n`.",
+        "de": "Die Werkstatt. Boosting bildet Lehrlinge nacheinander aus, jeden nur an den Fehlern, die die vorigen noch machen. Irgendwann behebt ein neuer Lehrling keine echten Fehler mehr, sondern lernt das Rauschen der Trainingstage. Wie viele Lehrlinge bilden das beste Team?\n\n1. Legt von den Trainingstagen eine Prüfung beiseite und bildet die Lehrlinge am Rest aus.\n2. Trainiert einen `GradientBoostingClassifier` mit einer Lernrate von 0,1 und reichlich Bäumen, behaltet ihn als `booster` und bewertet jede seiner Stufen in der Prüfung nach Log-Loss. Speichert die Zahl der Bäume mit dem niedrigsten Log-Loss als `best_n`.\n3. Macht dasselbe mit einer Lernrate von 1,0, als `fast` und `fast_n`."
+      },
+      "workspace": "python",
+      "data": "records.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.metrics import log_loss\nfrom sklearn.model_selection import train_test_split\nfrom helpers import show_plot\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y)   # split the office's way\n\nbooster = GradientBoostingClassifier(learning_rate=0.1)\n\nbest_n = None   # trees with the lowest log loss on the exam, at 0.1\nfast = None\nfast_n = None   # the same at 1.0\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.metrics import log_loss\nfrom sklearn.model_selection import train_test_split\nfrom helpers import show_plot\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y)   # so teilen, wie die Stelle teilt\n\nbooster = GradientBoostingClassifier(learning_rate=0.1)\n\nbest_n = None   # Bäume mit dem niedrigsten Log-Loss in der Prüfung, bei 0,1\nfast = None\nfast_n = None   # dasselbe bei 1,0\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_apprentices_check(booster, best_n, fast, fast_n)",
+        "hash": "ceb12b345837b8c8bf90c7b9b564f9a8ece9df26118d79ba17dd3991c14269df"
+      },
+      "reveal": {
+        "en": "At a learning rate of 0.1 the team is best after **95 apprentices**. After that, each new one learns more noise than avalanche, and the exam's log loss climbs again. At 1.0 every apprentice corrects so hard that the team is best after only 4, and worse than the patient team ever gets. A small learning rate needs more trees, and wins.",
+        "de": "Bei einer Lernrate von 0,1 ist das Team nach **95 Lehrlingen** am besten. Danach lernt jeder neue mehr Rauschen als Lawine, und der Log-Loss der Prüfung steigt wieder. Bei 1,0 korrigiert jeder Lehrling so stark, dass das Team schon nach 4 am besten ist, und schlechter, als das geduldige Team je wird. Eine kleine Lernrate braucht mehr Bäume und gewinnt."
+      },
+      "practises": {
+        "en": "Boosting: GradientBoostingClassifier, learning_rate against n_estimators, a validation split, staged_predict_proba and log_loss to find where it starts to overfit",
+        "de": "Boosting: GradientBoostingClassifier, learning_rate gegen n_estimators, eine Validierungsaufteilung, staged_predict_proba und log_loss, um zu sehen, wo es zu überanpassen beginnt"
+      },
+      "clues": [
+        "office-rule",
+        "apprentice-board"
+      ],
+      "hints": [
+        {
+          "en": "The board in the workshop has the apprentices' rules, and the note by the door says how the office sets work aside.",
+          "de": "Die Tafel in der Werkstatt hat die Regeln der Lehrlinge, und der Zettel an der Tür sagt, wie die Stelle etwas beiseitelegt."
+        },
+        {
+          "en": "Split `X_train, y_train` again the office's way to get `X_fit` and `X_exam`. Give both boosters `max_depth=5` and a few hundred trees. `staged_predict_proba(X_exam)` gives the probabilities after 1, 2, 3, … trees.",
+          "de": "Teilt `X_train, y_train` noch einmal so auf, wie die Stelle es tut, für `X_fit` und `X_exam`. Gebt beiden Boostern `max_depth=5` und ein paar hundert Bäume. `staged_predict_proba(X_exam)` gibt die Wahrscheinlichkeiten nach 1, 2, 3, … Bäumen."
+        },
+        {
+          "en": "`loss = pd.Series([log_loss(y_exam, p) for p in booster.staged_predict_proba(X_exam)], index=range(1, 301))`, then `best_n = int(loss.idxmin())`. `show_plot(loss)` shows the turn.",
+          "de": "`loss = pd.Series([log_loss(y_exam, p) for p in booster.staged_predict_proba(X_exam)], index=range(1, 301))`, dann `best_n = int(loss.idxmin())`. `show_plot(loss)` zeigt die Wende."
+        }
+      ]
+    },
+    {
+      "id": "council",
+      "title": {
+        "en": "The council",
+        "de": "Der Rat"
+      },
+      "text": {
+        "en": "The commission's laptop, in the radio room's cabinet. The commission isn't five copies of one forecaster: its three members think in completely different ways. Which way of voting makes them strongest?\n\n1. Build the commission's three members and fit them on the office's training days.\n2. Let them vote hard (the majority of their answers) and soft (the average of their probabilities) with a `VotingClassifier`. Store the two test accuracies as `hard_acc` and `soft_acc`, and keep the soft one as `council`.\n3. Store the soft council's recall on the test days as `soft_recall`.",
+        "de": "Der Laptop der Kommission, im Schrank des Funkraums. Die Kommission besteht nicht aus fünf Kopien eines Prognostikers: Ihre drei Mitglieder denken völlig verschieden. Welche Art abzustimmen macht sie am stärksten?\n\n1. Baut die drei Mitglieder der Kommission und trainiert sie auf den Trainingstagen der Stelle.\n2. Lasst sie mit einem `VotingClassifier` hart (die Mehrheit ihrer Antworten) und weich (der Mittelwert ihrer Wahrscheinlichkeiten) abstimmen. Speichert die beiden Test-Accuracies als `hard_acc` und `soft_acc` und behaltet die weiche als `council`.\n3. Speichert den Recall des weichen Rats auf den Testtagen als `soft_recall`."
+      },
+      "workspace": "python",
+      "data": "records.py",
+      "starter": {
+        "en": "from sklearn.ensemble import VotingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import recall_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\nmembers = []        # (name, model) for each member of the commission\n\nhard_acc = None\nsoft_acc = None\ncouncil = None      # the soft-voting council\nsoft_recall = None\n",
+        "de": "from sklearn.ensemble import VotingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import recall_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\nmembers = []        # (Name, Modell) für jedes Mitglied der Kommission\n\nhard_acc = None\nsoft_acc = None\ncouncil = None      # der weich abstimmende Rat\nsoft_recall = None\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_council_check(council, hard_acc, soft_acc, soft_recall)",
+        "hash": "ed4727d34c24d2a9e7dca33bec2cfd2f3b07c7c73c3cd4ed5884649480089197"
+      },
+      "lock": {
+        "text": {
+          "en": "The radio room's cabinet has a four-digit combination lock. A note taped to it: \"Code = the office's numbers of the two measurements the forest trusts most, smaller first, then the hundred bagged trees' score in whole percent.\"",
+          "de": "Der Schrank im Funkraum hat ein vierstelliges Zahlenschloss. Ein Zettel daran: „Code = die Nummern der Stelle für die zwei Messungen, denen der Wald am meisten traut, die kleinere zuerst, dann der Wert der hundert Bäume mit Bagging in ganzen Prozent.“"
+        },
+        "from": "forest",
+        "mode": "number",
+        "hash": "eced47b03e1479211ed0caa824686a27c13b97c06c655fad296894603f4dee27"
+      },
+      "uses": [
+        "forest",
+        "committee"
+      ],
+      "reveal": {
+        "en": "Alone, the members are right on 85.3 % (logistic regression), 85.1 % (neighbours) and 85.9 % (tree). Voting hard, the council reaches 86.0 %; voting soft, 86.7 %, better than every member and than the hard vote, because a member that's sure counts for more than one that's guessing.\n\nBut at the usual threshold of 0.5 the soft council catches only **56 %** of the avalanches. Ines's message comes through on the radio, crackling: \"A missed avalanche costs more than a closed road. Remember that at the teleprinter.\"",
+        "de": "Allein liegen die Mitglieder bei 85,3 % (logistische Regression), 85,1 % (Nachbarn) und 85,9 % (Baum) richtig. Hart abgestimmt erreicht der Rat 86,0 %, weich abgestimmt 86,7 %, besser als jedes Mitglied und als die harte Abstimmung, weil ein Mitglied, das sich sicher ist, mehr zählt als eins, das rät.\n\nAber bei der üblichen Schwelle von 0,5 erwischt der weiche Rat nur **56 %** der Lawinen. Ines' Nachricht kommt knisternd über Funk: „Eine verpasste Lawine kostet mehr als eine gesperrte Straße. Denkt daran am Fernschreiber.“"
+      },
+      "practises": {
+        "en": "Voting ensembles of different models: VotingClassifier with hard and soft voting, pipelines with StandardScaler as members, recall at the default threshold",
+        "de": "Voting-Ensembles verschiedener Modelle: VotingClassifier mit harter und weicher Abstimmung, Pipelines mit StandardScaler als Mitglieder, Recall bei der Standardschwelle"
+      },
+      "clues": [
+        "office-rule",
+        "council-minutes"
+      ],
+      "hints": [
+        {
+          "en": "The minutes in the folder on the desk name the three members, and the note by the door says how the office splits its days.",
+          "de": "Das Protokoll in der Mappe auf dem Tisch nennt die drei Mitglieder, und der Zettel an der Tür sagt, wie die Stelle ihre Tage aufteilt."
+        },
+        {
+          "en": "Members are `(name, model)` pairs. Scaled ones are pipelines: `make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=25))`. The tree is `DecisionTreeClassifier(max_depth=5, random_state=0)`; a tree doesn't need scaling.",
+          "de": "Mitglieder sind `(Name, Modell)`-Paare. Skalierte sind Pipelines: `make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=25))`. Der Baum ist `DecisionTreeClassifier(max_depth=5, random_state=0)`; ein Baum braucht keine Skalierung."
+        },
+        {
+          "en": "`VotingClassifier(members, voting=\"hard\")` and `voting=\"soft\"`, each `.fit(X_train, y_train)` and `.score(X_test, y_test)`. `soft_recall = recall_score(y_test, council.predict(X_test))`.",
+          "de": "`VotingClassifier(members, voting=\"hard\")` und `voting=\"soft\"`, jeweils `.fit(X_train, y_train)` und `.score(X_test, y_test)`. `soft_recall = recall_score(y_test, council.predict(X_test))`."
+        }
+      ]
+    },
+    {
+      "id": "bulletin",
+      "title": {
+        "en": "The bulletin",
+        "de": "Das Bulletin"
+      },
+      "text": {
+        "en": "The teleprinter. It's 5:40, and the 6:00 bulletin decides which slopes above the pass road are closed today. `today` holds this morning's measurements for the five slopes the road runs under, indexed by slope number. The bulletin has to meet the office's standard on days it has never seen. Which slopes close?\n\n1. Choose your jury: an ensemble, fitted, kept as `model`.\n2. A slope closes when the model's avalanche probability reaches `threshold`. Choose the threshold.\n3. Store the numbers of the slopes that close as a list, `closed`.",
+        "de": "Der Fernschreiber. Es ist 5:40, und das Bulletin um 6:00 entscheidet, welche Hänge über der Passstraße heute gesperrt werden. `today` enthält die Messungen von heute früh für die fünf Hänge, unter denen die Straße verläuft, indiziert nach Hangnummer. Das Bulletin muss den Standard der Stelle an Tagen erfüllen, die es nie gesehen hat. Welche Hänge werden gesperrt?\n\n1. Wählt eure Jury: ein Ensemble, trainiert, als `model`.\n2. Ein Hang wird gesperrt, wenn die Lawinenwahrscheinlichkeit des Modells `threshold` erreicht. Wählt die Schwelle.\n3. Speichert die Nummern der gesperrten Hänge als Liste, `closed`."
+      },
+      "workspace": "python",
+      "data": "records.py",
+      "starter": {
+        "en": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier, VotingClassifier\nfrom sklearn.metrics import accuracy_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nprint(today)\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\nmodel = None      # your jury, fitted\nthreshold = 0.5   # close a slope from this avalanche probability on\nclosed = []       # the numbers of the slopes that close\n",
+        "de": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier, VotingClassifier\nfrom sklearn.metrics import accuracy_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nprint(today)\n\nX = days.drop(columns=[\"date\", \"avalanche\"])\ny = days[\"avalanche\"]\n\nmodel = None      # eure Jury, trainiert\nthreshold = 0.5   # ab dieser Lawinenwahrscheinlichkeit wird ein Hang gesperrt\nclosed = []       # die Nummern der gesperrten Hänge\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_bulletin_check(model, threshold, closed)",
+        "hash": "0b86cadb80129c56343f262b1649c0adab2ceedee73ed289e224e7b0809e7a00"
+      },
+      "lock": {
+        "text": {
+          "en": "The teleprinter is locked. Its keypad wants four digits, and the label above it reads: \"The best number of apprentices, then how many of every 100 avalanches the soft council catches.\"",
+          "de": "Der Fernschreiber ist gesperrt. Sein Tastenfeld will vier Ziffern, und auf dem Schild darüber steht: „Die beste Zahl an Lehrlingen, dann wie viele von 100 Lawinen der weiche Rat erwischt.“"
+        },
+        "from": "apprentices",
+        "mode": "number",
+        "hash": "d36e866b947a8d1698f7b5049b562b97d9db6bb5adc3978e8782a160268d6fdd"
+      },
+      "final": true,
+      "uses": [
+        "forecasters",
+        "committee",
+        "forest",
+        "apprentices",
+        "council"
+      ],
+      "reveal": {
+        "en": "6:00. The teleprinter rattles off the bulletin: slopes 5, 7 and 12 closed, the pass road open with an escort through the cleared sections. Slope 7 would have stayed open at a threshold of 0.5; at about one chance in three it isn't likely to come down, but the standard says a missed avalanche costs more than a closed slope.\n\nOn slope-days it has never seen, your jury catches at least 85 of every 100 avalanches. No single forecaster could: the office's best tree catches fewer and is wrong more often. At 6:20 the radio crackles. Ines, from the other side: \"Read it. Good jury. I'll be over as soon as the plough is.\"",
+        "de": "6:00. Der Fernschreiber rattert das Bulletin heraus: Hänge 5, 7 und 12 gesperrt, die Passstraße offen, mit Begleitung durch die geräumten Abschnitte. Hang 7 wäre bei einer Schwelle von 0,5 offen geblieben; bei etwa einer Chance von eins zu drei geht er wahrscheinlich nicht ab, aber der Standard sagt, eine verpasste Lawine kostet mehr als ein gesperrter Hang.\n\nAn Hangtagen, die sie nie gesehen hat, erwischt eure Jury mindestens 85 von 100 Lawinen. Kein einzelner Prognostiker könnte das: Der beste Baum der Stelle erwischt weniger und liegt öfter daneben. Um 6:20 knistert der Funk. Ines, von der anderen Seite: „Gelesen. Gute Jury. Ich komme rüber, sobald der Pflug durch ist.“"
+      },
+      "practises": {
+        "en": "Putting it together: choosing an ensemble, predict_proba and a decision threshold set by the cost of a miss, recall and accuracy on unseen data",
+        "de": "Alles zusammen: ein Ensemble wählen, predict_proba und eine Entscheidungsschwelle nach den Kosten eines Fehlers, Recall und Accuracy auf ungesehenen Daten"
+      },
+      "clues": [
+        "bulletin-standard",
+        "office-rule"
+      ],
+      "hints": [
+        {
+          "en": "The framed standard on the radio room's wall says what the bulletin has to achieve. Any of tonight's juries can do it, but not at a threshold of 0.5.",
+          "de": "Der gerahmte Standard an der Wand des Funkraums sagt, was das Bulletin schaffen muss. Jede Jury von heute Nacht kann das, aber nicht bei einer Schwelle von 0,5."
+        },
+        {
+          "en": "Fit your jury on the office's training days and look at recall and accuracy on the test days for thresholds from 0.5 down: `p = model.predict_proba(X_test)[:, 1]`, then `recall_score(y_test, p >= t)` and `accuracy_score(y_test, p >= t)`. Pick a threshold with some room on both.",
+          "de": "Trainiert eure Jury auf den Trainingstagen der Stelle und schaut euch Recall und Accuracy auf den Testtagen für Schwellen ab 0,5 abwärts an: `p = model.predict_proba(X_test)[:, 1]`, dann `recall_score(y_test, p >= t)` und `accuracy_score(y_test, p >= t)`. Wählt eine Schwelle mit etwas Luft bei beiden."
+        },
+        {
+          "en": "For example `model = GradientBoostingClassifier(n_estimators=95, max_depth=5, random_state=0)` and `threshold = 0.15`. Then `risk = model.predict_proba(today[X.columns])[:, 1]` and `closed = [int(s) for s, r in zip(today.index, risk) if r >= threshold]`.",
+          "de": "Zum Beispiel `model = GradientBoostingClassifier(n_estimators=95, max_depth=5, random_state=0)` und `threshold = 0.15`. Dann `risk = model.predict_proba(today[X.columns])[:, 1]` und `closed = [int(s) for s, r in zip(today.index, risk) if r >= threshold]`."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "office-rule",
+      "title": {
+        "en": "The note by the door",
+        "de": "Der Zettel an der Tür"
+      },
+      "text": {
+        "en": "Pinned to the cork board by the door, in Ines's handwriting:\n\n\"Every model in this office is tested the same way: a quarter of the days held back, `test_size=0.25`, stratified by `avalanche` so the test days get their fair share of avalanches, and `random_state=6`, the bulletin's hour. Scores on training days don't count.\"",
+        "de": "An die Korktafel an der Tür gepinnt, in Ines' Handschrift:\n\n„Jedes Modell an dieser Stelle wird gleich getestet: ein Viertel der Tage zurückgehalten, `test_size=0.25`, geschichtet nach `avalanche`, damit die Testtage ihren fairen Anteil an Lawinen bekommen, und `random_state=6`, die Stunde des Bulletins. Werte auf Trainingstagen zählen nicht.“"
+      }
+    },
+    {
+      "id": "measurement-board",
+      "title": {
+        "en": "The measurement board",
+        "de": "Die Messtafel"
+      },
+      "text": {
+        "en": "A chalkboard in the hall. Every slope report lists the measurements in this order:\n\n**1** `temp_change`: change in air temperature over 24 hours, °C\n**2** `snowpack`: depth of the settled snowpack, cm\n**3** `wind`: strongest wind on the ridge, km/h\n**4** `humidity`: relative humidity, %\n**5** `slope_deg`: steepness of the slope, degrees\n**6** `new_snow`: new snow in 24 hours, cm\n**7** `aspect`: the way the slope faces, degrees (0 north, 90 east)\n**8** `sun_hours`: hours of sun the day before",
+        "de": "Eine Kreidetafel in der Halle. Jeder Hangbericht führt die Messungen in dieser Reihenfolge:\n\n**1** `temp_change`: Änderung der Lufttemperatur über 24 Stunden, °C\n**2** `snowpack`: Höhe der gesetzten Schneedecke, cm\n**3** `wind`: stärkster Wind am Grat, km/h\n**4** `humidity`: relative Luftfeuchte, %\n**5** `slope_deg`: Steilheit des Hangs, Grad\n**6** `new_snow`: Neuschnee in 24 Stunden, cm\n**7** `aspect`: Ausrichtung des Hangs, Grad (0 Nord, 90 Ost)\n**8** `sun_hours`: Sonnenstunden am Vortag"
+      }
+    },
+    {
+      "id": "logbooks",
+      "title": {
+        "en": "The logbooks",
+        "de": "Die Dienstbücher"
+      },
+      "text": {
+        "en": "A shelf of worn logbooks, one row per forecaster, each spine labelled with a name and the winter it starts:\n\n**A. Brunner**, from 1987\n**K. Thaler**, from 1994\n**M. Oberhofer**, from 2003\n**S. Wieser**, from 2011\n**L. Pichler**, from 2019\n\nA card tucked into the last one: \"Every one of them swore by the winters they'd seen. — I.\"",
+        "de": "Ein Regal mit abgegriffenen Dienstbüchern, eine Reihe pro Prognostiker, jeder Rücken beschriftet mit einem Namen und dem Winter, mit dem er beginnt:\n\n**A. Brunner**, ab 1987\n**K. Thaler**, ab 1994\n**M. Oberhofer**, ab 2003\n**S. Wieser**, ab 2011\n**L. Pichler**, ab 2019\n\nEine Karte im letzten: „Jeder von ihnen hat auf die Winter geschworen, die er erlebt hat. — I.“"
+      }
+    },
+    {
+      "id": "jury-poster",
+      "title": {
+        "en": "The poster",
+        "de": "Das Plakat"
+      },
+      "text": {
+        "en": "An old poster from an avalanche course, curling at the corners. Five heads around a table, and in big letters:\n\n**A JURY ONLY HELPS IF ITS MEMBERS THINK DIFFERENTLY.**\n\nSmall print: \"Twelve jurors who read the same files in the same order reach the same verdict twelve times.\"",
+        "de": "Ein altes Plakat von einem Lawinenkurs, an den Ecken eingerollt. Fünf Köpfe um einen Tisch und in großen Buchstaben:\n\n**EINE JURY HILFT NUR, WENN IHRE MITGLIEDER VERSCHIEDEN DENKEN.**\n\nKleingedruckt: „Zwölf Geschworene, die dieselben Akten in derselben Reihenfolge lesen, kommen zwölfmal zum selben Urteil.“"
+      }
+    },
+    {
+      "id": "apprentice-board",
+      "title": {
+        "en": "The apprenticeship board",
+        "de": "Die Lehrlingstafel"
+      },
+      "text": {
+        "en": "A pegboard of name tags over the workbench, and a laminated sheet:\n\n**APPRENTICES**\nEach apprentice learns only from the mistakes the ones before still make.\nAn apprentice's rules go at most **five questions deep**.\nThe exam: a quarter of the apprentices' training days, set aside the same way this office sets aside every test.",
+        "de": "Eine Lochwand mit Namensschildern über der Werkbank und ein laminiertes Blatt:\n\n**LEHRLINGE**\nJeder Lehrling lernt nur aus den Fehlern, die die vorigen noch machen.\nDie Regeln eines Lehrlings gehen höchstens **fünf Fragen tief**.\nDie Prüfung: ein Viertel der Trainingstage der Lehrlinge, beiseitegelegt auf dieselbe Weise, wie diese Stelle jeden Test beiseitelegt."
+      }
+    },
+    {
+      "id": "council-minutes",
+      "title": {
+        "en": "The commission's minutes",
+        "de": "Das Protokoll der Kommission"
+      },
+      "text": {
+        "en": "A red folder on the radio room's desk: the minutes of the avalanche commission's founding meeting.\n\n\"The commission has three members, chosen because they think differently:\n1. a logistic regression,\n2. a vote of the **25** most similar days in the records,\nboth working on standardised measurements,\n3. a decision tree that asks at most **five** questions.\nEach member speaks once per slope.\"",
+        "de": "Eine rote Mappe auf dem Tisch im Funkraum: das Protokoll der Gründungssitzung der Lawinenkommission.\n\n„Die Kommission hat drei Mitglieder, gewählt, weil sie verschieden denken:\n1. eine logistische Regression,\n2. eine Abstimmung der **25** ähnlichsten Tage in den Aufzeichnungen,\nbeide auf standardisierten Messungen,\n3. ein Entscheidungsbaum, der höchstens **fünf** Fragen stellt.\nJedes Mitglied spricht einmal pro Hang.“"
+      }
+    },
+    {
+      "id": "bulletin-standard",
+      "title": {
+        "en": "The bulletin standard",
+        "de": "Der Bulletin-Standard"
+      },
+      "text": {
+        "en": "Framed on the radio room's wall, with the regional office's seal:\n\n**STANDARD FOR THE PASS ROAD BULLETIN**\nCatch at least **85 of every 100** avalanches.\nBe right about at least **80 of every 100** slopes.\nA bulletin is issued by a jury, never by a single forecaster.",
+        "de": "Gerahmt an der Wand des Funkraums, mit dem Siegel der Landesstelle:\n\n**STANDARD FÜR DAS BULLETIN DER PASSSTRASSE**\nMindestens **85 von 100** Lawinen erwischen.\nBei mindestens **80 von 100** Hängen richtig liegen.\nEin Bulletin gibt eine Jury heraus, nie ein einzelner Prognostiker."
+      }
+    }
+  ]
+}

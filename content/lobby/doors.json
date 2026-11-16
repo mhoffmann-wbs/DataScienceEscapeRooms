@@ -70,31 +70,8 @@
         "ml-seeds",
         "ml-customs",
         "ml-auction",
-        "ml-courier"
-      ],
-      "upcoming": [
-        {
-          "title": {
-            "en": "The Pass Road",
-            "de": "Die Passstraße"
-          },
-          "difficulty": "advanced",
-          "about": {
-            "tools": [
-              "Python",
-              "pandas",
-              "scikit-learn"
-            ],
-            "practises": {
-              "en": "Ensemble methods: bagging, random forests and out-of-bag scores, boosting and when to stop it, hard and soft voting.",
-              "de": "Ensemble-Methoden: Bagging, Random Forests und Out-of-Bag-Scores, Boosting und wann man es stoppt, hartes und weiches Voting."
-            },
-            "story": {
-              "en": "The avalanche office's 6:00 bulletin decides whether the pass road opens, and the forecaster is snowed in.",
-              "de": "Das Bulletin der Lawinenwarnstelle um 6:00 Uhr entscheidet, ob die Passstraße öffnet, und die Prognostikerin ist eingeschneit."
-            }
-          }
-        }
+        "ml-courier",
+        "ml-avalanche"
       ]
     }
   ]

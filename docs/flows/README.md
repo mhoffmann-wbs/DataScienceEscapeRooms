@@ -19,3 +19,4 @@ One page per room with a Mermaid flowchart of every station, clue, data file and
 - [Pier 9](ml-customs.md) (`ml-customs`)
 - [Going Once](ml-auction.md) (`ml-auction`)
 - [Rush Hour](ml-courier.md) (`ml-courier`)
+- [The Pass Road](ml-avalanche.md) (`ml-avalanche`)
