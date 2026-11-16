@@ -9089,6 +9089,414 @@ function onWall(index, src, wall, seed = 3) {
 }
 // --- end ml-avalanche ---
 
+// --- pandas-ledger restyle (tiles 784-815) ---
+// The Inherited Ledger: the city museum of Wendeburg early on a Monday, before the insurer's inspector comes.
+// A terrazzo entrance hall hung with paintings, the registrar's office, the insurer's meeting room, the archive
+// with the card catalogue and the old Access computer, the depot with its painting racks and the director's office.
+{
+  const B = blockOf('pandas-ledger');
+  const SAGE = [134, 150, 132];
+  const DADO = [236, 232, 218];
+  const GILT = [214, 176, 88];
+  const OAK = [170, 124, 78];
+  const BEIGE = [222, 212, 186];
+  /** The museum's wall face: sage green paint above a picture rail, white wainscot below with a moulding. */
+  const museumWall = (g) => {
+    g.rect(0, 0, T, T, SAGE);
+    g.noise(0, 0, T, 18, 0.05, B);
+    g.rect(0, 0, T, 2, sh(SAGE, 0.62));
+    g.rect(0, 4, T, 1, sh(GILT, 0.8));
+    g.rect(0, 5, T, 1, sh(SAGE, 0.8));
+    g.rect(0, 18, T, 14, DADO);
+    g.rect(0, 18, T, 2, sh(DADO, 0.8));
+    g.rect(0, 20, T, 1, sh(DADO, 1.1));
+    for (const x0 of [2, 18]) {
+      g.rect(x0, 22, 12, 1, sh(DADO, 0.82));
+      g.rect(x0, 22, 1, 5, sh(DADO, 0.82));
+      g.rect(x0 + 1, 27, 11, 1, sh(DADO, 1.08));
+    }
+    g.rect(0, T - 3, T, 3, [70, 66, 62]);
+    g.rect(0, T - 3, T, 1, [120, 114, 106]);
+  };
+  // B+0 wall front, B+1 in a left wall, B+2 in a right wall
+  drawTile(B, museumWall);
+  drawTile(B + 1, turned(museumWall, 'ccw'));
+  drawTile(B + 2, turned(museumWall, 'cw'));
+  // B+3 entrance hall: polished terrazzo, cream with chips of red, grey and black, a brass strip on one edge
+  drawTile(B + 3, (g) => {
+    const c = [218, 210, 194];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.05, B + 3);
+    const r = rng(B + 33);
+    const chips = [[170, 70, 60], [120, 120, 124], [40, 40, 44], [236, 232, 224], [200, 160, 110]];
+    for (let i = 0; i < 70; i++) {
+      const x = Math.floor(r() * T), y = Math.floor(r() * T);
+      const col = chips[Math.floor(r() * chips.length)];
+      g.set(x, y, col);
+      if (r() < 0.3) g.set(x + 1, y, col);
+    }
+    g.ellipse(22, 9, 6, 2, [255, 255, 255, 50]);
+  });
+  // B+4 registrar's office and meeting room: grey-blue linoleum squares
+  drawTile(B + 4, (g) => {
+    const c = [132, 146, 160];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.08, B + 4);
+    for (const [x, y, f] of [[0, 0, 1], [16, 0, 0.94], [0, 16, 0.94], [16, 16, 1]]) {
+      g.rect(x, y, 16, 16, sh(c, f));
+      g.rect(x, y, 16, 1, sh(c, 0.82));
+      g.rect(x, y, 1, 16, sh(c, 0.82));
+    }
+    g.noise(0, 0, T, T, 0.06, B + 44);
+  });
+  // B+5 archive: oak strip floor, narrow boards with staggered joints
+  drawTile(B + 5, (g) => {
+    g.rect(0, 0, T, T, OAK);
+    g.noise(0, 0, T, T, 0.1, B + 5);
+    for (let y = 0; y < T; y += 6) {
+      g.rect(0, y, T, 1, sh(OAK, 0.66));
+      const j = (y * 7) % 29;
+      g.rect(j, y, 1, 6, sh(OAK, 0.7));
+    }
+  });
+  // B+6 depot: sealed grey concrete with a yellow-and-black safety line along the bottom
+  drawTile(B + 6, (g) => {
+    const c = [128, 130, 132];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.14, B + 6);
+    g.rect(0, 0, T, 1, sh(c, 0.82));
+    g.rect(0, 0, 1, T, sh(c, 0.82));
+    const r = rng(B + 66);
+    for (let i = 0; i < 6; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(c, 0.7));
+  });
+  // B+7 director's office: a deep burgundy carpet with a small gold lozenge pattern
+  drawTile(B + 7, (g) => {
+    const c = [112, 34, 46];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.1, B + 7);
+    for (const [cx, cy] of [[8, 8], [24, 24], [24, 8], [8, 24]]) {
+      const col = (cx + cy) % 32 === 0 ? sh(GILT, 0.85) : sh(c, 1.2);
+      g.set(cx, cy - 2, col);
+      g.rect(cx - 1, cy - 1, 3, 1, col);
+      g.rect(cx - 2, cy, 5, 1, col);
+      g.rect(cx - 1, cy + 1, 3, 1, col);
+      g.set(cx, cy + 2, col);
+    }
+  });
+  /** A tile of museum wall with something hung on it, outlined: `draw` gets the layer. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      museumWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  /** A gilt frame round a canvas area; returns the inner rectangle. */
+  const frame = (o, x, y, w, h, col = GILT) => {
+    o.box(x, y, w, h, col, 1.3, 0.62);
+    o.rect(x + 1, y + 1, w - 2, 1, sh(col, 1.45));
+    return [x + 2, y + 2, w - 4, h - 4];
+  };
+  // B+8 a landscape in a gilt frame: a heath under a big sky, a little picture light above it
+  hung(B + 8, (o) => {
+    o.rect(13, 1, 6, 2, [60, 56, 50]);
+    const [x, y, w, h] = frame(o, 2, 4, 28, 18);
+    o.rect(x, y, w, h, [150, 190, 220]);
+    o.rect(x, y + 8, w, 6, [120, 140, 70]);
+    o.rect(x, y + 11, w, 3, [150, 120, 70]);
+    o.ellipse(x + 17, y + 4, 4, 2, [246, 244, 236]);
+    o.rect(x + 5, y + 5, 2, 4, [60, 80, 50]);
+  });
+  // B+9 a portrait of a lady in a dark oval-cornered frame
+  hung(B + 9, (o) => {
+    const [x, y, w, h] = frame(o, 7, 3, 18, 21, [92, 60, 38]);
+    o.rect(x, y, w, h, [60, 70, 66]);
+    o.ellipse(x + 7, y + 6, 3, 4, [226, 190, 160]);
+    o.rect(x + 4, y + 2, 7, 2, [80, 50, 30]);
+    o.rect(x + 2, y + 11, 10, 6, [70, 90, 140]);
+    o.rect(x + 6, y + 11, 2, 2, [250, 248, 240]);
+  });
+  // B+10 Kessler's harbour at night: dark water, a lit quay, masts and a moon in a heavy gilt frame
+  hung(B + 10, (o) => {
+    const [x, y, w, h] = frame(o, 2, 3, 28, 20);
+    o.rect(x, y, w, h, [22, 30, 60]);
+    o.rect(x, y + 10, w, h - 10, [16, 26, 46]);
+    o.ellipse(x + 19, y + 3, 2, 2, [250, 240, 200]);
+    for (const mx of [5, 9, 15]) {
+      o.rect(x + mx, y + 2, 1, 9, [140, 110, 80]);
+      o.rect(x + mx - 2, y + 10, 5, 2, [90, 60, 40]);
+    }
+    o.rect(x, y + 13, w, 1, [255, 200, 90, 160]);
+    for (const lx of [2, 12, 20]) o.rect(x + lx, y + 14, 2, 1, [255, 220, 120, 120]);
+  });
+  // B+11 the founding plaque: a bronze plate with raised lettering and a city crest (clue plaque)
+  hung(B + 11, (o) => {
+    o.box(5, 5, 22, 14, [150, 110, 60], 1.3, 0.6);
+    o.rect(7, 7, 18, 10, [170, 128, 72]);
+    o.ellipse(10, 11, 2, 3, [110, 76, 40]);
+    for (const yy of [8, 11, 14]) o.rect(14, yy, 9 - (yy % 3), 1, [230, 200, 140]);
+    for (const [sx, sy] of [[6, 6], [25, 6], [6, 17], [25, 17]]) o.set(sx, sy, [240, 220, 170]);
+  });
+  // B+12 the registrar's rule, typed and framed in plain black (clue registrar-rule)
+  hung(B + 12, (o) => {
+    o.box(6, 3, 20, 19, [40, 40, 44], 1.4, 0.7);
+    o.rect(8, 5, 16, 15, [250, 248, 240]);
+    o.rect(10, 7, 12, 1, [40, 40, 50]);
+    for (const yy of [10, 12, 14, 16]) o.rect(10, yy, 10 + (yy % 4), 1, [130, 130, 145]);
+    o.rect(18, 18, 4, 1, [40, 60, 140]);
+  });
+  // B+13 a memo from IT taped to the wall, yellowed, with a sticky note (clue it-memo)
+  hung(B + 13, (o) => {
+    o.box(6, 4, 17, 19, [244, 236, 200], 1.05, 0.82);
+    o.rect(8, 6, 9, 1, [60, 60, 80]);
+    for (const yy of [9, 11, 13, 15, 17]) o.rect(8, yy, 11 - (yy % 3), 1, [140, 136, 130]);
+    o.rect(11, 3, 6, 2, [230, 230, 220, 200]);
+    o.box(19, 13, 8, 8, [250, 226, 80], 1.1, 0.85);
+    o.rect(20, 15, 5, 1, [120, 100, 40]);
+    o.rect(20, 17, 4, 1, [120, 100, 40]);
+  });
+  solid(B, B + 1, B + 2, B + 8, B + 9, B + 10, B + 11, B + 12, B + 13);
+  /** A desk with something on it, drawn by `top`. */
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  // B+14 the card catalogue: an oak cabinet of small drawers with brass label holders, one drawer pulled out
+  drawTile(B + 14, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(2, 2, 28, 26, OAK, 1.2, 0.7);
+      for (let r = 0; r < 4; r++)
+        for (let c = 0; c < 3; c++) {
+          const x = 4 + c * 8, y = 4 + r * 6;
+          o.box(x, y, 7, 5, sh(OAK, 1.08), 1.15, 0.75);
+          o.rect(x + 2, y + 1, 3, 2, GILT);
+          o.set(x + 3, y + 3, [60, 44, 30]);
+        }
+      o.box(12, 16, 7, 9, sh(OAK, 1.15), 1.1, 0.8);
+      for (let i = 0; i < 4; i++) o.rect(13, 17 + i * 2, 5, 1, [250, 246, 230]);
+      o.rect(4, 28, 3, 2, sh(OAK, 0.6));
+      o.rect(25, 28, 3, 2, sh(OAK, 0.6));
+    });
+  });
+  // B+15 the old Access computer: a beige tower and CRT with a grey database window, a floppy box
+  deskWith(B + 15, [150, 140, 126], (o) => {
+    o.box(3, 1, 16, 13, BEIGE, 1.15);
+    o.rect(5, 3, 12, 8, [90, 90, 110]);
+    o.rect(5, 3, 12, 2, [40, 60, 150]);
+    for (const yy of [6, 8]) o.rect(6, yy, 9, 1, [220, 220, 230]);
+    o.box(21, 3, 8, 11, BEIGE, 1.15);
+    o.rect(23, 5, 4, 1, [80, 80, 90]);
+    o.rect(23, 7, 4, 1, [80, 80, 90]);
+    o.box(6, 15, 10, 3, [210, 204, 186], 1.1);
+    o.box(20, 15, 6, 3, [40, 40, 60], 1.3);
+  });
+  // B+16 Jonas's desk: a slim laptop with a spreadsheet, an energy drink, sticky notes and a pile of print-outs
+  deskWith(B + 16, [236, 236, 230], (o) => {
+    o.box(4, 5, 15, 9, [60, 64, 72], 1.2);
+    o.rect(5, 6, 13, 7, [240, 244, 250]);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.rect(6 + c * 4, 7 + r * 2, 3, 1, r === 0 ? [40, 140, 80] : [150, 160, 170]);
+    o.box(3, 14, 17, 2, [150, 156, 166], 1.1);
+    o.box(22, 7, 4, 7, [60, 200, 120], 1.3);
+    o.rect(22, 9, 4, 1, [30, 30, 40]);
+    o.box(26, 4, 4, 4, [250, 226, 80], 1.1);
+    o.box(24, 15, 6, 3, [250, 248, 240], 1, 0.85);
+  });
+  // B+17 the insurer's laptop on the meeting table: a black laptop with a blue portal, a padlock icon, a branded mug
+  deskWith(B + 17, [90, 96, 104], (o) => {
+    o.box(6, 3, 18, 11, [36, 38, 44], 1.25);
+    o.rect(7, 4, 16, 9, [30, 80, 160]);
+    o.rect(7, 4, 16, 2, [240, 244, 250]);
+    o.box(13, 7, 4, 4, [250, 210, 80], 1.2);
+    o.rect(14, 6, 2, 1, [250, 210, 80]);
+    o.box(5, 14, 20, 2, [70, 74, 84], 1.1);
+    o.box(26, 8, 4, 6, [250, 250, 250], 1.05);
+    o.rect(26, 10, 4, 1, [30, 80, 160]);
+  });
+  // B+18 a side table with the insurer's blue policy binder, its spine labelled, and a pen (clue conditions)
+  deskWith(B + 18, [120, 124, 132], (o) => {
+    o.box(5, 4, 20, 10, [30, 80, 160], 1.25);
+    o.rect(5, 4, 3, 10, [20, 56, 120]);
+    o.rect(11, 7, 10, 2, [250, 250, 250]);
+    o.rect(11, 10, 7, 1, [160, 190, 230]);
+    o.rect(23, 15, 6, 1, [40, 40, 50]);
+  });
+  // B+19 the director's desk: dark walnut, a green banker's lamp, a leather blotter and a fountain pen
+  deskWith(B + 19, [86, 52, 34], (o) => {
+    o.rect(8, 5, 1, 7, GILT);
+    o.box(3, 3, 11, 4, [30, 120, 80], 1.3);
+    o.rect(5, 12, 8, 1, GILT);
+    o.box(16, 7, 12, 6, [60, 40, 30], 1.2);
+    o.rect(18, 9, 7, 1, [250, 246, 230]);
+    o.rect(17, 14, 6, 1, [20, 20, 30]);
+  });
+  // B+20 the director's safe: a squat green steel safe with a brass dial and handle
+  drawTile(B + 20, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(5, 5, 22, 23, [52, 84, 70], 1.25, 0.6);
+      o.rect(7, 7, 18, 19, sh([52, 84, 70], 0.9));
+      o.ellipse(13, 15, 4, 4, GILT);
+      o.ellipse(13, 15, 2, 2, [60, 50, 30]);
+      o.rect(13, 11, 1, 2, [250, 240, 200]);
+      o.rect(20, 12, 2, 7, GILT);
+      o.rect(6, 28, 3, 2, [30, 30, 30]);
+      o.rect(23, 28, 3, 2, [30, 30, 30]);
+    });
+  });
+  // B+21 a sliding painting rack in the depot: a steel grid hung with frames seen edge-on and from the front
+  drawTile(B + 21, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.rect(2, 1, 28, 2, [170, 176, 184]);
+      o.rect(2, 1, 2, 28, [140, 146, 154]);
+      o.rect(28, 1, 2, 28, [140, 146, 154]);
+      o.rect(4, 3, 24, 25, [190, 196, 204, 255]);
+      for (let x = 6; x < 28; x += 4) for (let y = 4; y < 28; y += 4) o.set(x, y, [130, 136, 144]);
+      frame(o, 6, 5, 11, 9);
+      o.rect(8, 7, 7, 5, [120, 70, 60]);
+      frame(o, 18, 6, 9, 12, [92, 60, 38]);
+      o.rect(20, 8, 5, 8, [70, 110, 90]);
+      frame(o, 8, 16, 14, 10);
+      o.rect(10, 18, 10, 6, [40, 50, 80]);
+      o.rect(10, 22, 10, 1, [250, 200, 90]);
+    });
+  });
+  // B+22 a wooden shipping crate with a stencilled glass symbol and a red FRAGILE strip
+  drawTile(B + 22, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      const c = [196, 160, 110];
+      o.box(3, 6, 26, 22, c, 1.2, 0.72);
+      for (const yy of [12, 18, 24]) o.rect(4, yy, 24, 1, sh(c, 0.8));
+      o.rect(3, 6, 3, 22, sh(c, 0.85));
+      o.rect(26, 6, 3, 22, sh(c, 0.85));
+      o.rect(8, 9, 16, 2, [200, 50, 44]);
+      o.rect(14, 14, 4, 1, [50, 40, 30]);
+      o.rect(15, 15, 2, 4, [50, 40, 30]);
+      o.rect(13, 19, 6, 1, [50, 40, 30]);
+    });
+  });
+  // B+23 a painting wrapped in bubble foil, leaning against the wall, with a luggage tag
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(6, 3, 20, 25, [214, 228, 236], 1.05, 0.8);
+      for (let y = 5; y < 27; y += 3) for (let x = 8 + (y % 2); x < 25; x += 3) o.set(x, y, [250, 252, 255]);
+      o.rect(6, 14, 20, 2, [200, 170, 110]);
+      o.box(20, 17, 6, 5, [250, 240, 200], 1.1);
+      o.rect(21, 19, 4, 1, [120, 100, 60]);
+    });
+  });
+  // B+24 the accession books: a reading desk with a huge open ledger, a magnifier and a stack of older volumes
+  deskWith(B + 24, [110, 76, 50], (o) => {
+    o.box(3, 5, 22, 10, [250, 244, 224], 1, 0.86);
+    o.rect(14, 5, 1, 10, [180, 170, 150]);
+    for (const yy of [7, 9, 11, 13]) {
+      o.rect(5, yy, 8, 1, [110, 100, 120]);
+      o.rect(16, yy, 7, 1, [110, 100, 120]);
+    }
+    o.ellipse(22, 10, 3, 3, [180, 210, 230, 200]);
+    o.rect(24, 12, 3, 1, [60, 40, 30]);
+    o.box(26, 4, 4, 9, [120, 40, 40], 1.2);
+    o.box(26, 1, 4, 3, [40, 70, 120], 1.2);
+  });
+  // B+25 archive shelving: grey steel shelves of labelled archive boxes
+  drawTile(B + 25, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      const steel = [150, 156, 164];
+      o.rect(2, 1, 2, 28, steel);
+      o.rect(28, 1, 2, 28, steel);
+      for (const y of [9, 18, 27]) o.rect(2, y, 28, 2, sh(steel, 0.85));
+      const box = [[184, 166, 130], [170, 150, 116], [196, 180, 146]];
+      for (const [y, h] of [[2, 7], [11, 7], [20, 7]])
+        for (let i = 0; i < 4; i++) {
+          o.box(4 + i * 6, y, 6, h, box[(i + y) % 3], 1.15, 0.8);
+          o.rect(5 + i * 6, y + 2, 4, 2, [250, 248, 240]);
+        }
+    });
+  });
+  // B+26 a gallery bench: a long upholstered leather seat on a steel frame (a seat, not solid)
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 28, 15, 3);
+    obj((o) => {
+      o.rect(4, 20, 2, 8, [60, 60, 66]);
+      o.rect(26, 20, 2, 8, [60, 60, 66]);
+      o.box(1, 12, 30, 9, [70, 44, 36], 1.25, 0.7);
+      for (const x of [8, 16, 24]) o.set(x, 16, sh([70, 44, 36], 0.6));
+    });
+  });
+  // B+27 an office chair seen from behind (a seat, not solid)
+  drawTile(B + 27, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.rect(15, 20, 2, 7, [50, 50, 56]);
+      o.rect(9, 27, 14, 2, [50, 50, 56]);
+      o.box(8, 15, 16, 6, [50, 70, 110], 1.2, 0.7);
+      o.box(9, 3, 14, 13, [44, 62, 100], 1.25, 0.7);
+    });
+  });
+  // B+28 a brass stanchion with a red velvet rope looping out of the tile
+  drawTile(B + 28, (g, { obj, shadow }) => {
+    shadow(16, 29, 6, 2);
+    obj((o) => {
+      o.ellipse(16, 27, 5, 2, GILT);
+      o.rect(15, 8, 3, 19, GILT);
+      o.rect(16, 8, 1, 19, sh(GILT, 1.3));
+      o.ellipse(16, 7, 2.5, 2.5, sh(GILT, 1.1));
+      for (let x = 0; x < 14; x++) {
+        const y = 10 + Math.round(Math.sin((x / 13) * Math.PI) * 4);
+        o.rect(x, y, 1, 2, [170, 30, 40]);
+        o.rect(T - 1 - x, y, 1, 2, [170, 30, 40]);
+      }
+    });
+  });
+  // B+29 a white marble bust on a grey plinth
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.box(9, 15, 14, 14, [190, 190, 196], 1.15, 0.75);
+      o.ellipse(16, 13, 6, 3, [236, 234, 228]);
+      o.ellipse(16, 7, 4, 5, [240, 238, 232]);
+      o.rect(14, 6, 1, 1, [180, 178, 172]);
+      o.rect(17, 6, 1, 1, [180, 178, 172]);
+      o.rect(12, 2, 8, 2, [226, 224, 216]);
+    });
+  });
+  // B+30 a tall window with a pale Monday-morning sky and the town's roofs
+  drawTile(B + 30, (g) => {
+    museumWall(g);
+    const o = canvas(T, T);
+    o.box(4, 2, 24, 22, [240, 238, 230], 1.1, 0.75);
+    o.rect(6, 4, 20, 18, [190, 214, 236]);
+    for (let j = 0; j < 9; j++) o.rect(6, 4 + j, 20, 1, [250, 220, 190, 60 + j * 12]);
+    for (const [x, h, c] of [[6, 2, [150, 70, 60]], [11, 3, [130, 60, 52]], [17, 2, [150, 80, 66]], [21, 3, [120, 120, 130]]]) o.rect(x, 22 - h, 5, h, c);
+    o.ellipse(10, 7, 3, 1.5, [255, 255, 255, 200]);
+    o.rect(15, 4, 1, 18, [240, 238, 230]);
+    o.rect(6, 12, 20, 1, [240, 238, 230]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+31 a fig tree in a white pot
+  drawTile(B + 31, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.box(10, 20, 12, 9, [236, 234, 228], 1.1, 0.8);
+      o.rect(15, 10, 2, 10, [100, 70, 40]);
+      for (const [cx, cy, c] of [[11, 8, [60, 120, 60]], [20, 6, [50, 110, 54]], [16, 3, [70, 140, 70]], [9, 14, [56, 116, 58]], [22, 13, [64, 130, 64]]])
+        o.ellipse(cx, cy, 4, 3, c);
+    });
+  });
+  solid(B + 14, B + 15, B + 16, B + 17, B + 18, B + 19, B + 20, B + 21, B + 22, B + 23, B + 24, B + 25, B + 28, B + 29, B + 30, B + 31);
+}
+// --- end pandas-ledger ---
+
 // --- sql-metrics restyle (tiles 816-847) ---
 // Last Orders: Krautbox, a meal-kit start-up in a converted warehouse kitchen at night. Whitewashed brick and
 // tall steel windows, an open-plan office with whiteboards and sticky notes, the pitch corner with the deck on a

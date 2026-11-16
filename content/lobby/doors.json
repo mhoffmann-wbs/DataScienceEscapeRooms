@@ -11,7 +11,8 @@
         "python-lab",
         "pandas-market",
         "python-debug",
-        "python-docs"
+        "python-docs",
+        "pandas-ledger"
       ]
     },
     {
