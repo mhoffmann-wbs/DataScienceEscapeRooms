@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 106 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 110 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 106;
+const TILESET_ROWS = 110;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -9900,6 +9900,410 @@ function onWall(index, src, wall, seed = 3) {
   solid(B, B + 1, B + 2, ...range(B + 8, B + 29));
 }
 // --- end sql-metrics ---
+
+// --- ml-fraud restyle (tiles 848-879) ---
+// The Fraud Desk: Kleeberg Savings Bank's head office at night. A marble entrance hall with the exit and the night
+// shift's coffee machine, the board room with the projector, the call centre, the fraud desk under its wall of
+// monitors, and the server room behind the vault door, where FraudGuard is switched on.
+{
+  const B = blockOf('ml-fraud');
+  const PANEL = [44, 74, 66];
+  const WALNUT = [92, 58, 38];
+  const BRASS = [214, 176, 84];
+  const GLOW = [70, 220, 150];
+  const ALERT = [236, 64, 60];
+  const PAPER = [248, 246, 236];
+  /** The wall face: dark green fabric panels above walnut wainscoting, a brass rail between them. */
+  const bankWall = (g) => {
+    g.rect(0, 0, T, T, PANEL);
+    g.noise(0, 0, T, T, 0.08, B);
+    for (let x = 0; x < T; x += 16) {
+      g.rect(x, 3, 1, 14, sh(PANEL, 0.7));
+      g.rect(x + 1, 3, 1, 14, sh(PANEL, 1.15));
+    }
+    g.rect(0, 0, T, 3, sh(PANEL, 0.6));
+    g.rect(0, 17, T, 2, BRASS);
+    g.rect(0, 17, T, 1, sh(BRASS, 1.2));
+    g.rect(0, 19, T, 13, WALNUT);
+    for (let x = 2; x < T; x += 16) g.box(x, 21, 12, 8, sh(WALNUT, 1.12), 1.15, 0.75);
+    g.rect(0, 30, T, 2, sh(WALNUT, 0.6));
+  };
+  drawTile(B, bankWall);
+  drawTile(B + 1, turned(bankWall, 'ccw'));
+  drawTile(B + 2, turned(bankWall, 'cw'));
+  // B+3 the entrance hall: polished cream and grey marble in a diagonal checker, with a faint vein
+  drawTile(B + 3, (g) => {
+    const a = [222, 216, 202];
+    const b = [150, 150, 156];
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) g.set(x, y, (Math.floor((x + y) / 16) + Math.floor((x - y + 32) / 16)) % 2 ? a : b);
+    g.noise(0, 0, T, T, 0.06, B + 3);
+    for (let x = 3; x < 29; x++) g.set(x, 8 + Math.round(Math.sin(x / 4) * 2), [255, 255, 255, 70]);
+    g.rect(0, 0, T, 1, [255, 255, 255, 40]);
+  });
+  // B+4 the fraud desk: navy carpet tiles with a fine grid
+  drawTile(B + 4, (g) => {
+    const c = [40, 52, 86];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.14, B + 4);
+    for (let i = 0; i < T; i += 4) for (let j = 0; j < T; j += 4) g.set(i, j, sh(c, 1.25));
+    g.rect(0, 0, T, 1, sh(c, 0.7));
+    g.rect(0, 0, 1, T, sh(c, 0.7));
+  });
+  // B+5 the board room: a deep red carpet with a small gold diamond pattern
+  drawTile(B + 5, (g) => {
+    const c = [112, 34, 42];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.12, B + 5);
+    for (const [cx, cy] of [[8, 8], [24, 24]]) {
+      for (let k = 0; k < 3; k++) {
+        g.set(cx - k, cy + k - 2, [170, 120, 60]);
+        g.set(cx + k, cy + k - 2, [170, 120, 60]);
+        g.set(cx - k, cy - k + 2, [170, 120, 60]);
+        g.set(cx + k, cy - k + 2, [170, 120, 60]);
+      }
+    }
+  });
+  // B+6 the server room: a raised floor of grey panels, each with a vent grid
+  drawTile(B + 6, (g) => {
+    const c = [134, 140, 150];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.06, B + 6);
+    for (const [x, y] of [[0, 0], [16, 0], [0, 16], [16, 16]]) {
+      g.rect(x, y, 16, 1, sh(c, 0.7));
+      g.rect(x, y, 1, 16, sh(c, 0.7));
+      g.rect(x + 1, y + 1, 15, 1, sh(c, 1.15));
+    }
+    for (let y = 20; y < 29; y += 2) for (let x = 20; x < 29; x += 2) g.set(x, y, sh(c, 0.55));
+  });
+  // B+7 the call centre: teal carpet with flecks
+  drawTile(B + 7, (g) => {
+    const c = [36, 102, 106];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.18, B + 7);
+    const r = rng(B + 77);
+    for (let i = 0; i < 18; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(c, 1.4));
+  });
+  /** A tile of the bank's wall with something hung on it: `draw` paints the layer, which gets an outline. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      bankWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  /** A desk with something on it, drawn by `top`. */
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  /** A flat screen with a dark face, drawn by `face` in screen coordinates. */
+  const monitor = (o, x, y, w, h, face) => {
+    o.box(x, y, w, h, [40, 44, 54], 1.3);
+    o.rect(x + 1, y + 1, w - 2, h - 3, [14, 22, 34]);
+    face(x + 1, y + 1, w - 2, h - 3);
+    o.rect(x + Math.floor(w / 2) - 1, y + h, 2, 2, [60, 64, 74]);
+  };
+  // B+8 an analyst's desk: two screens with a red alert list and a green chart, a keyboard and a mug
+  deskWith(B + 8, [70, 74, 86], (o) => {
+    monitor(o, 2, 1, 13, 11, (x, y, w) => {
+      for (let i = 0; i < 4; i++) o.rect(x + 1, y + 1 + i * 2, w - 3 - (i % 2) * 3, 1, i === 1 ? ALERT : [120, 150, 190]);
+    });
+    monitor(o, 16, 1, 13, 11, (x, y) => {
+      for (let i = 0; i < 9; i++) o.set(x + 1 + i, y + 6 - Math.round(Math.abs(Math.sin(i * 0.9)) * 4), GLOW);
+    });
+    o.rect(8, 15, 14, 2, [200, 204, 214]);
+    o.box(25, 14, 4, 4, [240, 240, 236], 1.1);
+  });
+  // B+9, B+10 the monitor wall: a world map with red dots of flagged payments, and a dashboard of counters
+  drawPiece([[B + 9, B + 10]], (g) => {
+    const half = canvas(T, T);
+    bankWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.box(1, 1, 62, 22, [30, 32, 40], 1.3, 0.7);
+    o.rect(3, 3, 37, 18, [12, 26, 44]);
+    o.rect(41, 3, 20, 18, [12, 26, 44]);
+    for (const [x, y, w, h] of [[6, 6, 8, 5], [9, 11, 4, 6], [17, 5, 7, 4], [19, 9, 5, 7], [26, 5, 11, 6], [32, 12, 4, 3]]) o.rect(x, y, w, h, [40, 90, 120]);
+    for (const [x, y] of [[8, 8], [21, 7], [29, 7], [33, 13], [11, 13], [22, 12]]) {
+      o.rect(x, y, 2, 2, ALERT);
+      o.set(x - 1, y - 1, [255, 140, 120, 120]);
+    }
+    o.rect(43, 5, 16, 3, [30, 60, 90]);
+    o.rect(44, 6, 6, 1, GLOW);
+    o.rect(43, 10, 16, 3, [30, 60, 90]);
+    o.rect(44, 11, 10, 1, [250, 210, 80]);
+    o.rect(43, 15, 16, 4, [30, 60, 90]);
+    o.rect(44, 16, 3, 2, ALERT);
+    o.rect(48, 17, 9, 1, [120, 150, 190]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+11 the vault door: a round steel door in a heavy frame, a wheel with spokes and bolts round the rim
+  hung(B + 11, (o) => {
+    o.rect(2, 1, 28, 30, [90, 96, 106]);
+    o.ellipse(16, 16, 13, 13, [168, 176, 188]);
+    o.ellipse(16, 16, 11, 11, [140, 148, 160]);
+    for (let k = 0; k < 10; k++) {
+      const a = (k * Math.PI) / 5;
+      o.rect(Math.round(16 + Math.cos(a) * 12) - 1, Math.round(16 + Math.sin(a) * 12) - 1, 2, 2, [220, 224, 230]);
+    }
+    for (let k = 0; k < 3; k++) {
+      const a = (k * Math.PI) / 3;
+      for (let r = -6; r <= 6; r++) o.set(Math.round(16 + Math.cos(a) * r), Math.round(16 + Math.sin(a) * r), BRASS);
+    }
+    o.ellipse(16, 16, 2, 2, sh(BRASS, 0.8));
+  });
+  // B+12 a window onto the town at night: dark sky, a row of lit office windows and a church spire
+  hung(B + 12, (o) => {
+    o.box(3, 2, 26, 16, WALNUT, 1.2, 0.7);
+    o.rect(5, 4, 22, 12, [16, 22, 52]);
+    for (let j = 0; j < 12; j++) o.rect(5, 4 + j, 22, 1, [50, 60, 120, j * 9]);
+    for (const [x, h] of [[5, 5], [9, 7], [14, 4], [18, 8], [23, 6]]) {
+      o.rect(x, 16 - h, 4, h, [26, 30, 50]);
+      for (let k = 0; k < h - 2; k += 2) o.set(x + 1 + (k % 3), 17 - h + k, [250, 220, 120]);
+    }
+    o.rect(13, 6, 1, 6, [26, 30, 50]);
+    o.set(22, 6, [250, 246, 210]);
+    o.rect(15, 4, 1, 12, WALNUT);
+  });
+  // B+13, B+14 the projector screen in the board room, showing the vendor's slide: a huge "99 %" and a rising bar chart
+  drawPiece([[B + 13, B + 14]], (g) => {
+    const half = canvas(T, T);
+    bankWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.rect(2, 1, 60, 2, [60, 60, 66]);
+    o.rect(4, 3, 56, 22, [244, 244, 240]);
+    o.rect(4, 3, 56, 3, [40, 80, 160]);
+    // "99 %" in big blocks
+    const nine = (x) => {
+      o.rect(x, 9, 6, 2, [40, 80, 160]);
+      o.rect(x, 9, 2, 6, [40, 80, 160]);
+      o.rect(x + 4, 9, 2, 12, [40, 80, 160]);
+      o.rect(x, 14, 6, 2, [40, 80, 160]);
+      o.rect(x, 19, 6, 2, [40, 80, 160]);
+    };
+    nine(8);
+    nine(16);
+    o.rect(24, 9, 2, 2, [40, 80, 160]);
+    o.rect(28, 19, 2, 2, [40, 80, 160]);
+    for (let k = 0; k < 6; k++) o.set(29 - k, 10 + k * 2, [40, 80, 160]);
+    for (let i = 0; i < 5; i++) o.rect(37 + i * 4, 21 - i * 2 - 3, 3, i * 2 + 3, i === 4 ? [60, 170, 90] : [140, 170, 210]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+15 the vendor's brochure on a chrome display stand: glossy cover with a shield logo (puzzle brochure)
+  drawTile(B + 15, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.rect(15, 18, 2, 10, [190, 196, 206]);
+      o.rect(10, 27, 12, 2, [150, 156, 166]);
+      o.rect(9, 16, 14, 3, [190, 196, 206]);
+      o.box(9, 2, 14, 15, [24, 40, 80], 1.3);
+      o.rect(11, 4, 10, 1, [250, 210, 80]);
+      o.rect(13, 7, 6, 5, [60, 180, 220]);
+      o.rect(14, 12, 4, 1, [60, 180, 220]);
+      o.set(15, 13, [60, 180, 220]);
+      o.rect(11, 14, 8, 1, [200, 210, 230]);
+    });
+  });
+  // B+16 the bank's audit rule, framed: a page with a paragraph sign, numbered lines and a stamp (clue audit-rule)
+  hung(B + 16, (o) => {
+    o.box(5, 1, 22, 17, BRASS, 1.25, 0.7);
+    o.rect(7, 3, 18, 13, PAPER);
+    o.rect(9, 4, 3, 3, [60, 60, 90]);
+    for (const y of [8, 10, 12, 14]) o.rect(9, y, 12 + (y % 3), 1, [120, 120, 140]);
+    o.ellipse(22, 13, 2, 2, [40, 90, 170]);
+  });
+  // B+17 a cork board of customers' letters and a town map with pins (clue complaints)
+  hung(B + 17, (o) => {
+    o.box(2, 1, 28, 17, [186, 140, 90], 1.15, 0.7);
+    for (const [x, y, w, h] of [[4, 3, 7, 8], [12, 4, 6, 7], [5, 12, 6, 5]]) {
+      o.box(x, y, w, h, PAPER, 1.05, 0.85);
+      for (let k = y + 2; k < y + h - 1; k += 2) o.rect(x + 1, k, w - 3, 1, [130, 130, 150]);
+      o.set(x + Math.floor(w / 2), y, ALERT);
+    }
+    o.box(19, 3, 9, 12, [214, 226, 196], 1.05, 0.85);
+    o.rect(20, 8, 7, 1, [150, 150, 150]);
+    o.rect(23, 4, 1, 10, [150, 150, 150]);
+    for (const [x, y] of [[21, 5], [22, 6], [21, 6], [25, 11]]) o.set(x, y, ALERT);
+  });
+  // B+18 a call-centre desk: a headset on a stand, a phone with a blinking line and a small screen
+  deskWith(B + 18, [60, 96, 100], (o) => {
+    monitor(o, 3, 2, 12, 10, (x, y) => {
+      o.rect(x + 1, y + 1, 7, 1, [120, 190, 200]);
+      o.rect(x + 1, y + 3, 5, 1, [120, 190, 200]);
+      o.rect(x + 1, y + 5, 8, 1, [120, 190, 200]);
+    });
+    o.rect(20, 5, 1, 8, [60, 64, 74]);
+    o.ellipse(20, 5, 4, 3, [30, 32, 40]);
+    o.ellipse(20, 5, 2, 1, [60, 64, 74]);
+    o.box(23, 8, 7, 5, [40, 44, 54], 1.3);
+    o.set(28, 9, ALERT);
+  });
+  // B+19 the price list: a laminated sheet with a red and a blue row of euro prices (clue price-list)
+  hung(B + 19, (o) => {
+    o.box(5, 1, 22, 17, PAPER, 1.02, 0.8);
+    o.rect(7, 3, 18, 2, [40, 60, 100]);
+    o.rect(7, 7, 10, 2, ALERT);
+    o.rect(19, 7, 6, 2, [60, 60, 70]);
+    o.rect(7, 11, 10, 2, [60, 120, 200]);
+    o.rect(19, 11, 6, 2, [60, 60, 70]);
+    o.rect(7, 15, 14, 1, [150, 150, 160]);
+    o.set(16, 1, [200, 200, 210]);
+  });
+  // B+20 the board's memo on a clipboard hung by the door, with a wax seal (clue board-memo)
+  hung(B + 20, (o) => {
+    o.box(8, 2, 16, 17, [150, 110, 70], 1.2, 0.7);
+    o.rect(12, 1, 8, 3, [190, 196, 206]);
+    o.rect(10, 5, 12, 12, PAPER);
+    for (const y of [7, 9, 11, 13]) o.rect(11, y, 8 + (y % 3), 1, [110, 110, 130]);
+    o.ellipse(19, 15, 2.5, 2.5, [170, 30, 40]);
+  });
+  // B+21 the go-live console: a tall cabinet with a big lever between a red and a green lamp (puzzle golive)
+  drawTile(B + 21, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(5, 4, 22, 25, [60, 66, 78], 1.25, 0.65);
+      o.rect(8, 7, 16, 6, [14, 22, 34]);
+      o.rect(9, 8, 9, 1, GLOW);
+      o.rect(9, 10, 6, 1, [120, 150, 190]);
+      o.ellipse(9, 17, 2, 2, ALERT);
+      o.ellipse(23, 17, 2, 2, [40, 90, 60]);
+      o.box(13, 21, 6, 5, [40, 44, 54], 1.3);
+      o.rect(15, 13, 2, 9, [190, 196, 206]);
+      o.box(13, 11, 6, 4, ALERT, 1.3);
+      o.rect(7, 27, 18, 2, [40, 44, 54]);
+    });
+  });
+  // B+22 a server rack: a black cabinet full of units with blinking green and amber lights
+  drawTile(B + 22, (g, { obj, shadow }) => {
+    shadow(16, 29, 11, 2);
+    obj((o) => {
+      o.box(6, 1, 20, 28, [34, 36, 44], 1.4, 0.7);
+      for (let y = 3; y < 27; y += 3) {
+        o.rect(8, y, 16, 2, [54, 58, 68]);
+        o.set(10, y, y % 2 ? GLOW : [250, 180, 60]);
+        o.set(12, y, GLOW);
+        o.rect(16, y, 6, 1, [24, 26, 32]);
+      }
+    });
+  });
+  // B+23 the card-dispute counter: a counter with a card terminal, a bank card and a dispute form (puzzle customers)
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(1, 12, 30, 17, [196, 186, 166], 1.15, 0.7);
+      o.rect(1, 12, 30, 3, WALNUT);
+      o.rect(3, 18, 26, 1, sh([196, 186, 166], 0.85));
+      o.box(4, 3, 9, 10, [40, 44, 54], 1.3);
+      o.rect(5, 4, 7, 3, [120, 200, 160]);
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) o.set(6 + i * 2, 8 + j, [190, 196, 206]);
+      o.box(15, 7, 7, 5, [40, 90, 170], 1.3);
+      o.rect(16, 9, 2, 1, BRASS);
+      o.box(23, 4, 7, 9, PAPER, 1, 0.85);
+      o.rect(24, 6, 4, 1, ALERT);
+      o.rect(24, 8, 5, 1, [130, 130, 150]);
+    });
+  });
+  // B+24 the night shift's coffee machine on a little counter, with stacked cups
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(4, 16, 24, 13, WALNUT, 1.2, 0.7);
+      o.box(7, 2, 13, 15, [40, 40, 46], 1.3);
+      o.rect(9, 4, 9, 3, [190, 196, 206]);
+      o.set(10, 5, [250, 180, 60]);
+      o.rect(11, 10, 5, 1, [190, 196, 206]);
+      o.box(11, 12, 4, 4, PAPER, 1.1);
+      for (let k = 0; k < 3; k++) o.box(22, 7 + k * 3, 5, 3, PAPER, 1.1, 0.8);
+      o.rect(25, 4, 1, 2, [200, 200, 210, 120]);
+    });
+  });
+  // B+25 the call centre's script: a laminated card with a phone and a big percentage (clue call-script)
+  hung(B + 25, (o) => {
+    o.box(6, 1, 20, 17, [250, 222, 90], 1.1, 0.75);
+    o.box(9, 4, 6, 4, [40, 44, 54], 1.2);
+    o.rect(8, 3, 2, 2, [40, 44, 54]);
+    o.rect(14, 3, 2, 2, [40, 44, 54]);
+    o.rect(17, 4, 2, 4, [40, 44, 54]);
+    o.set(22, 4, [40, 44, 54]);
+    o.set(20, 7, [40, 44, 54]);
+    for (let k = 0; k < 4; k++) o.set(23 - k, 4 + k, [40, 44, 54]);
+    for (const y of [10, 12, 14]) o.rect(9, y, 13 - (y % 3), 1, [90, 80, 50]);
+  });
+  // B+26 the board table with the laptop that drives the projector, its screen showing the slide (puzzle slide)
+  deskWith(B + 26, [60, 34, 24], (o) => {
+    o.box(7, 2, 18, 11, [200, 204, 214], 1.15);
+    o.rect(9, 4, 14, 7, [244, 244, 240]);
+    o.rect(9, 4, 14, 2, [40, 80, 160]);
+    o.rect(11, 7, 5, 3, [40, 80, 160]);
+    o.box(5, 13, 22, 2, [170, 174, 184], 1.1);
+    o.rect(27, 6, 2, 7, [180, 220, 240, 160]);
+  });
+  // B+27 the board table with the vendor's report: a thick bound report with a shield on the cover (clue vendor-report)
+  deskWith(B + 27, [60, 34, 24], (o) => {
+    o.box(6, 4, 16, 11, [24, 40, 80], 1.3);
+    o.rect(6, 4, 2, 11, [250, 210, 80]);
+    o.rect(12, 6, 6, 4, [60, 180, 220]);
+    o.rect(10, 12, 9, 1, [200, 210, 230]);
+    o.rect(24, 6, 2, 7, [180, 220, 240, 160]);
+    o.rect(3, 10, 2, 5, [180, 220, 240, 160]);
+  });
+  // B+28 an office chair seen from behind (a seat, not solid)
+  drawTile(B + 28, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.rect(15, 21, 2, 6, [60, 64, 74]);
+      for (const x of [9, 15, 21]) o.rect(x, 27, 3, 2, [40, 44, 54]);
+      o.box(8, 16, 16, 6, [44, 50, 70], 1.2, 0.7);
+      o.box(9, 3, 14, 14, [34, 40, 60], 1.25, 0.7);
+      for (let y = 5; y < 15; y += 2) o.rect(11, y, 10, 1, [54, 60, 84]);
+    });
+  });
+  // B+29 the handbook: a slim lectern with a thick binder bearing the bank's emblem
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.rect(14, 14, 4, 13, WALNUT);
+      o.rect(9, 26, 14, 3, WALNUT);
+      o.box(5, 6, 22, 9, sh(WALNUT, 1.2), 1.2);
+      o.box(7, 2, 18, 9, [40, 70, 60], 1.3);
+      o.rect(7, 2, 2, 9, BRASS);
+      o.ellipse(17, 6, 2.5, 2.5, BRASS);
+      o.rect(10, 9, 13, 1, PAPER);
+    });
+  });
+  // B+30 the call-centre lead's desk: a wide screen with a calibration chart, a curve below the diagonal (puzzle calls)
+  deskWith(B + 30, [60, 96, 100], (o) => {
+    monitor(o, 3, 0, 22, 13, (x, y, w, h) => {
+      for (let i = 0; i < w - 2; i++) o.set(x + 1 + i, y + h - 2 - Math.round((i * (h - 3)) / (w - 3)), [120, 150, 190]);
+      for (let i = 0; i < w - 2; i++) o.set(x + 1 + i, y + h - 2 - Math.round(((i / (w - 3)) ** 2.2) * (h - 3)), ALERT);
+    });
+    o.ellipse(27, 9, 3, 2, [30, 32, 40]);
+    o.rect(26, 11, 2, 3, [60, 64, 74]);
+    o.box(8, 15, 10, 2, PAPER, 1.05);
+  });
+  // B+31 the audit terminal: a desk with a wide screen of five bars of different heights (puzzle folds)
+  deskWith(B + 31, [70, 74, 86], (o) => {
+    monitor(o, 3, 0, 26, 13, (x, y, w, h) => {
+      [7, 9, 6, 8, 5].forEach((v, i) => o.rect(x + 2 + i * 5, y + h - 1 - v, 3, v, i === 1 ? GLOW : [120, 150, 190]));
+      o.rect(x + 1, y + 1, w - 2, 1, [250, 210, 80, 140]);
+    });
+    o.rect(9, 15, 14, 2, [200, 204, 214]);
+    o.box(25, 14, 4, 4, [214, 60, 60], 1.1);
+  });
+  solid(B, B + 1, B + 2, B + 8, B + 9, B + 10, B + 11, B + 12, B + 13, B + 14, B + 15, B + 16, B + 17, B + 18, B + 19, B + 20);
+  solid(B + 21, B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 29, B + 30, B + 31);
+}
+// --- end ml-fraud ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

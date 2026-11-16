@@ -1,0 +1,581 @@
+{
+  "version": 1,
+  "salt": "a916671f3fc8ccae",
+  "title": {
+    "en": "The Fraud Desk",
+    "de": "Die Betrugswache"
+  },
+  "category": "ml",
+  "difficulty": "advanced",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas",
+      "scikit-learn"
+    ],
+    "practises": {
+      "en": "Judging a model like a reviewer: baselines on rare classes, ROC AUC against average precision, the spread of cross-validation folds, leakage across customers and grouped folds, calibrated probabilities and a threshold set by what mistakes cost.",
+      "de": "Ein Modell beurteilen wie ein Gutachter: Baselines bei seltenen Klassen, ROC AUC gegen Average Precision, die Streuung von Cross-Validation-Folds, Leakage über Kunden hinweg und gruppierte Folds, kalibrierte Wahrscheinlichkeiten und eine Schwelle nach den Kosten der Fehler."
+    },
+    "story": {
+      "en": "A bank's new fraud model claims 99 % accuracy and goes live at 6:00; the night shift at the fraud desk has until then to find out whether it's any good.",
+      "de": "Das neue Betrugsmodell einer Bank verspricht 99 % Accuracy und geht um 6:00 live; die Nachtschicht der Betrugswache hat bis dahin Zeit, herauszufinden, ob es etwas taugt."
+    }
+  },
+  "intro": {
+    "en": "Tuesday, 1:50 at night, the head office of Kleeberg Savings Bank. The building is dark except for the fraud desk, where the wall of monitors still glows.\n\nLast week a vendor delivered FraudGuard, a model that blocks card payments it thinks are fraud. Its slide says 99 % accurate, and the board wants it switched on at 6:00, when the morning's payments start. Mara Feld, who runs the fraud desk, doesn't trust a slide. Her note on the night desk: \"Check it the way an auditor would, before it blocks a single customer. Everything you need is in this building.\"\n\nYou are the night shift. This room loads Python with pandas and scikit-learn, so the first puzzle you open takes a little while.",
+    "de": "Dienstag, 1:50 in der Nacht, die Zentrale der Sparkasse Kleeberg. Das Gebäude ist dunkel, nur in der Betrugswache leuchtet noch die Wand aus Monitoren.\n\nLetzte Woche hat ein Anbieter FraudGuard geliefert, ein Modell, das Kartenzahlungen sperrt, die es für Betrug hält. Seine Folie sagt 99 % Accuracy, und der Vorstand will es um 6:00 einschalten, wenn die Zahlungen des Morgens beginnen. Mara Feld, die die Betrugswache leitet, traut keiner Folie. Ihr Zettel auf dem Nachtschreibtisch: „Prüft es so, wie es ein Gutachter tun würde, bevor es einen einzigen Kunden sperrt. Alles, was ihr braucht, ist in diesem Gebäude.“\n\nIhr seid die Nachtschicht. Dieser Raum lädt Python mit pandas und scikit-learn, das erste Rätsel, das ihr öffnet, braucht also einen Moment."
+  },
+  "packages": [
+    "pandas",
+    "scikit-learn"
+  ],
+  "reference": {
+    "title": {
+      "en": "Mara's review binder",
+      "de": "Maras Prüfordner"
+    },
+    "intro": {
+      "en": "A thick green binder on a lectern in the hall: Mara's notes on how the fraud desk judges a model, with a link to the official documentation for each entry.",
+      "de": "Ein dicker grüner Ordner auf einem Pult in der Halle: Maras Notizen dazu, wie die Betrugswache ein Modell beurteilt, mit einem Link zur offiziellen Dokumentation bei jedem Eintrag."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Baselines and metrics",
+          "de": "Baselines und Metriken"
+        },
+        "entries": [
+          {
+            "name": "DummyClassifier(strategy=\"most_frequent\")",
+            "text": {
+              "en": "A model that knows nothing: it always predicts the most common class. Fit and score it like any model; every real model has to beat it.",
+              "de": "Ein Modell, das nichts weiß: Es sagt immer die häufigste Klasse vorher. Trainiert und bewertet es wie jedes Modell; jedes echte Modell muss es schlagen."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html"
+          },
+          {
+            "name": "train_test_split(X, y, test_size=, random_state=)",
+            "text": {
+              "en": "One random split into a training and a test part. Another `random_state` draws other rows, and gives another score.",
+              "de": "Eine zufällige Aufteilung in einen Trainings- und einen Testteil. Ein anderer `random_state` zieht andere Zeilen und gibt einen anderen Wert."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+          },
+          {
+            "name": "roc_auc_score(y, proba)",
+            "text": {
+              "en": "The area under the ROC curve, which plots the share of positives caught against the share of all negatives falsely flagged. 1 is perfect, 0.5 is guessing.",
+              "de": "Die Fläche unter der ROC-Kurve, die den Anteil erwischter Positiver gegen den Anteil aller fälschlich markierten Negativen aufträgt. 1 ist perfekt, 0,5 ist Raten."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html"
+          },
+          {
+            "name": "average_precision_score(y, proba)",
+            "text": {
+              "en": "Summarises the precision-recall curve: how many of the flagged rows are really positive, averaged over every recall. 1 is perfect; a model that knows nothing gets the share of positives.",
+              "de": "Fasst die Precision-Recall-Kurve zusammen: wie viele der markierten Zeilen wirklich positiv sind, gemittelt über jeden Recall. 1 ist perfekt; ein Modell, das nichts weiß, bekommt den Anteil der Positiven."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html"
+          },
+          {
+            "name": "precision_recall_curve(y, proba)",
+            "text": {
+              "en": "Returns `precision, recall, thresholds`, one point per threshold, for drawing the curve.",
+              "de": "Gibt `precision, recall, thresholds` zurück, einen Punkt pro Schwelle, um die Kurve zu zeichnen."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Cross-validation",
+          "de": "Cross-Validation"
+        },
+        "entries": [
+          {
+            "name": "StratifiedKFold(n_splits=, shuffle=True, random_state=)",
+            "text": {
+              "en": "Splits the rows into folds that each get the same share of every class; each fold is the test part once. `folds.split(X, y)` yields the `(train, test)` row positions.",
+              "de": "Teilt die Zeilen in Folds, die jeweils denselben Anteil jeder Klasse bekommen; jeder Fold ist einmal der Testteil. `folds.split(X, y)` liefert die Zeilenpositionen `(train, test)`."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html"
+          },
+          {
+            "name": "cross_val_score(model, X, y, cv=, scoring=)",
+            "text": {
+              "en": "Fits a fresh copy of the model on each fold's training part and scores it on its test part: one score per fold. `scoring=\"average_precision\"` picks the metric.",
+              "de": "Trainiert eine frische Kopie des Modells auf dem Trainingsteil jedes Folds und bewertet sie auf seinem Testteil: ein Wert pro Fold. `scoring=\"average_precision\"` wählt die Metrik."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html"
+          },
+          {
+            "name": "GroupKFold()  StratifiedGroupKFold(n_splits=, shuffle=, random_state=)",
+            "text": {
+              "en": "Folds that never split a group: all rows with the same label in `groups=` land in the same fold. The stratified one also keeps the share of each class about the same in every fold. Pass `groups=` to `cross_val_score` or `split`.",
+              "de": "Folds, die nie eine Gruppe aufteilen: Alle Zeilen mit demselben Wert in `groups=` landen im selben Fold. Die geschichtete Variante hält außerdem den Anteil jeder Klasse in jedem Fold etwa gleich. Gebt `groups=` an `cross_val_score` oder `split`."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html"
+          },
+          {
+            "name": "cross_val_predict(model, X, y, cv=, method=\"predict_proba\")",
+            "text": {
+              "en": "For every row, the prediction of the copy that was fitted without that row's fold. With `method=\"predict_proba\"` the probabilities, one row per row of `X`, in its order.",
+              "de": "Für jede Zeile die Vorhersage der Kopie, die ohne den Fold dieser Zeile trainiert wurde. Mit `method=\"predict_proba\"` die Wahrscheinlichkeiten, eine Zeile pro Zeile von `X`, in ihrer Reihenfolge."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_predict.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Probabilities",
+          "de": "Wahrscheinlichkeiten"
+        },
+        "entries": [
+          {
+            "name": "class_weight=\"balanced\"",
+            "text": {
+              "en": "Makes each row of a rare class count as much as many rows of a common one while the model trains, so the rare class isn't ignored. The model then ranks rows as if both classes were equally common.",
+              "de": "Lässt jede Zeile einer seltenen Klasse beim Training so viel zählen wie viele Zeilen einer häufigen, damit die seltene Klasse nicht übergangen wird. Das Modell ordnet die Zeilen dann so, als wären beide Klassen gleich häufig."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.utils.class_weight.compute_class_weight.html"
+          },
+          {
+            "name": "calibration_curve(y, proba, n_bins=)",
+            "text": {
+              "en": "Puts the rows into bins by their predicted probability and returns `real, predicted`: the true share of positives in each bin, and the average prediction there. A calibrated model's two agree.",
+              "de": "Ordnet die Zeilen nach ihrer vorhergesagten Wahrscheinlichkeit in Klassen und gibt `real, predicted` zurück: den echten Anteil Positiver in jeder Klasse und die durchschnittliche Vorhersage dort. Bei einem kalibrierten Modell stimmen beide überein."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.calibration.calibration_curve.html"
+          },
+          {
+            "name": "CalibratedClassifierCV(model, method=, cv=)",
+            "text": {
+              "en": "Fits the model on part of the rows and learns, on the rest, how to turn its scores into honest probabilities (`\"sigmoid\"` or `\"isotonic\"`). `cv` takes a number of folds or a list of `(train, test)` splits.",
+              "de": "Trainiert das Modell auf einem Teil der Zeilen und lernt am Rest, wie man seine Werte in ehrliche Wahrscheinlichkeiten übersetzt (`\"sigmoid\"` oder `\"isotonic\"`). `cv` nimmt eine Zahl von Folds oder eine Liste von `(train, test)`-Aufteilungen."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html"
+          },
+          {
+            "name": "from helpers import show_plot",
+            "text": {
+              "en": "A helper written for these rooms: `show_plot(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` draws one or more series as lines below your output, their index as the x axis.",
+              "de": "Ein Helfer für diese Räume: `show_plot(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` zeichnet eine oder mehrere Reihen als Linien unter eure Ausgabe, ihren Index als x-Achse."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Decisions",
+          "de": "Entscheidungen"
+        },
+        "entries": [
+          {
+            "name": "model.predict_proba(X)[:, 1] >= t",
+            "text": {
+              "en": "The probability of class 1 for each row, and a decision at a threshold `t` you choose. `predict` decides at 0.5.",
+              "de": "Die Wahrscheinlichkeit von Klasse 1 für jede Zeile und eine Entscheidung bei einer Schwelle `t`, die ihr wählt. `predict` entscheidet bei 0,5."
+            },
+            "link": "https://scikit-learn.org/stable/glossary.html#term-predict_proba"
+          },
+          {
+            "name": "Cost of a decision",
+            "text": {
+              "en": "If a row is positive with probability `p`, letting it through costs on average `p` times the cost of a miss, and acting on it `1 − p` times the cost of a false alarm. Act where the second is smaller. This only works if `p` is an honest probability.",
+              "de": "Ist eine Zeile mit Wahrscheinlichkeit `p` positiv, kostet das Durchlassen im Schnitt `p` mal die Kosten eines Übersehens, und das Eingreifen `1 − p` mal die Kosten eines Fehlalarms. Greift dort ein, wo Letzteres kleiner ist. Das klappt nur, wenn `p` eine ehrliche Wahrscheinlichkeit ist."
+            },
+            "link": "https://scikit-learn.org/stable/modules/classification_threshold.html"
+          }
+        ]
+      }
+    ]
+  },
+  "puzzles": [
+    {
+      "id": "slide",
+      "title": {
+        "en": "The slide",
+        "de": "Die Folie"
+      },
+      "text": {
+        "en": "The board room. The vendor's laptop still drives the projector, and the slide on the wall says it in letters a metre high: **FraudGuard: 99 % accurate.** The board loved it. How much of that is FraudGuard's work?\n\n`payments` holds a year of the bank's card payments, one row per payment: the `customer`, the customer's age, years with the bank and credit limit, then the payment's amount, hour, whether it was online, abroad or at a merchant the card never used before, its distance from home in km, how many payments the card made in the 24 hours before, and `fraud`, 1 if it turned out to be fraud.\n\n1. Split the payments the vendor's way and fit `fraudguard` on the training part.\n2. Store its accuracy on the test part as `model_acc`, and the accuracy of a model that never says fraud on the same payments as `baseline_acc`, both as shares between 0 and 1.\n3. Store how many frauds in the test part FraudGuard let through as `missed`.",
+        "de": "Der Sitzungssaal. Der Laptop des Anbieters steuert noch den Beamer, und die Folie an der Wand sagt es in meterhohen Buchstaben: **FraudGuard: 99 % Accuracy.** Der Vorstand war begeistert. Wie viel davon ist die Arbeit von FraudGuard?\n\n`payments` enthält ein Jahr Kartenzahlungen der Sparkasse, eine Zeile pro Zahlung: den Kunden (`customer`), sein Alter, seine Jahre bei der Bank und sein Kreditlimit, dann Betrag und Uhrzeit der Zahlung, ob sie online, im Ausland oder bei einem Händler war, den die Karte nie zuvor benutzt hat, ihre Entfernung von zu Hause in km, wie viele Zahlungen die Karte in den 24 Stunden davor gemacht hat, und `fraud`, 1, wenn sie sich als Betrug herausgestellt hat.\n\n1. Teilt die Zahlungen so auf, wie der Anbieter es getan hat, und trainiert `fraudguard` auf dem Trainingsteil.\n2. Speichert seine Accuracy auf dem Testteil als `model_acc` und die Accuracy eines Modells, das nie Betrug sagt, auf denselben Zahlungen als `baseline_acc`, beide als Anteil zwischen 0 und 1.\n3. Speichert, wie viele Betrugsfälle im Testteil FraudGuard durchgelassen hat, als `missed`."
+      },
+      "workspace": "python",
+      "data": "payments.py",
+      "starter": {
+        "en": "from sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.model_selection import train_test_split\n\nprint(payments.head())\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\n# FraudGuard, as the vendor delivered it\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nmodel_acc = None      # FraudGuard's accuracy on the vendor's test part\nbaseline_acc = None   # a model that never says fraud, on the same payments\nmissed = None         # frauds in the test part that FraudGuard let through\n",
+        "de": "from sklearn.dummy import DummyClassifier\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score\nfrom sklearn.model_selection import train_test_split\n\nprint(payments.head())\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\n# FraudGuard, so wie der Anbieter es geliefert hat\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nmodel_acc = None      # Accuracy von FraudGuard auf dem Testteil des Anbieters\nbaseline_acc = None   # ein Modell, das nie Betrug sagt, auf denselben Zahlungen\nmissed = None         # Betrugsfälle im Testteil, die FraudGuard durchgelassen hat\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_slide_check(fraudguard, model_acc, baseline_acc, missed)",
+        "hash": "1891c762b5e0ead45213dbb066c24243aa750d0a39fd66c99f2d25aeec41993c"
+      },
+      "reveal": {
+        "en": "FraudGuard is right on **99.4 %** of the test payments. A model that never says fraud is right on 98.5 %, because only 1.5 in 100 payments are fraud: being right about almost everything is the easy part, and FraudGuard's own work is the 0.9 points in between. On this test part it let only **1 of 18** frauds through. Impressive, if the test was fair.",
+        "de": "FraudGuard liegt bei **99,4 %** der Testzahlungen richtig. Ein Modell, das nie Betrug sagt, liegt bei 98,5 % richtig, weil nur 1,5 von 100 Zahlungen Betrug sind: Bei fast allem richtig zu liegen, ist der leichte Teil, und die eigene Arbeit von FraudGuard sind die 0,9 Punkte dazwischen. Auf diesem Testteil hat es nur **1 von 18** Betrugsfällen durchgelassen. Beeindruckend, falls der Test fair war."
+      },
+      "practises": {
+        "en": "The accuracy paradox: a model's accuracy against DummyClassifier on a rare class, and the frauds it misses",
+        "de": "Das Accuracy-Paradox: die Accuracy eines Modells gegen DummyClassifier bei einer seltenen Klasse, und die Betrugsfälle, die es übersieht"
+      },
+      "clues": [
+        "vendor-report"
+      ],
+      "hints": [
+        {
+          "en": "The vendor's report on the board table says how they split the payments.",
+          "de": "Der Bericht des Anbieters auf dem Sitzungstisch sagt, wie er die Zahlungen aufgeteilt hat."
+        },
+        {
+          "en": "`train_test_split(X, y, test_size=0.2, random_state=207)`. A model that never says fraud is `DummyClassifier(strategy=\"most_frequent\")`; fit it like any model and use `.score`.",
+          "de": "`train_test_split(X, y, test_size=0.2, random_state=207)`. Ein Modell, das nie Betrug sagt, ist `DummyClassifier(strategy=\"most_frequent\")`; trainiert es wie jedes Modell und nehmt `.score`."
+        },
+        {
+          "en": "`pred = fraudguard.fit(X_train, y_train).predict(X_test)`, `model_acc = accuracy_score(y_test, pred)`, and `missed = int(((pred == 0) & (y_test == 1)).sum())`.",
+          "de": "`pred = fraudguard.fit(X_train, y_train).predict(X_test)`, `model_acc = accuracy_score(y_test, pred)` und `missed = int(((pred == 0) & (y_test == 1)).sum())`."
+        }
+      ]
+    },
+    {
+      "id": "brochure",
+      "title": {
+        "en": "The brochure",
+        "de": "Die Broschüre"
+      },
+      "text": {
+        "en": "A chrome stand by the board room's door holds the vendor's glossy brochure and a demo tablet. Page one: **ROC AUC 0.99 — near-perfect fraud detection.** When 98 in 100 payments are honest, is near-perfect what it sounds like?\n\n1. Split the payments the vendor's way and fit `fraudguard` on the training part.\n2. Store FraudGuard's ROC AUC on the test part as `auc`, and its average precision on the same payments as `ap`.\n3. A model that knows nothing has a ROC AUC of 0.5. Store the average precision such a model gets on the same test part as `no_skill`.",
+        "de": "Ein Chromständer an der Tür des Sitzungssaals hält die Hochglanzbroschüre des Anbieters und ein Vorführ-Tablet. Seite eins: **ROC AUC 0,99 — nahezu perfekte Betrugserkennung.** Wenn 98 von 100 Zahlungen ehrlich sind, ist nahezu perfekt dann, wonach es klingt?\n\n1. Teilt die Zahlungen so auf, wie der Anbieter es getan hat, und trainiert `fraudguard` auf dem Trainingsteil.\n2. Speichert die ROC AUC von FraudGuard auf dem Testteil als `auc` und seine Average Precision auf denselben Zahlungen als `ap`.\n3. Ein Modell, das nichts weiß, hat eine ROC AUC von 0,5. Speichert die Average Precision, die ein solches Modell auf demselben Testteil bekommt, als `no_skill`."
+      },
+      "workspace": "python",
+      "data": "payments.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score\nfrom sklearn.model_selection import train_test_split\nfrom helpers import show_plot\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nauc = None        # ROC AUC on the vendor's test part\nap = None         # average precision on the same payments\nno_skill = None   # the average precision of a model that knows nothing\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score\nfrom sklearn.model_selection import train_test_split\nfrom helpers import show_plot\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nauc = None        # ROC AUC auf dem Testteil des Anbieters\nap = None         # Average Precision auf denselben Zahlungen\nno_skill = None   # die Average Precision eines Modells, das nichts weiß\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_brochure_check(fraudguard, auc, ap, no_skill)",
+        "hash": "22dfe07dc5b7a235c08749046409db372aefd30fa0db0d64d7f06ac5f9b807af"
+      },
+      "reveal": {
+        "en": "ROC AUC 0.995 and average precision **0.91**; a model that knows nothing gets 0.5 and 0.015. The ROC curve divides false alarms by all honest payments, a huge crowd, so even a hundred blocked customers barely move it, and guessing already scores 0.5. Precision divides them by the alarms, which is what the fraud desk lives with, and guessing scores only the share of fraud. On rare positives, judge by average precision. 0.91 is still excellent. Almost too excellent.",
+        "de": "ROC AUC 0,995 und Average Precision **0,91**; ein Modell, das nichts weiß, bekommt 0,5 und 0,015. Die ROC-Kurve teilt Fehlalarme durch alle ehrlichen Zahlungen, eine riesige Menge, sodass selbst hundert gesperrte Kunden sie kaum bewegen, und Raten bringt schon 0,5. Die Precision teilt sie durch die Alarme, und damit lebt die Betrugswache; Raten bringt nur den Anteil an Betrug. Bei seltenen Positiven urteilt nach der Average Precision. 0,91 ist immer noch hervorragend. Fast zu hervorragend."
+      },
+      "practises": {
+        "en": "ROC AUC against average precision on rare positives: roc_auc_score, average_precision_score, the precision-recall curve and the no-skill level of each",
+        "de": "ROC AUC gegen Average Precision bei seltenen Positiven: roc_auc_score, average_precision_score, die Precision-Recall-Kurve und das Niveau ohne Können bei beiden"
+      },
+      "clues": [
+        "vendor-report"
+      ],
+      "hints": [
+        {
+          "en": "The vendor's report on the board table says how they split the payments. Both scores take FraudGuard's probabilities, not its yes-or-no answers.",
+          "de": "Der Bericht des Anbieters auf dem Sitzungstisch sagt, wie er die Zahlungen aufgeteilt hat. Beide Werte nehmen die Wahrscheinlichkeiten von FraudGuard, nicht seine Ja-oder-Nein-Antworten."
+        },
+        {
+          "en": "`proba = fraudguard.predict_proba(X_test)[:, 1]`, then `roc_auc_score(y_test, proba)` and `average_precision_score(y_test, proba)`. A model that knows nothing gives every payment the same score: its precision is the same at every recall.",
+          "de": "`proba = fraudguard.predict_proba(X_test)[:, 1]`, dann `roc_auc_score(y_test, proba)` und `average_precision_score(y_test, proba)`. Ein Modell, das nichts weiß, gibt jeder Zahlung denselben Wert: Seine Precision ist bei jedem Recall gleich."
+        },
+        {
+          "en": "`no_skill = y_test.mean()`, the share of fraud in the test part. `precision, recall, _ = precision_recall_curve(y_test, proba)` and `show_plot(pd.Series(precision, index=recall).sort_index())` draw the curve.",
+          "de": "`no_skill = y_test.mean()`, der Anteil an Betrug im Testteil. `precision, recall, _ = precision_recall_curve(y_test, proba)` und `show_plot(pd.Series(precision, index=recall).sort_index())` zeichnen die Kurve."
+        }
+      ]
+    },
+    {
+      "id": "folds",
+      "title": {
+        "en": "The audit",
+        "de": "Die Revision"
+      },
+      "text": {
+        "en": "The audit terminal at the fraud desk. The vendor scored FraudGuard on one split of the payments. Would FraudGuard keep that score on other splits, or did the vendor get lucky?\n\n1. Score `fraudguard` by average precision the way the bank scores every model, and store the scores as a list, `scores`.\n2. Store the number of frauds in the test part of each fold as a list, `fold_frauds`.\n3. Store whether the vendor's split scored higher than every one of your folds as `lucky` (`True` or `False`).",
+        "de": "Das Revisionsterminal in der Betrugswache. Der Anbieter hat FraudGuard auf einer einzigen Aufteilung der Zahlungen bewertet. Würde FraudGuard diesen Wert auch bei anderen Aufteilungen halten, oder hatte der Anbieter Glück?\n\n1. Bewertet `fraudguard` nach Average Precision so, wie die Bank jedes Modell bewertet, und speichert die Werte als Liste, `scores`.\n2. Speichert die Zahl der Betrugsfälle im Testteil jedes Folds als Liste, `fold_frauds`.\n3. Speichert, ob die Aufteilung des Anbieters besser abgeschnitten hat als jeder eurer Folds, als `lucky` (`True` oder `False`)."
+      },
+      "workspace": "python",
+      "data": "payments.py",
+      "starter": {
+        "en": "from sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nscores = None        # FraudGuard's average precision, one per fold\nfold_frauds = None   # frauds in each fold's test part\nlucky = None         # True if the vendor's one split beat every fold\n",
+        "de": "from sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedKFold, cross_val_score\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nscores = None        # Average Precision von FraudGuard, eine pro Fold\nfold_frauds = None   # Betrugsfälle im Testteil jedes Folds\nlucky = None         # True, wenn die eine Aufteilung des Anbieters jeden Fold geschlagen hat\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_folds_check(fraudguard, scores, fold_frauds, lucky)",
+        "hash": "e40008d8f14eb1eba20c0522d721e7b3d7ee269c141a3e302bab3b44571a56c5"
+      },
+      "reveal": {
+        "en": "The five folds score from 0.68 to 0.76, 0.72 on average, and every fold's test part holds 24 or 25 of the 121 frauds: stratified folds give each fold its fair share, so no fold is judged on a handful. The vendor's 0.91 is above every one of them. One split is one draw, and the vendor reported a lucky one. Report the spread, not the best draw.",
+        "de": "Die fünf Folds liegen zwischen 0,68 und 0,76, im Schnitt bei 0,72, und der Testteil jedes Folds enthält 24 oder 25 der 121 Betrugsfälle: Geschichtete Folds geben jedem Fold seinen fairen Anteil, sodass kein Fold nach einer Handvoll beurteilt wird. Die 0,91 des Anbieters liegen über jedem von ihnen. Eine Aufteilung ist ein Zug, und der Anbieter hat einen glücklichen gemeldet. Meldet die Streuung, nicht den besten Zug."
+      },
+      "practises": {
+        "en": "Cross-validation instead of one split: StratifiedKFold and cross_val_score with average precision, the spread of fold scores, frauds per fold",
+        "de": "Cross-Validation statt einer Aufteilung: StratifiedKFold und cross_val_score mit Average Precision, die Streuung der Fold-Werte, Betrugsfälle pro Fold"
+      },
+      "clues": [
+        "audit-rule"
+      ],
+      "uses": [
+        "brochure"
+      ],
+      "hints": [
+        {
+          "en": "The audit rule framed on the fraud desk's wall says how the bank scores a model. The vendor's own number came out at the brochure stand.",
+          "de": "Die Prüfregel, gerahmt an der Wand der Betrugswache, sagt, wie die Bank ein Modell bewertet. Die eigene Zahl des Anbieters kam am Broschürenständer heraus."
+        },
+        {
+          "en": "`audit = StratifiedKFold(n_splits=5, shuffle=True, random_state=1857)` and `cross_val_score(fraudguard, X, y, cv=audit, scoring=\"average_precision\")`. `audit.split(X, y)` yields each fold's `(train, test)` row positions.",
+          "de": "`audit = StratifiedKFold(n_splits=5, shuffle=True, random_state=1857)` und `cross_val_score(fraudguard, X, y, cv=audit, scoring=\"average_precision\")`. `audit.split(X, y)` liefert die Zeilenpositionen `(train, test)` jedes Folds."
+        },
+        {
+          "en": "`fold_frauds = [int(y.iloc[test].sum()) for _, test in audit.split(X, y)]`. The vendor's average precision on its split was 0.91, so `lucky = 0.91 > max(scores)`.",
+          "de": "`fold_frauds = [int(y.iloc[test].sum()) for _, test in audit.split(X, y)]`. Die Average Precision des Anbieters auf seiner Aufteilung war 0,91, also `lucky = 0.91 > max(scores)`."
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "title": {
+        "en": "The dispute counter",
+        "de": "Der Reklamationsschalter"
+      },
+      "text": {
+        "en": "The card-dispute counter, where customers report payments they never made. Once it's live, FraudGuard will mostly judge customers it has never seen. Is that what the vendor's test measured?\n\n1. Count the customers who have payments in both the vendor's training part and its test part, and store the number as `shared`.\n2. Score `fraudguard` by average precision again, in five folds that keep each customer's payments together and are otherwise set as the bank scores every model. Store the five scores as a list, `grouped_scores`.",
+        "de": "Der Reklamationsschalter, an dem Kunden Zahlungen melden, die sie nie gemacht haben. Wenn FraudGuard live ist, beurteilt es vor allem Kunden, die es nie gesehen hat. Hat der Test des Anbieters das gemessen?\n\n1. Zählt die Kunden, die Zahlungen sowohl im Trainingsteil des Anbieters als auch in seinem Testteil haben, und speichert die Zahl als `shared`.\n2. Bewertet `fraudguard` noch einmal nach Average Precision, in fünf Folds, die die Zahlungen jedes Kunden zusammenhalten und sonst so eingestellt sind, wie die Bank jedes Modell bewertet. Speichert die fünf Werte als Liste, `grouped_scores`."
+      },
+      "workspace": "python",
+      "data": "payments.py",
+      "starter": {
+        "en": "from sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_score, train_test_split\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nshared = None           # customers on both sides of the vendor's split\ngrouped_scores = None   # average precision in folds that keep each customer together\n",
+        "de": "from sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_score, train_test_split\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\nshared = None           # Kunden auf beiden Seiten der Aufteilung des Anbieters\ngrouped_scores = None   # Average Precision in Folds, die jeden Kunden zusammenhalten\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_customers_check(fraudguard, shared, grouped_scores)",
+        "hash": "6aad59208c62348c08c04656d86550b568492a4fa0fb666e38fd88a7234b443f"
+      },
+      "reveal": {
+        "en": "**783** of the 1,200 customers have payments on both sides of the vendor's split. A thief empties a stolen card in a burst of payments in one style, so FraudGuard met the burst's other payments, on the same account, in training and simply recognised them in the test: that's leakage. With every customer's payments kept in one fold, FraudGuard's average precision drops to **0.37** on average (from 0.17 to 0.61 in the five folds). That is its honest score, what it will do tomorrow with customers it has never seen.",
+        "de": "**783** der 1.200 Kunden haben Zahlungen auf beiden Seiten der Aufteilung des Anbieters. Ein Dieb leert eine gestohlene Karte in einer Serie von Zahlungen im selben Stil, also hat FraudGuard die anderen Zahlungen der Serie, auf demselben Konto, schon im Training gesehen und sie im Test einfach wiedererkannt: Das ist Leakage. Hält man die Zahlungen jedes Kunden in einem Fold, fällt die Average Precision von FraudGuard auf im Schnitt **0,37** (von 0,17 bis 0,61 in den fünf Folds). Das ist sein ehrlicher Wert, das, was es morgen bei Kunden leisten wird, die es nie gesehen hat."
+      },
+      "practises": {
+        "en": "Leakage across groups: customers on both sides of a random split, StratifiedGroupKFold with groups= for an honest score on unseen customers",
+        "de": "Leakage über Gruppen hinweg: Kunden auf beiden Seiten einer zufälligen Aufteilung, StratifiedGroupKFold mit groups= für einen ehrlichen Wert bei unbekannten Kunden"
+      },
+      "clues": [
+        "complaints",
+        "vendor-report",
+        "audit-rule"
+      ],
+      "hints": [
+        {
+          "en": "Read the customers' letters on the cork board at the fraud desk: what do the frauds on one card have in common? The vendor's report has the split, the audit rule the folds.",
+          "de": "Lest die Briefe der Kunden an der Korktafel der Betrugswache: Was haben die Betrugsfälle auf einer Karte gemeinsam? Der Bericht des Anbieters hat die Aufteilung, die Prüfregel die Folds."
+        },
+        {
+          "en": "Split as the vendor did; `payments.loc[X_train.index, \"customer\"]` are the training part's customers. Two `set`s and `&` give the customers in both. `StratifiedGroupKFold` takes the same settings as the audit rule's folds.",
+          "de": "Teilt auf wie der Anbieter; `payments.loc[X_train.index, \"customer\"]` sind die Kunden des Trainingsteils. Zwei `set`s und `&` geben die Kunden in beiden. `StratifiedGroupKFold` nimmt dieselben Einstellungen wie die Folds der Prüfregel."
+        },
+        {
+          "en": "`grouped = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=1857)`, then `cross_val_score(fraudguard, X, y, cv=grouped, groups=payments[\"customer\"], scoring=\"average_precision\")`.",
+          "de": "`grouped = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=1857)`, dann `cross_val_score(fraudguard, X, y, cv=grouped, groups=payments[\"customer\"], scoring=\"average_precision\")`."
+        }
+      ]
+    },
+    {
+      "id": "calls",
+      "title": {
+        "en": "The call centre",
+        "de": "Das Callcenter"
+      },
+      "text": {
+        "en": "The call-centre lead's desk. Once FraudGuard is live, the call centre phones every customer whose payment it rates high enough, and tells them how likely fraud is. Can they take FraudGuard's probabilities at their word?\n\n1. Give every payment FraudGuard's fraud probability from a copy that never saw that payment's customer, in the five folds you'd use for customers it has never seen. Store them, in the order of `payments`, as `p`.\n2. For the payments the call centre would phone about, store FraudGuard's average probability as `said` and the share of them that really was fraud as `share`.\n3. Build a model whose probabilities you can take at their word, fitted on the payments, as `calibrated`.",
+        "de": "Der Schreibtisch der Callcenter-Leitung. Wenn FraudGuard live ist, ruft das Callcenter jeden Kunden an, dessen Zahlung es hoch genug einstuft, und sagt ihm, wie wahrscheinlich Betrug ist. Kann man die Wahrscheinlichkeiten von FraudGuard beim Wort nehmen?\n\n1. Gebt jeder Zahlung die Betrugswahrscheinlichkeit von FraudGuard aus einer Kopie, die den Kunden dieser Zahlung nie gesehen hat, in den fünf Folds, die ihr für unbekannte Kunden nehmen würdet. Speichert sie, in der Reihenfolge von `payments`, als `p`.\n2. Speichert für die Zahlungen, bei denen das Callcenter anrufen würde, die durchschnittliche Wahrscheinlichkeit von FraudGuard als `said` und den Anteil davon, der wirklich Betrug war, als `share`.\n3. Baut ein Modell, dessen Wahrscheinlichkeiten man beim Wort nehmen kann, trainiert auf den Zahlungen, als `calibrated`."
+      },
+      "workspace": "python",
+      "data": "payments.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.calibration import CalibratedClassifierCV, calibration_curve\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_predict\nfrom helpers import show_plot\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\np = None            # FraudGuard's probability for each payment, from a copy that never saw its customer\nsaid = None         # what it says, on average, about the payments the call centre phones about\nshare = None        # how many of those really are fraud\ncalibrated = None   # a fitted model whose probabilities you can take at their word\n",
+        "de": "import pandas as pd\nfrom sklearn.calibration import CalibratedClassifierCV, calibration_curve\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_predict\nfrom helpers import show_plot\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nfraudguard = RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0)\n\np = None            # Wahrscheinlichkeit von FraudGuard für jede Zahlung, aus einer Kopie, die ihren Kunden nie gesehen hat\nsaid = None         # was es im Schnitt über die Zahlungen sagt, bei denen das Callcenter anruft\nshare = None        # wie viele davon wirklich Betrug sind\ncalibrated = None   # ein trainiertes Modell, dessen Wahrscheinlichkeiten man beim Wort nehmen kann\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_calls_check(p, said, share, calibrated)",
+        "hash": "f81a609002026123209900a66533a5504a9478158ad9022fd5db472c04c3ee2d"
+      },
+      "lock": {
+        "text": {
+          "en": "The call-centre lead's terminal is locked. A sticky note on the screen: \"PIN = how many customers sat on both sides of the vendor's test.\"",
+          "de": "Das Terminal der Callcenter-Leitung ist gesperrt. Ein Klebezettel am Bildschirm: „PIN = wie viele Kunden auf beiden Seiten des Tests des Anbieters saßen.“"
+        },
+        "from": "customers",
+        "mode": "number",
+        "hash": "1822cde27b5bd527c2b3c0ec1f932d02a4d4f1a5628b120f14edba6037ff7430"
+      },
+      "uses": [
+        "customers"
+      ],
+      "reveal": {
+        "en": "Of the 274 payments the call centre would phone about, FraudGuard says 45 % on average, and only **27** in 100 really are fraud. Lower down it's worse: where FraudGuard says about 25 %, 5 in 100 are fraud. `class_weight=\"balanced\"` made every fraud count as much as about 50 honest payments in training. That helps a forest find frauds, but its numbers stopped being probabilities. Calibrated, a model that says 10 % is right about one time in ten again, and only then can you put a price on its decisions.",
+        "de": "Bei den 274 Zahlungen, bei denen das Callcenter anrufen würde, sagt FraudGuard im Schnitt 45 %, und nur **27** von 100 sind wirklich Betrug. Weiter unten ist es schlimmer: Wo FraudGuard etwa 25 % sagt, sind 5 von 100 Betrug. `class_weight=\"balanced\"` hat im Training jeden Betrug so viel zählen lassen wie etwa 50 ehrliche Zahlungen. Das hilft einem Wald, Betrug zu finden, aber seine Zahlen sind keine Wahrscheinlichkeiten mehr. Kalibriert liegt ein Modell, das 10 % sagt, wieder etwa einmal von zehn richtig, und erst dann kann man seinen Entscheidungen einen Preis geben."
+      },
+      "practises": {
+        "en": "Calibration: out-of-fold probabilities with cross_val_predict, calibration_curve, why class_weight=\"balanced\" inflates probabilities, CalibratedClassifierCV",
+        "de": "Kalibrierung: Out-of-Fold-Wahrscheinlichkeiten mit cross_val_predict, calibration_curve, warum class_weight=\"balanced\" Wahrscheinlichkeiten aufbläht, CalibratedClassifierCV"
+      },
+      "clues": [
+        "call-script",
+        "audit-rule"
+      ],
+      "hints": [
+        {
+          "en": "The script on the call centre's wall says from which probability on they call. The folds are the ones from the dispute counter. And look at what the vendor changed in FraudGuard's settings.",
+          "de": "Das Skript an der Wand des Callcenters sagt, ab welcher Wahrscheinlichkeit angerufen wird. Die Folds sind die vom Reklamationsschalter. Und schaut, was der Anbieter an den Einstellungen von FraudGuard geändert hat."
+        },
+        {
+          "en": "`p = cross_val_predict(fraudguard, X, y, cv=grouped, groups=payments[\"customer\"], method=\"predict_proba\")[:, 1]`, then `called = p >= 0.3`, `said = p[called].mean()`, `share = y[called].mean()`. `real, predicted = calibration_curve(y, p, n_bins=10)` shows it for every level; `show_plot(pd.Series(real, index=predicted))` draws it.",
+          "de": "`p = cross_val_predict(fraudguard, X, y, cv=grouped, groups=payments[\"customer\"], method=\"predict_proba\")[:, 1]`, dann `called = p >= 0.3`, `said = p[called].mean()`, `share = y[called].mean()`. `real, predicted = calibration_curve(y, p, n_bins=10)` zeigt es für jede Stufe; `show_plot(pd.Series(real, index=predicted))` zeichnet es."
+        },
+        {
+          "en": "`calibrated = CalibratedClassifierCV(fraudguard, method=\"isotonic\", cv=5).fit(X, y)` learns, on rows the forest didn't train on, how to turn its scores into honest probabilities. A forest without `class_weight` works too.",
+          "de": "`calibrated = CalibratedClassifierCV(fraudguard, method=\"isotonic\", cv=5).fit(X, y)` lernt an Zeilen, auf denen der Wald nicht trainiert hat, wie man seine Werte in ehrliche Wahrscheinlichkeiten übersetzt. Ein Wald ohne `class_weight` geht auch."
+        }
+      ]
+    },
+    {
+      "id": "golive",
+      "title": {
+        "en": "The switch",
+        "de": "Der Schalter"
+      },
+      "text": {
+        "en": "The server room behind the vault door. At 6:00 this console switches the bank's fraud model on, and eight payments are already waiting in `tonight`, indexed by payment number. Which model goes live, and which of tonight's payments does it block?\n\n1. Choose the model that goes live, fit it and keep it as `model`.\n2. A payment is blocked when the model's fraud probability reaches `threshold`. Set it to the probability from which blocking a payment costs less than letting it through.\n3. Store the numbers of tonight's payments your model blocks as a list, `blocked`.",
+        "de": "Der Serverraum hinter der Tresortür. Um 6:00 schaltet diese Konsole das Betrugsmodell der Bank ein, und acht Zahlungen warten schon in `tonight`, indiziert nach Zahlungsnummer. Welches Modell geht live, und welche Zahlungen von heute Nacht sperrt es?\n\n1. Wählt das Modell, das live geht, trainiert es und behaltet es als `model`.\n2. Eine Zahlung wird gesperrt, wenn die Betrugswahrscheinlichkeit des Modells `threshold` erreicht. Setzt die Schwelle auf die Wahrscheinlichkeit, ab der eine Sperre weniger kostet als das Durchlassen.\n3. Speichert die Nummern der Zahlungen von heute Nacht, die euer Modell sperrt, als Liste, `blocked`."
+      },
+      "workspace": "python",
+      "data": "payments.py",
+      "starter": {
+        "en": "from sklearn.calibration import CalibratedClassifierCV\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_predict, cross_val_score\n\nprint(tonight)\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nmodel = None       # the model that goes live, fitted\nthreshold = 0.5    # block a payment from this fraud probability on\nblocked = []       # the numbers of tonight's payments that get blocked\n",
+        "de": "from sklearn.calibration import CalibratedClassifierCV\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold, cross_val_predict, cross_val_score\n\nprint(tonight)\n\nX = payments.drop(columns=[\"customer\", \"fraud\"])\ny = payments[\"fraud\"]\n\nmodel = None       # das Modell, das live geht, trainiert\nthreshold = 0.5    # ab dieser Betrugswahrscheinlichkeit wird gesperrt\nblocked = []       # die Nummern der Zahlungen von heute Nacht, die gesperrt werden\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_golive_check(model, threshold, blocked)",
+        "hash": "cd5faa1440c86b57f2c2e98b154d33710b989cb68f7c33519f86dd73bb1f3dee"
+      },
+      "lock": {
+        "text": {
+          "en": "The console wants a four-digit code. Taped above the keypad, in Mara's handwriting: \"FraudGuard's honest average precision in whole percent, then how many of every 100 payments the call centre phones about are really fraud.\"",
+          "de": "Die Konsole will einen vierstelligen Code. Über das Tastenfeld geklebt, in Maras Handschrift: „Die ehrliche Average Precision von FraudGuard in ganzen Prozent, dann wie viele von 100 Zahlungen, bei denen das Callcenter anruft, wirklich Betrug sind.“"
+        },
+        "from": "calls",
+        "mode": "number",
+        "hash": "a6eb434de8fe65650fed0ab3eedd159c81cc91f580f36118ce0f6dcf3748b003"
+      },
+      "final": true,
+      "uses": [
+        "customers",
+        "calls"
+      ],
+      "reveal": {
+        "en": "6:00. The console's lamp turns green, and your model goes live. Of tonight's eight payments it blocks **90417, 90438 and 90452**. 90438 looks like an ordinary online payment close to home, and your model gives it only between one chance in ten and two in five; but a missed fraud costs nineteen times as much as a blocked honest payment, so from 5 % on, blocking is the cheaper bet. FraudGuard as delivered would have let 90438 through at 0.5, and at 5 % it would also have blocked 90423, an honest customer, because its \"probabilities\" run far too high.\n\nOn payments of customers no model has seen, your model saves the bank at least 35 of every 100 euros that fraud costs it today; FraudGuard as delivered, at the same threshold, saves at most 16. At 7:30 Mara reads your note to the board: \"99 % accurate\" has become \"average precision 0.37 on new customers, calibrated, threshold from the price list\". \"That,\" she says, \"is a model I can defend.\" Then she sends the night shift home.",
+        "de": "6:00. Die Lampe der Konsole wird grün, und euer Modell geht live. Von den acht Zahlungen der Nacht sperrt es **90417, 90438 und 90452**. 90438 sieht aus wie eine gewöhnliche Onlinezahlung nahe der Wohnung, und euer Modell gibt ihr nur zwischen einer Chance von eins zu zehn und zwei zu fünf; aber ein übersehener Betrug kostet neunzehnmal so viel wie eine gesperrte ehrliche Zahlung, also ist die Sperre ab 5 % die billigere Wette. FraudGuard, wie geliefert, hätte 90438 bei 0,5 durchgelassen, und bei 5 % hätte es auch 90423 gesperrt, einen ehrlichen Kunden, weil seine „Wahrscheinlichkeiten“ viel zu hoch liegen.\n\nBei Zahlungen von Kunden, die kein Modell gesehen hat, spart euer Modell der Bank mindestens 35 von 100 Euro, die Betrug sie heute kostet; FraudGuard, wie geliefert, spart bei derselben Schwelle höchstens 16. Um 7:30 liest Mara dem Vorstand eure Notiz vor: Aus „99 % Accuracy“ ist „Average Precision 0,37 bei neuen Kunden, kalibriert, Schwelle aus der Preisliste“ geworden. „Das“, sagt sie, „ist ein Modell, das ich verteidigen kann.“ Dann schickt sie die Nachtschicht nach Hause."
+      },
+      "practises": {
+        "en": "Putting it together: a model checked on unseen customers, calibrated probabilities, a threshold from the cost of a missed fraud and a blocked customer, decisions on new payments",
+        "de": "Alles zusammen: ein an unbekannten Kunden geprüftes Modell, kalibrierte Wahrscheinlichkeiten, eine Schwelle aus den Kosten eines übersehenen Betrugs und eines gesperrten Kunden, Entscheidungen über neue Zahlungen"
+      },
+      "clues": [
+        "price-list",
+        "board-memo"
+      ],
+      "hints": [
+        {
+          "en": "The price list on the server room's wall says what each kind of mistake costs, and the board's memo by the vault door says what the model has to achieve. FraudGuard as delivered doesn't, at any threshold the price list allows.",
+          "de": "Die Preisliste an der Wand des Serverraums sagt, was jede Art von Fehler kostet, und das Memo des Vorstands an der Tresortür sagt, was das Modell schaffen muss. FraudGuard, wie geliefert, schafft es nicht, bei keiner Schwelle, die die Preisliste zulässt."
+        },
+        {
+          "en": "At probability `p`, letting a payment through costs `p × 190` on average, blocking it `(1 − p) × 10`; the threshold is where both are equal. Your model needs honest probabilities, like `calibrated` from the call centre; check it in folds that keep customers apart.",
+          "de": "Bei Wahrscheinlichkeit `p` kostet das Durchlassen im Schnitt `p × 190`, die Sperre `(1 − p) × 10`; die Schwelle ist dort, wo beides gleich ist. Euer Modell braucht ehrliche Wahrscheinlichkeiten, wie `calibrated` aus dem Callcenter; prüft es in Folds, die Kunden trennen."
+        },
+        {
+          "en": "`threshold = 10 / (10 + 190)`. `model = CalibratedClassifierCV(RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0), method=\"isotonic\", cv=5).fit(X, y)`, then `risk = model.predict_proba(tonight[X.columns])[:, 1]` and `blocked = [int(i) for i, r in zip(tonight.index, risk) if r >= threshold]`.",
+          "de": "`threshold = 10 / (10 + 190)`. `model = CalibratedClassifierCV(RandomForestClassifier(n_estimators=50, min_samples_leaf=10, class_weight=\"balanced\", random_state=0), method=\"isotonic\", cv=5).fit(X, y)`, dann `risk = model.predict_proba(tonight[X.columns])[:, 1]` und `blocked = [int(i) for i, r in zip(tonight.index, risk) if r >= threshold]`."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "vendor-report",
+      "title": {
+        "en": "The vendor's report",
+        "de": "Der Bericht des Anbieters"
+      },
+      "text": {
+        "en": "A thick report on the board table, a shield on its cover: **FraudGuard · Validation report · Aurelion Analytics**.\n\n\"Test protocol: FraudGuard was trained on 80 % of the bank's payments and tested on the remaining 20 % (`test_size=0.2`, `random_state=207`). The test split was selected with care.\"",
+        "de": "Ein dicker Bericht auf dem Sitzungstisch, ein Schild auf dem Umschlag: **FraudGuard · Validierungsbericht · Aurelion Analytics**.\n\n„Testprotokoll: FraudGuard wurde auf 80 % der Zahlungen der Bank trainiert und auf den übrigen 20 % getestet (`test_size=0.2`, `random_state=207`). Die Testaufteilung wurde mit Sorgfalt ausgewählt.“"
+      }
+    },
+    {
+      "id": "audit-rule",
+      "title": {
+        "en": "The audit rule",
+        "de": "Die Prüfregel"
+      },
+      "text": {
+        "en": "Framed in brass on the fraud desk's wall:\n\n**KLEEBERG SAVINGS BANK · MODEL AUDIT RULE 4**\nA model's score is never one number. Score every model in **5 folds**, stratified by `fraud`, shuffled, with `random_state=1857`, the year the bank was founded. Report every fold.",
+        "de": "In Messing gerahmt an der Wand der Betrugswache:\n\n**SPARKASSE KLEEBERG · MODELLPRÜFREGEL 4**\nDer Wert eines Modells ist nie eine einzige Zahl. Bewertet jedes Modell in **5 Folds**, geschichtet nach `fraud`, gemischt, mit `random_state=1857`, dem Gründungsjahr der Sparkasse. Meldet jeden Fold."
+      }
+    },
+    {
+      "id": "complaints",
+      "title": {
+        "en": "The customers' letters",
+        "de": "Die Briefe der Kunden"
+      },
+      "text": {
+        "en": "A cork board by the dispute counter, full of letters. Three are circled in red:\n\n\"Six payments in one night, all on my card, all at the same online shop in Lisbon, all about 80 euros. I have never been to Portugal.\" — H. Brandt\n\"Five payments between 3 and 4 in the morning, one after the other.\" — J. Okafor\n\"Four times the same amount at a petrol station 300 km away.\" — E. Lindgren\n\nMara's note pinned beside them: \"Once a card is stolen, it's emptied in a burst. Same account, same style, again and again.\"",
+        "de": "Eine Korktafel am Reklamationsschalter, voller Briefe. Drei sind rot eingekreist:\n\n„Sechs Zahlungen in einer Nacht, alle mit meiner Karte, alle im selben Onlineshop in Lissabon, alle um die 80 Euro. Ich war noch nie in Portugal.“ — H. Brandt\n„Fünf Zahlungen zwischen 3 und 4 Uhr morgens, eine nach der anderen.“ — J. Okafor\n„Viermal derselbe Betrag an einer Tankstelle 300 km entfernt.“ — E. Lindgren\n\nMaras Zettel daneben: „Ist eine Karte einmal gestohlen, wird sie in einer Serie geleert. Dasselbe Konto, derselbe Stil, immer wieder.“"
+      }
+    },
+    {
+      "id": "call-script",
+      "title": {
+        "en": "The call script",
+        "de": "Das Gesprächsskript"
+      },
+      "text": {
+        "en": "A laminated yellow card on the call centre's wall:\n\n**SCRIPT 7 · FRAUDGUARD ALERTS**\nCall the customer about every payment FraudGuard rates at **30 %** or more. Say: \"Our system rates this payment as likely fraud. Did you make it?\"",
+        "de": "Eine laminierte gelbe Karte an der Wand des Callcenters:\n\n**SKRIPT 7 · FRAUDGUARD-ALARME**\nRuft den Kunden bei jeder Zahlung an, die FraudGuard mit **30 %** oder mehr bewertet. Sagt: „Unser System hält diese Zahlung für wahrscheinlich betrügerisch. Haben Sie sie getätigt?“"
+      }
+    },
+    {
+      "id": "price-list",
+      "title": {
+        "en": "The price list",
+        "de": "Die Preisliste"
+      },
+      "text": {
+        "en": "A laminated sheet from the risk office, pinned up in the server room:\n\n**WHAT A MISTAKE COSTS US, ON AVERAGE**\nA fraud that gets through: **190 €** (the refund, chargeback fees, a new card)\nAn honest payment that gets blocked: **10 €** (the call, a new card, an annoyed customer)",
+        "de": "Ein laminiertes Blatt der Risikoabteilung, im Serverraum angeheftet:\n\n**WAS UNS EIN FEHLER IM SCHNITT KOSTET**\nEin Betrug, der durchkommt: **190 €** (die Erstattung, Rückbuchungsgebühren, eine neue Karte)\nEine ehrliche Zahlung, die gesperrt wird: **10 €** (der Anruf, eine neue Karte, ein verärgerter Kunde)"
+      }
+    },
+    {
+      "id": "board-memo",
+      "title": {
+        "en": "The board's memo",
+        "de": "Das Memo des Vorstands"
+      },
+      "text": {
+        "en": "A memo on a clipboard by the vault door, sealed in red wax:\n\n\"The fraud model switched on at 6:00 must, on customers it has never seen, save at least **35 of every 100 euros** that fraud costs us today. — The Board\"",
+        "de": "Ein Memo auf einem Klemmbrett an der Tresortür, mit rotem Wachs versiegelt:\n\n„Das Betrugsmodell, das um 6:00 eingeschaltet wird, muss bei Kunden, die es nie gesehen hat, mindestens **35 von 100 Euro** sparen, die uns Betrug heute kostet. — Der Vorstand“"
+      }
+    }
+  ]
+}
