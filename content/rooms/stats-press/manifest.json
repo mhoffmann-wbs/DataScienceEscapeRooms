@@ -1,0 +1,546 @@
+{
+  "version": 1,
+  "salt": "3a4a7b1fcc4cd9be",
+  "title": {
+    "en": "The Midnight Edition",
+    "de": "Die Mitternachtsausgabe"
+  },
+  "category": "statistics",
+  "difficulty": "intermediate",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas"
+    ],
+    "practises": {
+      "en": "Charts that mislead and how to redraw them: a truncated bar axis and the lie factor, a running total that can only rise, two y axes against an index of 100, a log axis and doubling times, counts against rates per resident.",
+      "de": "Diagramme, die täuschen, und wie man sie neu zeichnet: eine abgeschnittene Balkenachse und der Lügenfaktor, eine laufende Summe, die nur steigen kann, zwei y-Achsen gegen einen Index von 100, eine logarithmische Achse und Verdopplungszeiten, Anzahlen gegen Raten pro Einwohner."
+    },
+    "story": {
+      "en": "Tomorrow's paper goes to press at half past midnight with five charts that are true to the decimal and still lie; the newsroom's data desk has an hour to redraw them.",
+      "de": "Die Zeitung von morgen geht um halb eins mit fünf Diagrammen in Druck, die bis auf die Nachkommastelle stimmen und trotzdem lügen; der Datentisch der Redaktion hat eine Stunde, um sie neu zu zeichnen."
+    }
+  },
+  "intro": {
+    "en": "Tuesday, 23:20, the newsroom of the *Fennhaven Herald*, the harbour town's paper since 1891. Tomorrow's edition goes to press at half past midnight. Since the paper was sold in spring, its new owners want \"a chart on every page\", and tonight's charts came straight from press releases: the harbour lab, the town council, the police, the health office and an advert from a gym chain.\n\nIda Brandt, the night editor, read the proofs at eleven, said a word the Herald doesn't print, and went down to the print room. The press is locked. A note on the newsroom door: \"Every chart in tomorrow's paper says something its data doesn't. Find out what the data says, redraw them, and the press will run.\"\n\nYou are the Herald's data desk. This room loads Python with pandas, so the first puzzle you open takes a moment.",
+    "de": "Dienstag, 23:20, der Newsroom des *Fennhaven Herald*, seit 1891 die Zeitung der Hafenstadt. Die Ausgabe von morgen geht um halb eins in Druck. Seit die Zeitung im Frühjahr verkauft wurde, wollen die neuen Eigentümer „ein Diagramm auf jeder Seite“, und die Diagramme von heute Nacht kamen direkt aus Pressemitteilungen: vom Hafenlabor, vom Stadtrat, von der Polizei, vom Gesundheitsamt und aus einer Anzeige einer Fitnesskette.\n\nIda Brandt, die Nachtredakteurin, hat um elf die Andrucke gelesen, ein Wort gesagt, das der Herald nicht druckt, und ist in den Drucksaal hinuntergegangen. Die Maschine ist gesperrt. Ein Zettel an der Tür des Newsrooms: „Jedes Diagramm in der Zeitung von morgen sagt etwas, das seine Daten nicht sagen. Findet heraus, was die Daten sagen, zeichnet sie neu, und die Maschine läuft.“\n\nIhr seid der Datentisch des Herald. Dieser Raum lädt Python mit pandas, das erste Rätsel, das ihr öffnet, braucht also einen Moment."
+  },
+  "packages": [
+    "pandas"
+  ],
+  "puzzles": [
+    {
+      "id": "algae",
+      "title": {
+        "en": "The science desk",
+        "de": "Der Wissenschaftsschreibtisch"
+      },
+      "text": {
+        "en": "Page 1, the lead story. The harbour lab's chart shows the algae in the inner basin, cells per millilitre, day by day since 1 May: a flat line for two weeks, then a wall. The headline above it: **Copper fails: algae bloom explodes.** Did the copper fail?\n\n`samples` holds the lab's daily counts.\n\n1. Draw the counts on a log axis, where equal growth rates look alike.\n2. How many days did the cells take to double before the copper dosing, and how many since? Store them as `doubling_before` and `doubling_after`.\n3. Is the dosing slowing the bloom? Store `True` or `False` as `dosing_works`.",
+        "de": "Seite 1, der Aufmacher. Das Diagramm des Hafenlabors zeigt die Algen im Innenbecken, Zellen pro Milliliter, Tag für Tag seit dem 1. Mai: zwei Wochen lang eine flache Linie, dann eine Wand. Die Schlagzeile darüber: **Kupfer versagt: Algenblüte explodiert.** Hat das Kupfer versagt?\n\n`samples` enthält die täglichen Zählungen des Labors.\n\n1. Zeichnet die Zahlen auf einer logarithmischen Achse, auf der gleiche Wachstumsraten gleich aussehen.\n2. Wie viele Tage brauchten die Zellen vor der Kupferdosierung, um sich zu verdoppeln, und wie viele seitdem? Speichert sie als `doubling_before` und `doubling_after`.\n3. Bremst die Dosierung die Blüte? Speichert `True` oder `False` als `dosing_works`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import numpy as np\nimport pandas as pd\nfrom helpers import show_plot\n\nsamples[\"date\"] = pd.to_datetime(samples[\"date\"])\ncounts = samples.set_index(\"date\")[\"cells\"]\nshow_plot(counts, title=\"Algae in the inner basin (cells per ml)\")   # the lab's chart\n\ndoubling_before = None   # days to double before the dosing\ndoubling_after = None    # ... since the dosing\ndosing_works = None      # True or False",
+        "de": "import numpy as np\nimport pandas as pd\nfrom helpers import show_plot\n\nsamples[\"date\"] = pd.to_datetime(samples[\"date\"])\ncounts = samples.set_index(\"date\")[\"cells\"]\nshow_plot(counts, title=\"Algen im Innenbecken (Zellen pro ml)\")   # das Diagramm des Labors\n\ndoubling_before = None   # Tage bis zur Verdopplung vor der Dosierung\ndoubling_after = None    # ... seit der Dosierung\ndosing_works = None      # True oder False"
+      },
+      "data": "lab.py",
+      "check": {
+        "type": "python",
+        "expr": "_algae_check(doubling_before, doubling_after, dosing_works)",
+        "hash": "ee540d687ea2f0e5f77a15604c1602d254de27336e03dff00c77929b7f5e19bb"
+      },
+      "practises": {
+        "en": "Log scales: a log y axis with logy=True, straight lines as steady growth rates, doubling times from a straight line through log2 of the counts with np.polyfit, before and after a change",
+        "de": "Logarithmische Skalen: eine logarithmische y-Achse mit logy=True, Geraden als gleichbleibende Wachstumsraten, Verdopplungszeiten aus einer Geraden durch log2 der Zahlen mit np.polyfit, vor und nach einer Änderung"
+      },
+      "clues": [
+        "logbook"
+      ],
+      "hints": [
+        {
+          "en": "The harbour master's logbook at the window says when the dosing began. On a log axis, a steady doubling is a straight line: `show_plot(counts, logy=True)`.",
+          "de": "Das Logbuch des Hafenmeisters am Fenster sagt, wann die Dosierung begann. Auf einer logarithmischen Achse ist eine gleichmäßige Verdopplung eine Gerade: `show_plot(counts, logy=True)`."
+        },
+        {
+          "en": "`np.log2(counts)` grows by 1 with every doubling. `day = (counts.index - counts.index[0]).days` numbers the days; `before = counts.index < \"2025-05-19\"` splits them.",
+          "de": "`np.log2(counts)` wächst mit jeder Verdopplung um 1. `day = (counts.index - counts.index[0]).days` nummeriert die Tage; `before = counts.index < \"2025-05-19\"` teilt sie auf."
+        },
+        {
+          "en": "`slope = np.polyfit(day[before], np.log2(counts[before]), 1)[0]` is the doublings per day, so `doubling_before = 1 / slope`; the same with `~before` for `doubling_after`.",
+          "de": "`slope = np.polyfit(day[before], np.log2(counts[before]), 1)[0]` sind die Verdopplungen pro Tag, also `doubling_before = 1 / slope`; dasselbe mit `~before` für `doubling_after`."
+        }
+      ],
+      "reveal": {
+        "en": "On a log axis, the counts are two straight lines with a bend on 19 May. Before the copper, the cells doubled every 2 days; since then, every **5 days**. The linear chart hides this: a bloom that doubles every five days still curves upwards ever more steeply, it just bends less. On a log axis, equal steps are equal factors, so a straight line is a steady growth rate, and a flatter line a slower one.\n\nThe dosing works; the basin needs time. Ida's corrected headline: **Copper slows the algae bloom.**",
+        "de": "Auf einer logarithmischen Achse sind die Zahlen zwei Geraden mit einem Knick am 19. Mai. Vor dem Kupfer haben sich die Zellen alle 2 Tage verdoppelt, seitdem alle **5 Tage**. Das lineare Diagramm verbirgt das: Eine Blüte, die sich alle fünf Tage verdoppelt, krümmt sich immer noch immer steiler nach oben, nur weniger stark. Auf einer logarithmischen Achse sind gleiche Schritte gleiche Faktoren, eine Gerade ist also eine gleichbleibende Wachstumsrate und eine flachere Gerade eine langsamere.\n\nDie Dosierung wirkt; das Becken braucht Zeit. Idas korrigierte Schlagzeile: **Kupfer bremst die Algenblüte.**"
+      }
+    },
+    {
+      "id": "harbour",
+      "title": {
+        "en": "The council reporter's laptop",
+        "de": "Der Laptop der Rathausreporterin"
+      },
+      "lock": {
+        "text": {
+          "en": "The council reporter's laptop is locked. A sticky note on the lid: \"PIN: the month in which FitFabrik had the most members, as two digits, then the highest flu rate in town, in whole cases per 1,000 residents.\"",
+          "de": "Der Laptop der Rathausreporterin ist gesperrt. Ein Klebezettel auf dem Deckel: „PIN: der Monat, in dem FitFabrik die meisten Mitglieder hatte, zweistellig, dann die höchste Grippe-Rate der Stadt, in ganzen Fällen pro 1.000 Einwohner.“"
+        },
+        "from": "gym",
+        "mode": "number",
+        "hash": "230e68d21f74a346f8b395d2e25102260ec94f8c85f7cc50f5991ba61470cfe1"
+      },
+      "text": {
+        "en": "Page 2. The council's press office sent a chart of its harbour budget, 2015 to 2025: the harbour tax's revenue and the harbour's costs, two lines rising side by side, the costs measured on their own axis on the right. The caption: **Harbour tax keeps pace with costs.** Do they rise alike?\n\n`budget` holds the harbour budget per year, in thousands of euros.\n\n1. Draw both lines on one axis, so that their growth can be compared.\n2. Store the year in which the council should have reviewed the harbour tax as `review_year`.",
+        "de": "Seite 2. Die Pressestelle des Rathauses hat ein Diagramm seines Hafenhaushalts geschickt, 2015 bis 2025: die Einnahmen aus der Hafenabgabe und die Kosten des Hafens, zwei Linien, die nebeneinander steigen, die Kosten auf einer eigenen Achse rechts. Die Bildunterschrift: **Hafenabgabe hält mit den Kosten Schritt.** Steigen sie gleich?\n\n`budget` enthält den Hafenhaushalt pro Jahr, in Tausend Euro.\n\n1. Zeichnet beide Linien auf einer Achse, sodass sich ihr Wachstum vergleichen lässt.\n2. Speichert das Jahr, in dem der Rat die Hafenabgabe hätte überprüfen müssen, als `review_year`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import show_plot\n\nb = budget.set_index(\"year\")\n# the council's chart: the costs on their own axis, on the right\nshow_plot(b[\"tax_revenue\"], b[\"harbour_costs\"], secondary_y=[\"harbour_costs\"], title=\"Harbour tax keeps pace with costs\")\n\nreview_year = None   # the year the tax was due for review",
+        "de": "import pandas as pd\nfrom helpers import show_plot\n\nb = budget.set_index(\"year\")\n# das Diagramm des Rats: die Kosten auf einer eigenen Achse, rechts\nshow_plot(b[\"tax_revenue\"], b[\"harbour_costs\"], secondary_y=[\"harbour_costs\"], title=\"Hafenabgabe hält mit den Kosten Schritt\")\n\nreview_year = None   # das Jahr, in dem die Abgabe überprüft werden musste"
+      },
+      "data": "council.py",
+      "check": {
+        "type": "python",
+        "expr": "_harbour_check(review_year)",
+        "hash": "922dbc38d047c3297cb7a23fc156a20d8fb608e163b3a00784a7e5ce76a520fd"
+      },
+      "practises": {
+        "en": "Dual axes: two y axes each stretched to their own line make any two rising series look alike; comparing growth on one axis by indexing both series to 100 in a base year",
+        "de": "Doppelte Achsen: zwei y-Achsen, jede auf ihre eigene Linie gestreckt, lassen zwei beliebige steigende Reihen gleich aussehen; Wachstum auf einer Achse vergleichen, indem man beide Reihen in einem Basisjahr auf 100 indexiert"
+      },
+      "clues": [
+        "minutes"
+      ],
+      "uses": [
+        "gym",
+        "flu"
+      ],
+      "hints": [
+        {
+          "en": "The council's minutes are in the grey filing cabinet in the archive. On one axis in euros, the costs are a much smaller number than the revenue, so how fast they grow is hard to see.",
+          "de": "Das Protokoll des Rats liegt im grauen Aktenschrank im Archiv. Auf einer Achse in Euro sind die Kosten eine viel kleinere Zahl als die Einnahmen, wie schnell sie wachsen, ist so schwer zu sehen."
+        },
+        {
+          "en": "An index sets the base year to 100: `index = b / b.loc[2015] * 100`. Then `show_plot(index[\"tax_revenue\"], index[\"harbour_costs\"])` draws both on one axis.",
+          "de": "Ein Index setzt das Basisjahr auf 100: `index = b / b.loc[2015] * 100`. Dann zeichnet `show_plot(index[\"tax_revenue\"], index[\"harbour_costs\"])` beide auf einer Achse."
+        },
+        {
+          "en": "`gap = index[\"harbour_costs\"] - index[\"tax_revenue\"]`; `review_year = int(gap[gap >= 25].index[0])` is the first year the gap reaches the minutes' 25 points.",
+          "de": "`gap = index[\"harbour_costs\"] - index[\"tax_revenue\"]`; `review_year = int(gap[gap >= 25].index[0])` ist das erste Jahr, in dem die Lücke die 25 Punkte aus dem Protokoll erreicht."
+        }
+      ],
+      "reveal": {
+        "en": "Indexed to 2015 = 100, the revenue has grown to 117 by 2025, the costs to 160: the costs grew more than three times as fast. The council's chart gave each line its own axis, each stretched to fill the chart, and on axes like that any two rising lines look alike. The council's own rule was triggered in **2021**, when the costs stood 27 points ahead. Nobody reviewed the tax.\n\nIda's corrected caption: **Harbour costs outgrow the harbour tax.**",
+        "de": "Indexiert auf 2015 = 100 sind die Einnahmen bis 2025 auf 117 gewachsen, die Kosten auf 160: Die Kosten sind mehr als dreimal so schnell gewachsen. Das Diagramm des Rats hat jeder Linie ihre eigene Achse gegeben, jede gestreckt, bis sie das Diagramm füllt, und auf solchen Achsen sehen zwei beliebige steigende Linien gleich aus. Die eigene Regel des Rats griff **2021**, als die Kosten 27 Punkte vorn lagen. Niemand hat die Abgabe überprüft.\n\nIdas korrigierte Bildunterschrift: **Hafenkosten wachsen der Hafenabgabe davon.**"
+      }
+    },
+    {
+      "id": "burglaries",
+      "title": {
+        "en": "The graphics desk",
+        "de": "Der Grafiktisch"
+      },
+      "text": {
+        "en": "Page 3. On the light table lies the proof of page 3: a bar chart from the police press office, one bar for 2023 and one for 2024, the second more than twice as tall as the first. The headline: **Burglaries soar.** Did they?\n\n`reports` holds the police log of 2023 and 2024, one row per report.\n\n1. Count the burglaries per year, as `counts`.\n2. Tufte's **lie factor** compares a chart with its data: the change as the chart shows it, divided by the change in the data, both as growth (new / old − 1). Store the proof's lie factor as `lie_factor`.\n3. Draw the honest bar chart.",
+        "de": "Seite 3. Auf dem Leuchttisch liegt der Andruck von Seite 3: ein Balkendiagramm der Pressestelle der Polizei, ein Balken für 2023 und einer für 2024, der zweite mehr als doppelt so hoch wie der erste. Die Schlagzeile: **Einbrüche schnellen in die Höhe.** Stimmt das?\n\n`reports` enthält das Anzeigenprotokoll der Polizei von 2023 und 2024, eine Zeile pro Anzeige.\n\n1. Zählt die Einbrüche pro Jahr, als `counts`.\n2. Tuftes **Lügenfaktor** vergleicht ein Diagramm mit seinen Daten: die Veränderung, wie das Diagramm sie zeigt, geteilt durch die Veränderung in den Daten, beide als Wachstum (neu / alt − 1). Speichert den Lügenfaktor des Andrucks als `lie_factor`.\n3. Zeichnet das ehrliche Balkendiagramm."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import show_bars\n\nprint(reports.head())\n\ncounts = None       # burglaries per year\nlie_factor = None   # growth as drawn / growth in the data",
+        "de": "import pandas as pd\nfrom helpers import show_bars\n\nprint(reports.head())\n\ncounts = None       # Einbrüche pro Jahr\nlie_factor = None   # Wachstum wie gezeichnet / Wachstum in den Daten"
+      },
+      "data": "police.py",
+      "check": {
+        "type": "python",
+        "expr": "_burglary_check(counts, lie_factor)",
+        "hash": "614726700e40fde1408ed117e846e78d7a355232cdf902f87164649de879fdf1"
+      },
+      "practises": {
+        "en": "Truncated axes: why a bar chart's axis starts at 0, a bar chart with ylim to see the trick, the lie factor; dates written day.month.year with pd.to_datetime(format=) and counting per year with groupby",
+        "de": "Abgeschnittene Achsen: warum die Achse eines Balkendiagramms bei 0 beginnt, ein Balkendiagramm mit ylim, um den Trick zu sehen, der Lügenfaktor; Daten im Format Tag.Monat.Jahr mit pd.to_datetime(format=) und Zählen pro Jahr mit groupby"
+      },
+      "clues": [
+        "proof"
+      ],
+      "hints": [
+        {
+          "en": "The proof itself is pinned to the board above the light table: look at its y axis. `show_bars(counts, ylim=(lo, hi))` draws bars the way the proof does.",
+          "de": "Der Andruck selbst hängt an der Pinnwand über dem Leuchttisch: Schaut euch seine y-Achse an. `show_bars(counts, ylim=(lo, hi))` zeichnet Balken so wie der Andruck."
+        },
+        {
+          "en": "The police write dates day first: `year = pd.to_datetime(reports[\"date\"], format=\"%d.%m.%Y\").dt.year`, then `reports[reports[\"offence\"] == \"burglary\"].groupby(year).size()`.",
+          "de": "Die Polizei schreibt den Tag zuerst: `year = pd.to_datetime(reports[\"date\"], format=\"%d.%m.%Y\").dt.year`, dann `reports[reports[\"offence\"] == \"burglary\"].groupby(year).size()`."
+        },
+        {
+          "en": "A bar on the proof only shows what lies above the axis's start: `drawn = (counts[2024] - 400) / (counts[2023] - 400) - 1`, `real = counts[2024] / counts[2023] - 1`, `lie_factor = drawn / real`. `show_bars(counts)` starts at 0.",
+          "de": "Ein Balken auf dem Andruck zeigt nur, was über dem Anfang der Achse liegt: `drawn = (counts[2024] - 400) / (counts[2023] - 400) - 1`, `real = counts[2024] / counts[2023] - 1`, `lie_factor = drawn / real`. `show_bars(counts)` beginnt bei 0."
+        }
+      ],
+      "reveal": {
+        "en": "Burglaries rose from 412 to 431, by 4.6 %. The proof's axis starts at 400, so its bars only show what lies above 400, 12 and 31, and the second bar is 2.6 times as tall as the first. The chart exaggerates the change **34-fold**. A bar's length stands for its value, so a bar chart's axis must start at 0; a line chart may zoom in, because there the eye reads the slope, not a length.\n\nIda's corrected headline: **Burglaries up slightly.**",
+        "de": "Die Einbrüche stiegen von 412 auf 431, um 4,6 %. Die Achse des Andrucks beginnt bei 400, seine Balken zeigen also nur, was über 400 liegt, 12 und 31, und der zweite Balken ist 2,6-mal so hoch wie der erste. Das Diagramm übertreibt die Veränderung **34-fach**. Die Länge eines Balkens steht für seinen Wert, deshalb muss die Achse eines Balkendiagramms bei 0 beginnen; ein Liniendiagramm darf hineinzoomen, weil das Auge dort die Steigung liest, nicht eine Länge.\n\nIdas korrigierte Schlagzeile: **Etwas mehr Einbrüche.**"
+      }
+    },
+    {
+      "id": "flu",
+      "title": {
+        "en": "The health desk",
+        "de": "Der Gesundheitsschreibtisch"
+      },
+      "text": {
+        "en": "Page 4. The health office's winter report came with a bar chart of flu cases per district, Neustadt's bar towering over the rest. The headline: **Neustadt hit hardest by the flu.** Was it?\n\n`flu` holds every confirmed case of this winter, one row per case.\n\n1. Store each district's cases per 1,000 residents as `rates`.\n2. Store the district hit hardest as `worst`.\n3. Draw the honest bar chart.",
+        "de": "Seite 4. Zum Winterbericht des Gesundheitsamts gehört ein Balkendiagramm der Grippefälle pro Stadtteil, der Balken der Neustadt überragt alle anderen. Die Schlagzeile: **Grippe trifft die Neustadt am härtesten.** Stimmt das?\n\n`flu` enthält jeden bestätigten Fall dieses Winters, eine Zeile pro Fall.\n\n1. Speichert die Fälle jedes Stadtteils pro 1.000 Einwohner als `rates`.\n2. Speichert den am härtesten getroffenen Stadtteil als `worst`.\n3. Zeichnet das ehrliche Balkendiagramm."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import show_bars\n\nprint(flu.head())\n\nrates = None   # cases per 1,000 residents, per district\nworst = None   # the district hit hardest",
+        "de": "import pandas as pd\nfrom helpers import show_bars\n\nprint(flu.head())\n\nrates = None   # Fälle pro 1.000 Einwohner, pro Stadtteil\nworst = None   # der am härtesten getroffene Stadtteil"
+      },
+      "data": "health.py",
+      "check": {
+        "type": "python",
+        "expr": "_flu_check(rates, worst)",
+        "hash": "3375d2ecaca929503176e7372d09624cebf9bdd0c43bac6dc91adf381f01c91d"
+      },
+      "practises": {
+        "en": "Counts against rates: counting per group with value_counts, dividing by group sizes typed in from a source (a Series aligned by its index), idxmax, a bar chart of rates",
+        "de": "Anzahlen gegen Raten: Zählen pro Gruppe mit value_counts, Teilen durch Gruppengrößen aus einer Quelle (eine Series, ausgerichtet an ihrem Index), idxmax, ein Balkendiagramm der Raten"
+      },
+      "clues": [
+        "yearbook"
+      ],
+      "hints": [
+        {
+          "en": "The city's statistical yearbook stands on a shelf in the archive. A district where more people live has more cases, flu or not.",
+          "de": "Das Statistische Jahrbuch der Stadt steht in einem Regal im Archiv. Ein Stadtteil, in dem mehr Menschen leben, hat mehr Fälle, Grippe hin oder her."
+        },
+        {
+          "en": "`cases = flu[\"district\"].value_counts()`; type the residents in as `residents = pd.Series({\"Altstadt\": ..., ...})`. Dividing two Series lines them up by their index.",
+          "de": "`cases = flu[\"district\"].value_counts()`; tippt die Einwohner ab als `residents = pd.Series({\"Altstadt\": ..., ...})`. Teilt man zwei Series, werden sie an ihrem Index ausgerichtet."
+        },
+        {
+          "en": "`rates = cases / residents * 1000`, `worst = rates.idxmax()`, and `show_bars(rates.sort_values(ascending=False))` draws them.",
+          "de": "`rates = cases / residents * 1000`, `worst = rates.idxmax()`, und `show_bars(rates.sort_values(ascending=False))` zeichnet sie."
+        }
+      ],
+      "reveal": {
+        "en": "Neustadt has the most cases, 1,478, because 48,200 people live there. Per 1,000 residents, the small Altstadt is hit hardest: **41** cases, against 31 in Neustadt. A count per district is mostly a map of where people live. Compare groups of different sizes by rates: per resident, per customer, per trip.\n\nIda's corrected headline: **Flu hits the Altstadt hardest.**",
+        "de": "Die Neustadt hat die meisten Fälle, 1.478, weil dort 48.200 Menschen wohnen. Pro 1.000 Einwohner trifft es die kleine Altstadt am härtesten: **41** Fälle, gegenüber 31 in der Neustadt. Eine Anzahl pro Stadtteil ist vor allem eine Karte davon, wo Menschen wohnen. Vergleicht verschieden große Gruppen über Raten: pro Einwohner, pro Kunde, pro Fahrt.\n\nIdas korrigierte Schlagzeile: **Grippe trifft die Altstadt am härtesten.**"
+      }
+    },
+    {
+      "id": "gym",
+      "title": {
+        "en": "The advertising desk",
+        "de": "Der Anzeigenschreibtisch"
+      },
+      "text": {
+        "en": "Page 5, a full-page advert paid for by FitFabrik, the gym chain: one line climbing steeply from January 2023 to December 2025, and in big letters **9,957 people have joined us. Fennhaven's fastest-growing gym!** The Herald's code says adverts must not mislead, and Ida wants to know whether this one does. Is FitFabrik growing?\n\n`gym` holds FitFabrik's sign-ups and cancellations per month.\n\n1. Store FitFabrik's members at the end of each month as `members`, January 2023 first.\n2. Store the month in which it had the most members as `peak` (e.g. `\"2023-05\"`), and its members at the end of 2025 as `members_now`.\n3. Does it have more members than a year ago? Store `True` or `False` as `growing`.\n4. Draw the honest chart.",
+        "de": "Seite 5, eine ganzseitige Anzeige, bezahlt von FitFabrik, der Fitnesskette: eine Linie, die von Januar 2023 bis Dezember 2025 steil ansteigt, und in großen Buchstaben **9.957 Menschen sind zu uns gekommen. Fennhavens am schnellsten wachsendes Studio!** Der Kodex des Herald sagt, Anzeigen dürfen nicht irreführen, und Ida will wissen, ob diese es tut. Wächst FitFabrik?\n\n`gym` enthält FitFabriks Anmeldungen und Kündigungen pro Monat.\n\n1. Speichert FitFabriks Mitglieder am Ende jedes Monats als `members`, Januar 2023 zuerst.\n2. Speichert den Monat, in dem es die meisten Mitglieder hatte, als `peak` (z. B. `\"2023-05\"`), und seine Mitglieder Ende 2025 als `members_now`.\n3. Hat es mehr Mitglieder als vor einem Jahr? Speichert `True` oder `False` als `growing`.\n4. Zeichnet das ehrliche Diagramm."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import show_plot\n\ng = gym.set_index(\"month\")\nshow_plot(g[\"signups\"].cumsum(), title=\"9,957 people have joined us!\")   # the advert\n\nmembers = None       # members at the end of each month\npeak = None          # the month with the most members, e.g. \"2023-05\"\nmembers_now = None   # members at the end of December 2025\ngrowing = None       # True or False",
+        "de": "import pandas as pd\nfrom helpers import show_plot\n\ng = gym.set_index(\"month\")\nshow_plot(g[\"signups\"].cumsum(), title=\"9.957 Menschen sind zu uns gekommen!\")   # die Anzeige\n\nmembers = None       # Mitglieder am Ende jedes Monats\npeak = None          # der Monat mit den meisten Mitgliedern, z. B. \"2023-05\"\nmembers_now = None   # Mitglieder Ende Dezember 2025\ngrowing = None       # True oder False"
+      },
+      "data": "fitfabrik.py",
+      "check": {
+        "type": "python",
+        "expr": "_gym_check(members, peak, members_now, growing)",
+        "hash": "40f8925c1f3b12bf4a49dbdd2e9c5c584269e3490757539cb7d93898d3922d52"
+      },
+      "practises": {
+        "en": "Cumulative against current figures: a running total of sign-ups can only rise; a stock from a starting value plus the running total of inflows minus outflows with cumsum, idxmax, comparing with a year ago",
+        "de": "Kumulierte gegen aktuelle Zahlen: eine laufende Summe der Anmeldungen kann nur steigen; ein Bestand aus einem Anfangswert plus der laufenden Summe von Zu- und Abgängen mit cumsum, idxmax, der Vergleich mit dem Vorjahr"
+      },
+      "clues": [
+        "annual-report"
+      ],
+      "hints": [
+        {
+          "en": "A running total of sign-ups never goes down, whatever happens. Members also leave, and FitFabrik had members before 2023: its annual report lies on the advertising desk.",
+          "de": "Eine laufende Summe der Anmeldungen sinkt nie, was auch passiert. Mitglieder gehen auch, und FitFabrik hatte schon vor 2023 Mitglieder: Sein Geschäftsbericht liegt auf dem Anzeigenschreibtisch."
+        },
+        {
+          "en": "Each month changes the members by `g[\"signups\"] - g[\"cancellations\"]`; `.cumsum()` adds the changes up month by month. Add the members it started with.",
+          "de": "Jeder Monat ändert die Mitglieder um `g[\"signups\"] - g[\"cancellations\"]`; `.cumsum()` summiert die Änderungen Monat für Monat auf. Addiert die Mitglieder, mit denen es anfing."
+        },
+        {
+          "en": "`members = start + (g[\"signups\"] - g[\"cancellations\"]).cumsum()`, `peak = members.idxmax()`, `members_now = members.iloc[-1]`, and a year ago is `members.iloc[-13]`. `show_plot(members)` draws them.",
+          "de": "`members = start + (g[\"signups\"] - g[\"cancellations\"]).cumsum()`, `peak = members.idxmax()`, `members_now = members.iloc[-1]`, und vor einem Jahr ist `members.iloc[-13]`. `show_plot(members)` zeichnet sie."
+        }
+      ],
+      "reveal": {
+        "en": "A running total of sign-ups can only rise, even for a gym that is emptying. FitFabrik's members peaked in **March 2025** at 5,246; since then more have left than joined every month. At the end of 2025 it has 4,107 members, 889 fewer than a year before. The advert's number is true, and its picture is not: it counts everyone who ever came in and no one who left.\n\nIda's note for the advertising department: **The advert runs only with the member figures next to it.**",
+        "de": "Eine laufende Summe der Anmeldungen kann nur steigen, selbst bei einem Studio, das sich leert. FitFabriks Mitglieder erreichten im **März 2025** ihren Höchststand mit 5.246; seitdem sind jeden Monat mehr gegangen als gekommen. Ende 2025 hat es 4.107 Mitglieder, 889 weniger als ein Jahr zuvor. Die Zahl der Anzeige stimmt, ihr Bild nicht: Es zählt jeden, der je gekommen ist, und niemanden, der gegangen ist.\n\nIdas Notiz an die Anzeigenabteilung: **Die Anzeige erscheint nur mit den Mitgliederzahlen daneben.**"
+      }
+    },
+    {
+      "id": "press",
+      "title": {
+        "en": "The printing press",
+        "de": "Die Druckmaschine"
+      },
+      "text": {
+        "en": "The print room, 00:20. The rotary press stands ready, paper loaded, the plates for pages 1 to 5 waiting in their rack. On the control desk, a keypad blinks: **ENTER RELEASE CODE (5 DIGITS)**. Start the press.",
+        "de": "Der Drucksaal, 00:20. Die Rotationsmaschine steht bereit, Papier eingelegt, die Platten für die Seiten 1 bis 5 warten in ihrem Gestell. Auf dem Steuerpult blinkt ein Tastenfeld: **FREIGABECODE EINGEBEN (5 STELLEN)**. Startet die Maschine."
+      },
+      "workspace": "none",
+      "check": {
+        "type": "answer",
+        "mode": "number",
+        "hash": "584460ba7350cd09f64648dc155a19c4d00251702783d2b4ad92d12c8b1b044b"
+      },
+      "final": true,
+      "clues": [
+        "editor-note"
+      ],
+      "uses": [
+        "burglaries",
+        "algae",
+        "harbour"
+      ],
+      "practises": {
+        "en": "Putting it together: five charts, five ways a picture can say more than its data",
+        "de": "Alles zusammen: fünf Diagramme, fünf Arten, wie ein Bild mehr sagen kann als seine Daten"
+      },
+      "hints": [
+        {
+          "en": "Ida's note is taped to the press's control desk. Every number it asks for is in a corrected page's reveal.",
+          "de": "Idas Zettel klebt am Steuerpult der Maschine. Jede Zahl, nach der er fragt, steht in der Auflösung einer korrigierten Seite."
+        },
+        {
+          "en": "Page 3 exaggerated 34-fold, the algae now double every 5 days, and the tax was due for review in 2021.",
+          "de": "Seite 3 hat 34-fach übertrieben, die Algen verdoppeln sich jetzt alle 5 Tage, und die Abgabe war 2021 fällig für eine Überprüfung."
+        }
+      ],
+      "reveal": {
+        "en": "00:30. The press shudders, then roars, and the first copies of tomorrow's Herald slide onto the belt: **Copper slows the algae bloom**, with a chart on a log axis and a bend you can see.\n\nIda comes up the stairs with a box of pastries and leafs through a fresh copy. Page 2: two indexed lines, one pulling away. Page 3: two bars from zero, nearly the same height. Page 4: rates, not counts. Page 5: FitFabrik's advert, and next to it the members, falling since March.\n\n\"Every one of those charts was true to the decimal,\" Ida says, \"and every one of them lied. An axis that starts at 400, a second axis, a total that can't go down, a scale that hides a bend, a count that's really a census. Tomorrow the owners will ask why the paper looks so dull.\" A grin. \"Let them.\"",
+        "de": "00:30. Die Maschine bebt, dann dröhnt sie, und die ersten Exemplare des Herald von morgen gleiten aufs Band: **Kupfer bremst die Algenblüte**, mit einem Diagramm auf logarithmischer Achse und einem Knick, den man sieht.\n\nIda kommt mit einer Schachtel Gebäck die Treppe herauf und blättert in einem frischen Exemplar. Seite 2: zwei indexierte Linien, eine davon zieht davon. Seite 3: zwei Balken ab null, fast gleich hoch. Seite 4: Raten, keine Anzahlen. Seite 5: FitFabriks Anzeige, und daneben die Mitglieder, die seit März sinken.\n\n„Jedes dieser Diagramme stimmte bis auf die Nachkommastelle“, sagt Ida, „und jedes hat gelogen. Eine Achse, die bei 400 beginnt, eine zweite Achse, eine Summe, die nicht sinken kann, eine Skala, die einen Knick versteckt, eine Anzahl, die eigentlich eine Volkszählung ist. Morgen werden die Eigentümer fragen, warum die Zeitung so langweilig aussieht.“ Ein Grinsen. „Sollen sie.“"
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "proof",
+      "title": {
+        "en": "The page 3 proof",
+        "de": "Der Andruck von Seite 3"
+      },
+      "text": {
+        "en": "The proof of page 3, pinned to the board above the light table, red pencil in the margins. The bar chart: **BURGLARIES 2023 / 2024**. Its y axis is labelled 400, 410, 420, 430, 440. The 2023 bar ends a little above 410, the 2024 bar a little above 430.\n\nSomeone has circled the 400 in red.",
+        "de": "Der Andruck von Seite 3, an die Pinnwand über dem Leuchttisch geheftet, Rotstift an den Rändern. Das Balkendiagramm: **EINBRÜCHE 2023 / 2024**. Seine y-Achse ist beschriftet mit 400, 410, 420, 430, 440. Der Balken für 2023 endet etwas über 410, der für 2024 etwas über 430.\n\nJemand hat die 400 rot eingekreist."
+      }
+    },
+    {
+      "id": "annual-report",
+      "title": {
+        "en": "FitFabrik's annual report",
+        "de": "FitFabriks Geschäftsbericht"
+      },
+      "text": {
+        "en": "A glossy brochure on the advertising desk, a smiling woman on a rowing machine on the cover: **FitFabrik · Annual Report 2023**.\n\nPage 2, the founder's letter: \"When 2023 began, **2,860 members** trained in our three studios. Every one of them is part of the FitFabrik family.\"",
+        "de": "Eine Hochglanzbroschüre auf dem Anzeigenschreibtisch, auf dem Titel eine lächelnde Frau an einem Rudergerät: **FitFabrik · Geschäftsbericht 2023**.\n\nSeite 2, der Brief des Gründers: „Als 2023 begann, trainierten **2.860 Mitglieder** in unseren drei Studios. Jedes von ihnen gehört zur FitFabrik-Familie.“"
+      }
+    },
+    {
+      "id": "yearbook",
+      "title": {
+        "en": "The statistical yearbook",
+        "de": "Das Statistische Jahrbuch"
+      },
+      "text": {
+        "en": "**Fennhaven Statistical Yearbook 2025**, a thick blue paperback on an archive shelf, a bookmark at page 12.\n\nResidents by district, 31 December 2024:\nAltstadt 9,600\nNeustadt 48,200\nHafen 31,500\nNordkai 14,100\nLindenhof 22,800\nFennhaven 126,200",
+        "de": "**Statistisches Jahrbuch Fennhaven 2025**, ein dickes blaues Taschenbuch in einem Regal im Archiv, ein Lesezeichen auf Seite 12.\n\nEinwohner nach Stadtteil, 31. Dezember 2024:\nAltstadt 9.600\nNeustadt 48.200\nHafen 31.500\nNordkai 14.100\nLindenhof 22.800\nFennhaven 126.200"
+      }
+    },
+    {
+      "id": "minutes",
+      "title": {
+        "en": "The council minutes",
+        "de": "Das Ratsprotokoll"
+      },
+      "text": {
+        "en": "A folder in the grey filing cabinet: minutes of the town council, 12 March 2015, item 7, the new harbour tax.\n\n\"Resolved: the harbour tax shall be reviewed in the first year in which the harbour costs, indexed to 2015 = 100, stand **25 points** or more above the tax revenue, indexed the same way.\"\n\nIn pencil in the margin: \"Has anyone checked this since?\"",
+        "de": "Eine Mappe im grauen Aktenschrank: Protokoll des Stadtrats vom 12. März 2015, Punkt 7, die neue Hafenabgabe.\n\n„Beschlossen: Die Hafenabgabe ist im ersten Jahr zu überprüfen, in dem die Hafenkosten, indexiert auf 2015 = 100, um **25 Punkte** oder mehr über den ebenso indexierten Einnahmen der Abgabe liegen.“\n\nMit Bleistift am Rand: „Hat das seitdem mal jemand geprüft?“"
+      }
+    },
+    {
+      "id": "logbook",
+      "title": {
+        "en": "The harbour master's logbook",
+        "de": "Das Logbuch des Hafenmeisters"
+      },
+      "text": {
+        "en": "A logbook bound in green canvas, lent to the science desk, open at May 2025. Most entries are ships and tides. One is underlined:\n\n\"19 May, 06:00. Copper sulphate dosing started in the inner basin, as agreed with the lab. Water green as pea soup.\"",
+        "de": "Ein in grünes Leinen gebundenes Logbuch, an den Wissenschaftsschreibtisch ausgeliehen, aufgeschlagen beim Mai 2025. Die meisten Einträge sind Schiffe und Gezeiten. Einer ist unterstrichen:\n\n„19. Mai, 06:00. Kupfersulfat-Dosierung im Innenbecken begonnen, wie mit dem Labor abgesprochen. Wasser grün wie Erbsensuppe.“"
+      }
+    },
+    {
+      "id": "editor-note",
+      "title": {
+        "en": "Ida's note",
+        "de": "Idas Zettel"
+      },
+      "text": {
+        "en": "A sheet torn from a reporter's pad, taped to the press's control desk:\n\n\"The press runs when the corrections are in. Release code: how many times page 3's chart exaggerates the change, then how many days the algae take to double now, then the last two digits of the year the harbour tax should have been reviewed.\n— Ida\"",
+        "de": "Ein Blatt aus einem Reporterblock, ans Steuerpult der Maschine geklebt:\n\n„Die Maschine läuft, wenn die Korrekturen drin sind. Freigabecode: wie viel Mal das Diagramm auf Seite 3 die Veränderung übertreibt, dann wie viele Tage die Algen jetzt brauchen, um sich zu verdoppeln, dann die letzten beiden Ziffern des Jahres, in dem die Hafenabgabe hätte überprüft werden müssen.\n— Ida“"
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "The Herald's style book",
+      "de": "Das Stilbuch des Herald"
+    },
+    "intro": {
+      "en": "A dog-eared ring binder on a lectern in the newsroom, the graphics desk's rules for charts and the code to check them, with a link to the official documentation for each entry.",
+      "de": "Ein abgegriffener Ringordner auf einem Pult im Newsroom, die Regeln des Grafiktischs für Diagramme und der Code, um sie zu prüfen, mit einem Link zur offiziellen Dokumentation bei jedem Eintrag."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Drawing charts",
+          "de": "Diagramme zeichnen"
+        },
+        "entries": [
+          {
+            "name": "show_bars(s, ylim=(lo, hi))",
+            "text": {
+              "en": "This room's bar chart helper. A Series' index labels the bars. Bars start at 0; with `ylim` you fix the y axis, and if it starts above 0 the bars start there, so only what lies above `lo` is drawn.",
+              "de": "Die Balkendiagramm-Hilfsfunktion dieses Raums. Der Index einer Series beschriftet die Balken. Balken beginnen bei 0; mit `ylim` legt ihr die y-Achse fest, und beginnt sie über 0, beginnen die Balken dort, gezeichnet wird also nur, was über `lo` liegt."
+            }
+          },
+          {
+            "name": "show_plot(a, b, logy=True, secondary_y=[\"b\"])",
+            "text": {
+              "en": "This room's line chart helper. A Series' index (years, dates, months) becomes the x axis. `logy=True` draws a log y axis; `secondary_y` names the lines measured on a second y axis on the right, which is fitted to those lines alone; `ylim=(lo, hi)` fixes the left axis.",
+              "de": "Die Liniendiagramm-Hilfsfunktion dieses Raums. Der Index einer Series (Jahre, Tage, Monate) wird zur x-Achse. `logy=True` zeichnet eine logarithmische y-Achse; `secondary_y` nennt die Linien, die an einer zweiten y-Achse rechts gemessen werden, die nur an diese Linien angepasst wird; `ylim=(lo, hi)` legt die linke Achse fest."
+            }
+          },
+          {
+            "name": "Lie factor",
+            "text": {
+              "en": "Edward Tufte's measure of how much a chart exaggerates: the size of an effect as drawn divided by its size in the data. 1 is honest. For bars, the effect as drawn is the change in their lengths.",
+              "de": "Edward Tuftes Maß dafür, wie sehr ein Diagramm übertreibt: die Größe eines Effekts, wie er gezeichnet ist, geteilt durch seine Größe in den Daten. 1 ist ehrlich. Bei Balken ist der gezeichnete Effekt die Veränderung ihrer Längen."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Counting",
+          "de": "Zählen"
+        },
+        "entries": [
+          {
+            "name": "pd.to_datetime(s, format=\"%d.%m.%Y\")",
+            "text": {
+              "en": "Turns text into dates. `format` says how the text is written; `%d.%m.%Y` is day.month.year. `.dt.year` then gives the year of each date.",
+              "de": "Wandelt Text in Datumswerte um. `format` sagt, wie der Text geschrieben ist; `%d.%m.%Y` ist Tag.Monat.Jahr. `.dt.year` liefert dann das Jahr jedes Datums."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html"
+          },
+          {
+            "name": "df.groupby(key).size()",
+            "text": {
+              "en": "The number of rows per value of `key`, a column name or a Series as long as the table.",
+              "de": "Die Zahl der Zeilen pro Wert von `key`, einem Spaltennamen oder einer Series so lang wie die Tabelle."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html"
+          },
+          {
+            "name": "s.value_counts()",
+            "text": {
+              "en": "How often each value occurs in `s`, largest first, as a Series indexed by the values.",
+              "de": "Wie oft jeder Wert in `s` vorkommt, der häufigste zuerst, als Series mit den Werten als Index."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.value_counts.html"
+          },
+          {
+            "name": "pd.Series({\"a\": 1, \"b\": 2})",
+            "text": {
+              "en": "A Series from a dict: the keys become the index. Arithmetic between two Series lines them up by index, not by position.",
+              "de": "Eine Series aus einem Dict: Die Schlüssel werden zum Index. Rechnen zwei Series miteinander, werden sie am Index ausgerichtet, nicht an der Position."
+            },
+            "link": "https://pandas.pydata.org/docs/user_guide/dsintro.html"
+          },
+          {
+            "name": "s.idxmax()",
+            "text": {
+              "en": "The index label of the largest value, e.g. the month or the district.",
+              "de": "Das Index-Label des größten Werts, z. B. der Monat oder der Stadtteil."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.idxmax.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Totals and comparisons",
+          "de": "Summen und Vergleiche"
+        },
+        "entries": [
+          {
+            "name": "s.cumsum()",
+            "text": {
+              "en": "The running total: each value plus all before it. A running total of counts that can't be negative can only rise.",
+              "de": "Die laufende Summe: jeder Wert plus alle davor. Eine laufende Summe von Anzahlen, die nicht negativ sein können, kann nur steigen."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.cumsum.html"
+          },
+          {
+            "name": "s.iloc[-1]",
+            "text": {
+              "en": "A value by position: `iloc[0]` the first, `iloc[-1]` the last, `iloc[-13]` thirteen from the end.",
+              "de": "Ein Wert nach Position: `iloc[0]` der erste, `iloc[-1]` der letzte, `iloc[-13]` der dreizehnte von hinten."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.iloc.html"
+          },
+          {
+            "name": "df / df.loc[base] * 100",
+            "text": {
+              "en": "An index: every row divided by the base row, times 100, so every column starts at 100 and a value of 130 means 30 % more than in the base year, whatever the column's units. `df.set_index(\"year\")` first makes the years the index.",
+              "de": "Ein Index: jede Zeile geteilt durch die Basiszeile, mal 100, sodass jede Spalte bei 100 beginnt und ein Wert von 130 heißt: 30 % mehr als im Basisjahr, egal in welcher Einheit die Spalte ist. `df.set_index(\"year\")` macht vorher die Jahre zum Index."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Growth",
+          "de": "Wachstum"
+        },
+        "entries": [
+          {
+            "name": "np.log2(x)",
+            "text": {
+              "en": "The base-2 logarithm: it grows by 1 each time `x` doubles. Something that doubles at a steady pace is a straight line in log2, and the line's slope is doublings per step.",
+              "de": "Der Logarithmus zur Basis 2: Er wächst um 1, jedes Mal, wenn sich `x` verdoppelt. Was sich in gleichmäßigem Tempo verdoppelt, ist in log2 eine Gerade, und ihre Steigung sind Verdopplungen pro Schritt."
+            },
+            "link": "https://numpy.org/doc/stable/reference/generated/numpy.log2.html"
+          },
+          {
+            "name": "np.polyfit(x, y, 1)",
+            "text": {
+              "en": "Fits a straight line through the points; returns `[slope, intercept]`. With `y = np.log2(counts)` and `x` in days, `1 / slope` is the doubling time in days.",
+              "de": "Legt eine Gerade durch die Punkte; liefert `[Steigung, Achsenabschnitt]`. Mit `y = np.log2(counts)` und `x` in Tagen ist `1 / Steigung` die Verdopplungszeit in Tagen."
+            },
+            "link": "https://numpy.org/doc/stable/reference/generated/numpy.polyfit.html"
+          },
+          {
+            "name": "(index - index[0]).days",
+            "text": {
+              "en": "For a date index: the days since the first date, as numbers a line can be fitted to.",
+              "de": "Für einen Datumsindex: die Tage seit dem ersten Datum, als Zahlen, durch die sich eine Gerade legen lässt."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html"
+          }
+        ]
+      }
+    ]
+  }
+}

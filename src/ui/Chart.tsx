@@ -203,7 +203,7 @@ function SeriesChart({ plot }: { plot: SeriesPlot }) {
       {plot.title && <figcaption className="chart-title">{plot.title}</figcaption>}
       {plot.series.length > 1 && (
         <ul className="chart-legend">
-          {plot.series.map((s, i) => (
+          {plot.series.map((_, i) => (
             <li key={i}>
               <span className={`chart-swatch series-${(i % 3) + 1}`} aria-hidden />
               {seriesName(i)}

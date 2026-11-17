@@ -141,7 +141,7 @@ function png({ w, h, px }) {
 // --- Tileset: 8 columns x 122 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 122;
+const TILESET_ROWS = 126;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -11449,6 +11449,441 @@ function onWall(index, src, wall, seed = 3) {
   solid(B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 28, B + 29, B + 30, B + 31);
 }
 // --- end ml-loans ---
+
+// --- stats-press (tiles 976-1007) ---
+// The Midnight Edition: the newsroom of the Fennhaven Herald at 23:00 the night before printing. A blue carpeted
+// newsroom with the desks and a window onto the harbour, the graphics desk with its light table, the archive with
+// bound volumes and filing cabinets, the editor's linoleum office, and the print room with the rotary press.
+{
+  const B = blockOf('stats-press');
+  const PLASTER = [196, 194, 178];
+  const GREEN_PANEL = [48, 82, 76];
+  const GREEN_DARK = [32, 58, 54];
+  const BRASS = [206, 168, 78];
+  const PAPER = [246, 242, 226];
+  const NEWS = [226, 220, 200];
+  const INK = [36, 36, 46];
+  const RED = [196, 52, 46];
+  const DESK = [150, 112, 76];
+  const DESK_GREY = [112, 120, 130];
+  const SCREEN_BG = [20, 30, 44];
+  const CYAN = [96, 200, 224];
+  const STEEL = [122, 130, 142];
+  const PRESS_GREEN = [54, 100, 96];
+  const line = (o, x0, y0, x1, y1, col) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) o.set(Math.round(x0 + ((x1 - x0) * i) / (n || 1)), Math.round(y0 + ((y1 - y0) * i) / (n || 1)), col);
+  };
+  /** The wall face: cream plaster above a dark green wainscot with a brass rail. */
+  const heraldWall = (g) => {
+    g.rect(0, 0, T, T, PLASTER);
+    g.noise(0, 0, T, T, 0.06, B);
+    g.rect(0, 0, T, 2, sh(PLASTER, 0.7));
+    g.rect(0, 2, T, 1, sh(PLASTER, 1.1));
+    g.rect(0, 17, T, 2, BRASS);
+    g.rect(0, 17, T, 1, sh(BRASS, 1.25));
+    g.rect(0, 19, T, 13, GREEN_PANEL);
+    for (let x = 1; x < T; x += 16) g.box(x, 21, 14, 8, sh(GREEN_PANEL, 1.1), 1.15, 0.75);
+    g.rect(0, 30, T, 2, GREEN_DARK);
+  };
+  drawTile(B, heraldWall);
+  drawTile(B + 1, turned(heraldWall, 'ccw'));
+  drawTile(B + 2, turned(heraldWall, 'cw'));
+  // B+3 the newsroom: blue-grey office carpet with a faint weave
+  drawTile(B + 3, (g) => {
+    const c = [92, 112, 140];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.12, B + 3);
+    for (let y = 1; y < T; y += 4) g.rect(0, y, T, 1, sh(c, 0.93));
+    g.rect(0, 0, T, 1, sh(c, 0.8));
+    g.rect(0, 0, 1, T, sh(c, 0.85));
+  });
+  // B+4 the archive: worn wooden boards with scuffs
+  drawTile(B + 4, (g) => {
+    const c = [136, 100, 66];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.16, B + 4);
+    const r = rng(B + 44);
+    for (let y = 0; y < T; y += 10) {
+      g.rect(0, y, T, 1, sh(c, 0.68));
+      const joint = (y * 5 + 7) % T;
+      g.rect(joint, y, 1, 10, sh(c, 0.72));
+    }
+    for (let i = 0; i < 8; i++) g.rect(Math.floor(r() * 26), Math.floor(r() * 31), 4 + Math.floor(r() * 3), 1, sh(c, 1.22));
+  });
+  // B+5 the print room: concrete with oil stains and expansion joints
+  drawTile(B + 5, (g) => {
+    const c = [150, 152, 150];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.14, B + 5);
+    g.rect(0, 0, T, 1, sh(c, 0.72));
+    g.rect(0, 0, 1, T, sh(c, 0.76));
+    g.ellipse(21, 20, 5, 3, alpha([40, 40, 44], 60));
+    g.ellipse(8, 9, 3, 2, alpha([40, 40, 44], 45));
+    const r = rng(B + 55);
+    for (let i = 0; i < 12; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(c, 0.7));
+  });
+  // B+6 the editor's office: cream linoleum with a green fleck
+  drawTile(B + 6, (g) => {
+    const c = [218, 208, 176];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.08, B + 6);
+    const r = rng(B + 66);
+    for (let i = 0; i < 26; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), [120, 150, 110]);
+    g.rect(0, 0, T, 1, sh(c, 0.82));
+    g.rect(0, 0, 1, T, sh(c, 0.86));
+  });
+  // B+7 the graphics studio: dark charcoal carpet tiles
+  drawTile(B + 7, (g) => {
+    const c = [64, 70, 82];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.12, B + 7);
+    for (const o of [0, 16]) {
+      g.rect(o, 0, 1, T, sh(c, 0.8));
+      g.rect(0, o, T, 1, sh(c, 0.8));
+    }
+  });
+  /** A tile of the wall with something hung on it: `draw` paints the layer, which gets an outline. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      heraldWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  // B+8 a window onto the harbour at night: moon, a crane, ship lights and water
+  hung(B + 8, (o) => {
+    o.box(3, 1, 26, 22, [236, 232, 218], 1.1, 0.7);
+    o.rect(5, 3, 22, 18, [18, 26, 52]);
+    o.rect(5, 14, 22, 7, [24, 52, 88]);
+    o.ellipse(21, 7, 2.5, 2.5, [240, 236, 200]);
+    o.rect(8, 8, 1, 7, [10, 12, 24]);
+    o.rect(8, 8, 6, 1, [10, 12, 24]);
+    o.rect(13, 8, 1, 3, [10, 12, 24]);
+    o.rect(7, 13, 14, 2, [10, 12, 24]);
+    for (const x of [9, 13, 18]) o.set(x, 12, [250, 200, 90]);
+    for (const [x, y] of [[8, 16], [12, 18], [17, 17], [22, 19]]) o.rect(x, y, 3, 1, [250, 214, 110, 170]);
+    o.set(10, 5, [255, 255, 255]);
+    o.set(16, 4, [255, 255, 255]);
+    o.set(24, 11, [255, 255, 255]);
+    o.rect(15, 3, 1, 18, [236, 232, 218]);
+    o.rect(5, 11, 22, 1, [236, 232, 218]);
+    o.rect(1, 22, 30, 2, sh([236, 232, 218], 0.8));
+  });
+  // B+9 the wall clock: a white dial with hands at 23:40
+  hung(B + 9, (o) => {
+    o.ellipse(16, 11, 10, 10, [60, 44, 34]);
+    o.ellipse(16, 11, 8.5, 8.5, [246, 244, 236]);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      o.set(16 + Math.sin(a) * 7, 11 - Math.cos(a) * 7, INK);
+    }
+    // hour hand a little before 12, minute hand at the 8
+    line(o, 16, 11, 15, 5, INK);
+    line(o, 16, 11, 11, 14, INK);
+    line(o, 16, 11, 11, 15, RED);
+    o.set(16, 11, RED);
+  });
+  // B+10 the pinboard: cork with a big page proof pinned in the middle (clue proof)
+  hung(B + 10, (o) => {
+    o.box(2, 1, 28, 22, [120, 80, 50], 1.2, 0.7);
+    o.rect(4, 3, 24, 18, [196, 150, 100]);
+    o.box(8, 4, 15, 17, NEWS, 1.05, 0.85);
+    o.rect(10, 6, 11, 2, INK);
+    o.rect(10, 9, 5, 5, [150, 154, 150]);
+    for (let i = 0; i < 4; i++) o.rect(10 + i * 2 + (i % 2), 15 + (i % 2) * 2, 1, 1, [90, 130, 190]);
+    for (const y of [9, 11, 13]) o.rect(16, y, 5, 1, [120, 116, 110]);
+    o.rect(10, 18, 10, 1, [120, 116, 110]);
+    o.set(15, 4, RED);
+    o.box(24, 5, 4, 5, [250, 232, 120], 1.1, 0.85);
+    o.box(5, 14, 3, 4, [236, 180, 190], 1.1, 0.85);
+  });
+  /** A desk with something on it, drawn by `top`. */
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  const monitor = (o, x, w, face) => {
+    o.box(x, 2, w, 10, [52, 56, 66], 1.3);
+    o.rect(x + 1, 3, w - 2, 7, SCREEN_BG);
+    face?.(x + 1, 3);
+    o.rect(x + Math.floor(w / 2) - 1, 12, 2, 1, [90, 94, 104]);
+  };
+  // B+11 a newsroom desk: a monitor, a keyboard and a stack of newsprint
+  deskWith(B + 11, DESK, (o) => {
+    monitor(o, 3, 13, (x, y) => {
+      o.rect(x + 1, y + 1, 8, 1, [130, 180, 230]);
+      o.rect(x + 1, y + 3, 6, 1, [120, 150, 190]);
+    });
+    o.box(4, 13, 11, 2, [200, 204, 212], 1.1);
+    o.box(20, 6, 9, 7, NEWS, 1.05, 0.85);
+    o.box(21, 4, 8, 4, PAPER, 1.05, 0.85);
+    o.rect(22, 8, 5, 1, [120, 116, 110]);
+  });
+  // B+12 the science desk: a monitor with a green graph, a jar of lake water (puzzle algae)
+  deskWith(B + 12, DESK, (o) => {
+    monitor(o, 2, 13, (x, y) => {
+      for (let i = 0; i < 8; i++) o.set(x + 1 + i, y + 5 - Math.round(Math.sin(i / 2) * 2 + i / 3), [110, 230, 140]);
+    });
+    o.box(19, 4, 7, 9, [190, 230, 220], 1.2, 0.8);
+    o.rect(20, 7, 5, 5, [70, 150, 70]);
+    o.rect(20, 5, 5, 1, [120, 120, 130]);
+    o.box(26, 8, 4, 5, PAPER, 1.05);
+  });
+  // B+13 the health desk: a monitor, a mug, a tissue box and a thermometer chart (puzzle flu)
+  deskWith(B + 13, DESK, (o) => {
+    monitor(o, 3, 12, (x, y) => {
+      o.rect(x + 1, y + 5, 8, 1, [150, 150, 160]);
+      for (let i = 0; i < 8; i++) o.rect(x + 1 + i, y + 5 - (i < 5 ? i : 9 - i) / 1.5, 1, 1, [240, 110, 100]);
+    });
+    o.box(18, 7, 8, 6, [150, 200, 236], 1.15);
+    o.rect(20, 5, 4, 3, PAPER);
+    o.box(26, 9, 4, 4, [250, 250, 252], 1.1);
+    o.rect(27, 10, 2, 1, RED);
+    o.rect(27, 6, 1, 4, [190, 190, 200]);
+    o.set(27, 5, RED);
+  });
+  // B+14 the advertising desk: a monitor with a bar chart, an easel card with a dumbbell (puzzle gym)
+  deskWith(B + 14, DESK_GREY, (o) => {
+    monitor(o, 2, 12, (x, y) => [3, 5, 4, 6].forEach((h, i) => o.rect(x + 1 + i * 2, y + 6 - h, 1, h, [250, 190, 80])));
+    o.box(17, 3, 12, 10, [60, 160, 120], 1.15, 0.8);
+    o.rect(19, 7, 8, 1, [236, 236, 240]);
+    o.rect(19, 5, 2, 5, [236, 236, 240]);
+    o.rect(25, 5, 2, 5, [236, 236, 240]);
+    o.rect(21, 4, 4, 1, PAPER);
+  });
+  // B+15 a glossy annual-report brochure on a desk, a company logo on its cover (clue annual-report)
+  deskWith(B + 15, DESK_GREY, (o) => {
+    o.box(4, 4, 13, 10, [250, 250, 252], 1, 0.85);
+    o.rect(5, 5, 11, 3, [60, 160, 120]);
+    o.rect(7, 9, 5, 1, [140, 140, 150]);
+    o.rect(7, 11, 7, 1, [140, 140, 150]);
+    o.box(8, 2, 13, 9, [236, 200, 90], 1.1, 0.8);
+    o.rect(10, 4, 9, 1, [90, 60, 30]);
+    o.rect(10, 6, 5, 1, [140, 100, 50]);
+    o.box(22, 9, 6, 5, PAPER, 1.1);
+    o.rect(23, 10, 4, 1, [90, 60, 40]);
+  });
+  // B+16 the graphics desk: a huge monitor with a map, a drawing tablet and a pen
+  deskWith(B + 16, [60, 64, 74], (o) => {
+    o.box(2, 0, 28, 12, [36, 40, 48], 1.3);
+    o.rect(3, 1, 26, 9, SCREEN_BG);
+    o.rect(5, 3, 8, 5, [70, 130, 90]);
+    o.rect(9, 5, 3, 3, [60, 110, 150]);
+    for (const [x, y] of [[7, 4], [10, 6], [12, 4], [8, 7]]) o.set(x, y, RED);
+    o.rect(16, 3, 11, 1, [130, 180, 230]);
+    o.rect(16, 5, 8, 1, [120, 150, 190]);
+    o.rect(16, 7, 10, 1, [120, 150, 190]);
+    o.rect(14, 12, 4, 1, [90, 94, 104]);
+    o.box(6, 14, 14, 3, [30, 30, 38], 1.3);
+    o.rect(22, 14, 7, 1, [236, 200, 70]);
+  });
+  // B+17 the light table: a lit frosted glass top with page proofs and a loupe (puzzle burglaries)
+  drawTile(B + 17, (g, { obj, shadow }) => {
+    shadow(16, 29, 15, 2);
+    obj((o) => {
+      o.rect(4, 22, 3, 8, [70, 74, 84]);
+      o.rect(25, 22, 3, 8, [70, 74, 84]);
+      o.box(1, 10, 30, 13, [80, 84, 94], 1.2);
+      o.rect(2, 11, 28, 9, [236, 244, 236]);
+      o.rect(2, 11, 28, 1, [255, 255, 250]);
+      o.box(4, 12, 11, 8, NEWS, 1, 0.9);
+      o.rect(5, 13, 8, 1, INK);
+      for (const y of [15, 17]) o.rect(5, y, 8 - (y % 3), 1, [130, 126, 120]);
+      o.box(17, 12, 10, 7, [250, 250, 252], 1, 0.9);
+      for (let i = 0; i < 5; i++) o.rect(18 + i * 2, 18 - ((i * 3 + 1) % 5), 1, (i * 3 + 1) % 5, [90, 130, 190]);
+      o.ellipse(27, 14, 3, 3, [150, 190, 220]);
+      o.rect(28, 17, 1, 3, [70, 50, 40]);
+    });
+  });
+  // B+18, B+19 archive shelving: shelves of bound volumes in leather, cloth and gilt
+  const volumes = (o, y0, seed) => {
+    const r = rng(seed);
+    let x = 3;
+    const cols = [[120, 40, 40], [40, 72, 110], [50, 96, 70], [140, 100, 50], [90, 60, 90], [70, 60, 50]];
+    while (x < 28) {
+      const w = 3 + Math.floor(r() * 3);
+      const h = 7 + Math.floor(r() * 3);
+      const c = cols[Math.floor(r() * cols.length)];
+      o.box(x, y0 + 10 - h, w, h, c, 1.2, 0.75);
+      o.rect(x + 1, y0 + 12 - h, Math.max(1, w - 2), 1, BRASS);
+      x += w;
+    }
+  };
+  const shelf = (index, special) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        o.box(1, 0, 30, 30, [100, 66, 40], 1.2, 0.7);
+        o.rect(2, 1, 28, 27, [60, 40, 28]);
+        for (const y of [1, 10, 19]) {
+          volumes(o, y, B * 3 + y + index);
+          o.rect(2, y + 9, 28, 1, [120, 82, 52]);
+        }
+        o.rect(2, 28, 28, 1, [120, 82, 52]);
+        special?.(o);
+      });
+    });
+  shelf(B + 18);
+  // B+19 the same shelf with the city statistical yearbook: a fat blue volume with a gilt title (clue yearbook)
+  shelf(B + 19, (o) => {
+    o.box(11, 10, 10, 9, [30, 62, 120], 1.3, 0.7);
+    o.rect(12, 12, 8, 1, BRASS);
+    o.rect(13, 14, 6, 1, BRASS);
+    o.rect(12, 16, 3, 1, [200, 200, 210]);
+    o.rect(11, 18, 10, 1, PAPER);
+  });
+  // B+20 a grey filing cabinet with one drawer open and papers sticking out (clue minutes)
+  drawTile(B + 20, (g, { obj, shadow }) => {
+    shadow(16, 29, 11, 2);
+    obj((o) => {
+      o.box(6, 2, 20, 27, [132, 138, 130], 1.2, 0.7);
+      for (let k = 0; k < 3; k++) {
+        const y = 4 + k * 8;
+        o.box(8, y, 16, 6, [150, 156, 148], 1.15, 0.8);
+        o.rect(13, y + 2, 6, 2, BRASS);
+        o.rect(14, y + 2, 4, 1, PAPER);
+      }
+      paper(o, 9, 0, 8, 7);
+      o.box(17, 1, 6, 5, [222, 196, 130], 1.1);
+      o.rect(10, 6, 12, 2, [60, 60, 66]);
+    });
+  });
+  // B+21 the council reporter's desk: a laptop with sticky notes and a coffee cup (puzzle harbour)
+  deskWith(B + 21, DESK, (o) => {
+    o.box(4, 3, 14, 10, [48, 52, 60], 1.3);
+    o.rect(5, 4, 12, 7, SCREEN_BG);
+    o.rect(6, 5, 7, 1, CYAN);
+    o.rect(6, 7, 9, 1, [120, 150, 190]);
+    o.rect(6, 9, 5, 1, [250, 190, 80]);
+    o.box(2, 13, 18, 2, [170, 174, 184], 1.1);
+    o.box(22, 4, 6, 6, [250, 232, 120], 1.1, 0.85);
+    o.box(24, 7, 5, 5, [236, 180, 190], 1.1, 0.85);
+    o.box(21, 10, 5, 4, [250, 250, 252], 1.1);
+    o.rect(26, 11, 2, 2, [190, 190, 200]);
+  });
+  // B+22..B+27 the rotary press, three tiles wide and two tall. Top row: reel stand with a roll of newsprint,
+  // the printing units, the folder; bottom row: the machine's base, the control panel with its keypad
+  // (puzzle press), the delivery tray with its stack and a note taped on (clue editor-note)
+  drawPiece([[B + 22, B + 23, B + 24], [B + 25, B + 26, B + 27]], (g, { obj, shadow }) => {
+    shadow(48, 61, 46, 3);
+    obj((o) => {
+      // frame
+      o.box(2, 22, 92, 38, PRESS_GREEN, 1.25, 0.65);
+      o.rect(2, 52, 92, 3, sh(PRESS_GREEN, 0.6));
+      // reel: a big paper roll end-on, with its brown core
+      o.ellipse(17, 20, 15, 15, [226, 220, 200]);
+      o.ellipse(17, 20, 11, 11, [240, 236, 220]);
+      o.ellipse(17, 20, 4, 4, [140, 100, 60]);
+      o.set(17, 20, INK);
+      o.rect(15, 4, 4, 3, STEEL);
+      // printing units: two inked cylinders and a rail
+      for (const x of [40, 56]) {
+        o.box(x, 6, 12, 26, STEEL, 1.3, 0.7);
+        o.rect(x + 2, 9, 8, 3, INK);
+        o.rect(x + 2, 16, 8, 3, INK);
+        o.rect(x + 2, 23, 8, 3, [60, 90, 150]);
+      }
+      o.rect(32, 24, 40, 3, [90, 96, 106]);
+      // folder: a hopper, with a red warning stripe
+      o.box(72, 8, 22, 20, STEEL, 1.25, 0.7);
+      o.rect(74, 24, 18, 2, RED);
+      o.rect(78, 11, 10, 4, [60, 64, 74]);
+      // belly: panels and rivets
+      for (const x of [6, 22]) o.box(x, 36, 14, 14, sh(PRESS_GREEN, 1.12), 1.2, 0.75);
+      // control panel with the keypad (middle tile)
+      o.box(36, 34, 24, 22, [50, 54, 64], 1.3, 0.7);
+      o.rect(38, 36, 20, 5, [14, 22, 16]);
+      for (let i = 0; i < 5; i++) o.rect(40 + i * 3, 37, 2, 3, [110, 230, 140]);
+      for (let r = 0; r < 3; r++)
+        for (let c = 0; c < 3; c++) o.box(41 + c * 5, 43 + r * 4, 4, 3, [200, 204, 212], 1.15, 0.8);
+      o.rect(56, 43, 2, 3, [60, 200, 90]);
+      o.rect(56, 47, 2, 3, RED);
+      // delivery tray with a stack of folded papers
+      o.box(68, 38, 26, 18, sh(STEEL, 0.85), 1.2, 0.7);
+      o.box(70, 40, 16, 6, NEWS, 1.05, 0.85);
+      o.box(70, 45, 16, 5, PAPER, 1.05, 0.85);
+      o.rect(72, 41, 8, 1, INK);
+      // the taped note
+      o.box(86, 40, 8, 9, [250, 232, 120], 1.1, 0.8);
+      for (const y of [42, 44, 46]) o.rect(87, y, 5, 1, [120, 100, 60]);
+      o.rect(88, 39, 4, 2, [230, 230, 220, 190]);
+    });
+  });
+  // B+28 two big rolls of newsprint standing on pallets
+  drawTile(B + 28, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(1, 25, 30, 4, [150, 110, 70], 1.2, 0.7);
+      for (const cx of [9, 23]) {
+        o.rect(cx - 7, 8, 14, 17, [226, 220, 200]);
+        o.rect(cx - 7, 8, 2, 17, sh([226, 220, 200], 0.85));
+        o.ellipse(cx, 8, 7, 3, [244, 240, 224]);
+        o.ellipse(cx, 8, 2, 1, [140, 100, 60]);
+        o.rect(cx - 7, 16, 14, 1, [170, 140, 100]);
+      }
+    });
+  });
+  // B+29 bundles of printed newspapers, tied with string, stacked two high
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(3, 18, 26, 10, NEWS, 1.05, 0.8);
+      o.rect(3, 22, 26, 1, sh(NEWS, 0.78));
+      o.rect(10, 18, 1, 10, [150, 120, 80]);
+      o.rect(21, 18, 1, 10, [150, 120, 80]);
+      o.box(5, 9, 22, 9, PAPER, 1.05, 0.8);
+      o.rect(7, 11, 10, 2, INK);
+      o.rect(7, 14, 4, 2, [150, 154, 150]);
+      o.rect(13, 14, 10, 1, [130, 126, 120]);
+      o.rect(15, 9, 1, 9, [150, 120, 80]);
+    });
+  });
+  // B+30 the harbour master's logbook: a weathered navy ledger lying open on a small round table by the window,
+  // a brass ship's lantern beside it (clue logbook)
+  drawTile(B + 30, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.rect(14, 18, 4, 10, [96, 64, 40]);
+      o.rect(9, 27, 14, 2, [96, 64, 40]);
+      o.ellipse(16, 17, 13, 5, DESK);
+      o.ellipse(16, 16, 13, 4.5, sh(DESK, 1.15));
+      o.box(4, 9, 17, 9, [34, 52, 92], 1.25, 0.7);
+      o.rect(5, 10, 7, 7, PAPER);
+      o.rect(13, 10, 7, 7, PAPER);
+      o.rect(12, 10, 1, 7, sh(PAPER, 0.8));
+      for (const y of [11, 13, 15]) {
+        o.rect(6, y, 5, 1, [90, 96, 130]);
+        o.rect(14, y, 5 - (y % 3), 1, [90, 96, 130]);
+      }
+      o.rect(17, 11, 2, 1, RED);
+      o.box(24, 6, 5, 10, BRASS, 1.25, 0.7);
+      o.rect(25, 8, 3, 5, [250, 226, 140]);
+      o.rect(25, 4, 3, 2, sh(BRASS, 0.8));
+    });
+  });
+  // B+31 the handbook: the paper's style book on a lectern, a thick red volume with a gilt masthead
+  drawTile(B + 31, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.rect(14, 14, 4, 13, [96, 64, 40]);
+      o.rect(9, 26, 14, 3, [96, 64, 40]);
+      o.box(5, 6, 22, 9, DESK, 1.2);
+      o.box(7, 2, 18, 9, [130, 36, 40], 1.3);
+      o.rect(7, 2, 2, 9, [90, 24, 28]);
+      o.rect(11, 4, 11, 2, BRASS);
+      o.rect(13, 7, 7, 1, BRASS);
+      o.rect(10, 9, 13, 1, PAPER);
+    });
+  });
+  solid(B, B + 1, B + 2, ...range(B + 8, B + 31));
+}
+// --- end stats-press ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

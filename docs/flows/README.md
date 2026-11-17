@@ -16,6 +16,7 @@ One page per room with a Mermaid flowchart of every station, clue, data file and
 - [The Rigged Fair](stats-fair.md) (`stats-fair`)
 - [The Chocolate Experiment](stats-ab.md) (`stats-ab`)
 - [The Miracle Spa](stats-spa.md) (`stats-spa`)
+- [The Midnight Edition](stats-press.md) (`stats-press`)
 - [The Night Post](nn-post.md) (`nn-post`)
 - [The Varda Tablets](nn-tablets.md) (`nn-tablets`)
 - [The Seed Bank](ml-seeds.md) (`ml-seeds`)
