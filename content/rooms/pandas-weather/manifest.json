@@ -1,0 +1,572 @@
+{
+  "version": 1,
+  "salt": "4f9d2a7c18e3b056",
+  "title": {
+    "en": "The Weather Station Archive",
+    "de": "Das Archiv der Wetterstation"
+  },
+  "category": "python",
+  "difficulty": "intermediate",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas",
+      "BeautifulSoup"
+    ],
+    "practises": {
+      "en": "Messy sources: nested JSON with json_normalize, an API with pages and a next cursor, HTML tables and lists with BeautifulSoup and read_html, German number formats, UTC against local time with daylight saving (the missing and the doubled hour), resample by local days.",
+      "de": "Unordentliche Quellen: verschachteltes JSON mit json_normalize, eine API mit Seiten und next-Cursor, HTML-Tabellen und -Listen mit BeautifulSoup und read_html, deutsche Zahlenformate, UTC gegen Ortszeit mit Sommerzeit (die fehlende und die doppelte Stunde), resample nach Ortstagen."
+    },
+    "story": {
+      "en": "A mountain weather station's mast measured a record gust on the night the clocks went back; snowed in with the retired observer's archive, trainees have until morning to prove which gust counts.",
+      "de": "Der Mast einer Bergwetterstation hat in der Nacht der Zeitumstellung eine Rekordböe gemessen; eingeschneit mit dem Archiv der Beobachterin haben Praktikanten bis zum Morgen Zeit zu belegen, welche Böe zählt."
+    }
+  },
+  "intro": {
+    "en": "Hochfirn weather station, 3,106 m up in the Austrian Alps, a night in November. For 140 years an observer has lived up here; in spring the station goes automatic, and Agnes Moser, the last observer, retires.\n\nOn the night of 25 to 26 October, the night the clocks went back, storm Kassandra crossed the summit, and the mast computer showed a gust of 214 km/h. The national record is 196 km/h.\n\nAt 8:00 tomorrow the weather service's record committee decides, and it wants the record form tonight, by radio. Agnes had to go down to the valley with the last cable car before the next front. She left you, the weather service's trainees, her archive: the mast computer, her logbook, the instrument register, the logger's year and pages saved from the service's website. The storm door is bolted for the night; the valley station will send the first car up for you as soon as the form is through.\n\nThis room loads Python with pandas, BeautifulSoup and lxml: the first puzzle you open takes a little while.",
+    "de": "Wetterwarte Hochfirn, 3.106 m hoch in den österreichischen Alpen, eine Nacht im November. Seit 140 Jahren lebt hier oben ein Beobachter; im Frühjahr wird die Station automatisch, und Agnes Moser, die letzte Beobachterin, geht in Pension.\n\nIn der Nacht vom 25. auf den 26. Oktober, der Nacht der Zeitumstellung, zog Sturm Kassandra über den Gipfel, und der Mastrechner zeigte eine Böe von 214 km/h. Der Landesrekord liegt bei 196 km/h.\n\nMorgen um 8:00 entscheidet die Rekordkommission des Wetterdienstes, und sie will das Rekordformular noch heute Nacht, per Funk. Agnes musste vor der nächsten Front mit der letzten Gondel ins Tal. Euch, den Praktikanten des Wetterdienstes, hat sie ihr Archiv hinterlassen: den Mastrechner, ihr Beobachtungsbuch, das Instrumentenregister, das Jahr des Loggers und gespeicherte Seiten der Website des Dienstes. Die Sturmtür ist für die Nacht verriegelt; die Talstation schickt euch die erste Gondel hinauf, sobald das Formular durch ist.\n\nDieser Raum lädt Python mit pandas, BeautifulSoup und lxml: Das erste Rätsel, das ihr öffnet, braucht einen Moment."
+  },
+  "packages": [
+    "pandas",
+    "beautifulsoup4",
+    "lxml",
+    "tzdata"
+  ],
+  "puzzles": [
+    {
+      "id": "register",
+      "title": {
+        "en": "The instrument cabinet",
+        "de": "Der Instrumentenschrank"
+      },
+      "text": {
+        "en": "A tall cabinet of spare cups, vanes and toolboxes, with a laptop on its shelf that holds the station's instrument register, exported from its database as JSON. Which anemometer measured the storm, and with which correction factor?\n\n`register_json` is the export as text. Every instrument has nested details (`model`, `mount`) and a `history`: a list of events, such as installed, removed, or calibrated with a `factor`. A calibration's factor applies from its date until the next calibration.\n\n1. Turn the histories into one table with one row per event, keeping each instrument's serial number, kind and mount: `flat`.\n2. Store the serial number of the anemometer that measured the storm for the mast computer as `serial`.\n3. Store its correction factor in the storm night as `factor`.",
+        "de": "Ein hoher Schrank mit Ersatzschalen, Windfahnen und Werkzeugkisten, auf seinem Brett ein Laptop mit dem Instrumentenregister der Station, aus seiner Datenbank als JSON exportiert. Welches Anemometer hat den Sturm gemessen, und mit welchem Korrekturfaktor?\n\n`register_json` ist der Export als Text. Jedes Instrument hat verschachtelte Angaben (`model`, `mount`) und eine `history`: eine Liste von Ereignissen, etwa installed (eingebaut), removed (ausgebaut) oder calibrated (kalibriert) mit einem `factor`. Der Faktor einer Kalibrierung gilt von ihrem Datum bis zur nächsten Kalibrierung.\n\n1. Macht aus den Verläufen eine Tabelle mit einer Zeile pro Ereignis, die Seriennummer, Art und Montage jedes Instruments behält: `flat`.\n2. Speichert die Seriennummer des Anemometers, das den Sturm für den Mastrechner gemessen hat, als `serial`.\n3. Speichert seinen Korrekturfaktor in der Sturmnacht als `factor`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import json\nimport pandas as pd\n\nregister = json.loads(register_json)\nprint(register[\"instruments\"][0])\n\nflat = None     # one row per history event, with the instrument's serial, kind and mount\nserial = None   # the anemometer that measured the storm for the mast computer\nfactor = None   # its correction factor in the storm night",
+        "de": "import json\nimport pandas as pd\n\nregister = json.loads(register_json)\nprint(register[\"instruments\"][0])\n\nflat = None     # eine Zeile pro Ereignis, mit Seriennummer, Art und Montage des Instruments\nserial = None   # das Anemometer, das den Sturm für den Mastrechner gemessen hat\nfactor = None   # sein Korrekturfaktor in der Sturmnacht"
+      },
+      "data": "register.py",
+      "check": {
+        "type": "python",
+        "expr": "_register_check(flat, serial, factor)",
+        "hash": "a38341c96f73150aa691f1a66e09f76512ed441f5d34516475afa8ac65890bc7"
+      },
+      "practises": {
+        "en": "Nested JSON: json.loads, pd.json_normalize with record_path and meta (nested keys as dotted columns), choosing records by date",
+        "de": "Verschachteltes JSON: json.loads, pd.json_normalize mit record_path und meta (verschachtelte Schlüssel als Spalten mit Punkt), Einträge nach Datum auswählen"
+      },
+      "clues": [
+        "mast-photo"
+      ],
+      "hints": [
+        {
+          "en": "A photo of the north mast hangs beside the cabinet: it says which anemometer the mast computer reads. `pd.json_normalize(register[\"instruments\"], record_path=\"history\", meta=[\"serial\", \"kind\"])` gives one row per event.",
+          "de": "Neben dem Schrank hängt ein Foto des Nordmasts: Darauf steht, welches Anemometer der Mastrechner ausliest. `pd.json_normalize(register[\"instruments\"], record_path=\"history\", meta=[\"serial\", \"kind\"])` gibt eine Zeile pro Ereignis."
+        },
+        {
+          "en": "Nested keys go into `meta` as lists: `[\"mount\", \"place\"]` and `[\"mount\", \"height_m\"]` become the columns `mount.place` and `mount.height_m`. Two anemometers have been at that spot on the mast: which one was installed, and not yet removed, on 26 October 2025?",
+          "de": "Verschachtelte Schlüssel kommen als Listen in `meta`: `[\"mount\", \"place\"]` und `[\"mount\", \"height_m\"]` werden zu den Spalten `mount.place` und `mount.height_m`. An dieser Stelle des Masts waren zwei Anemometer: Welches war am 26. Oktober 2025 eingebaut und noch nicht wieder ausgebaut?"
+        },
+        {
+          "en": "WS-4471 was removed on 3 September 2025, and WS-5203 installed the same day. WS-5203's calibrations: 21 August (0.962) and 6 November (0.948, after the storm). So `serial = \"WS-5203\"` and `factor = 0.962`.",
+          "de": "WS-4471 wurde am 3. September 2025 ausgebaut und WS-5203 am selben Tag eingebaut. Die Kalibrierungen von WS-5203: 21. August (0,962) und 6. November (0,948, nach dem Sturm). Also `serial = \"WS-5203\"` und `factor = 0.962`."
+        }
+      ],
+      "reveal": {
+        "en": "At the top of the north mast in the storm night: **WS-5203**, a heated cup anemometer, installed on 3 September after WS-4471's bearing wore out. Its wind tunnel calibration of 21 August gives a correction factor of **0.962**: it reads a little high. (The 0.948 of 6 November came after the storm.)",
+        "de": "Oben am Nordmast in der Sturmnacht: **WS-5203**, ein beheiztes Schalenanemometer, eingebaut am 3. September, nachdem das Lager von WS-4471 verschlissen war. Seine Kalibrierung im Windkanal vom 21. August gibt einen Korrekturfaktor von **0,962**: Es misst ein wenig zu hoch. (Die 0,948 vom 6. November kamen nach dem Sturm.)"
+      }
+    },
+    {
+      "id": "yearbook",
+      "title": {
+        "en": "The yearbook shelf",
+        "de": "Das Jahrbuchregal"
+      },
+      "text": {
+        "en": "A shelf of bound yearbooks, one for every year since 1886, and a gap at the end for 2025. The committee wants the station's 2025 yearbook line with the file. How many ice days and frost days did Hochfirn have in 2025?\n\n`logger` is the temperature logger's file for 2025: one row per hour, its `time` as the logger writes it, in UTC, and `temp` in °C.\n\n1. Store the number of ice days in 2025 as `ice_days`, and of frost days as `frost_days`.\n2. Store the ice days of each month, January first, as `monthly_ice`.",
+        "de": "Ein Regal gebundener Jahrbücher, eines für jedes Jahr seit 1886, und am Ende eine Lücke für 2025. Die Kommission will die Jahrbuchzeile der Station für 2025 mit der Akte. Wie viele Eistage und Frosttage hatte Hochfirn 2025?\n\n`logger` ist die Datei des Temperaturloggers für 2025: eine Zeile pro Stunde, ihre `time`, wie der Logger sie schreibt, in UTC, und `temp` in °C.\n\n1. Speichert die Zahl der Eistage 2025 als `ice_days` und die der Frosttage als `frost_days`.\n2. Speichert die Eistage jedes Monats, Januar zuerst, als `monthly_ice`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nprint(logger.head())\n\nice_days = None      # ice days in 2025\nfrost_days = None    # frost days in 2025\nmonthly_ice = None   # ice days per month, January first",
+        "de": "import pandas as pd\n\nprint(logger.head())\n\nice_days = None      # Eistage 2025\nfrost_days = None    # Frosttage 2025\nmonthly_ice = None   # Eistage pro Monat, Januar zuerst"
+      },
+      "data": "yearbook.py",
+      "check": {
+        "type": "python",
+        "expr": "_yearbook_check(ice_days, frost_days, monthly_ice)",
+        "hash": "b42ddc7e744c0d48d26923c4fc07f80f23f7e913fbc0bad6f5fafa2d7e6f4841"
+      },
+      "practises": {
+        "en": "resample to days and months with min, max and sum, converting UTC to local time first so that days run on the station clock, partial string indexing with .loc[\"2025\"]",
+        "de": "resample auf Tage und Monate mit min, max und sum, vorher UTC in Ortszeit umrechnen, damit Tage nach der Stationsuhr laufen, Auswahl per Text mit .loc[\"2025\"]"
+      },
+      "clues": [
+        "preface"
+      ],
+      "hints": [
+        {
+          "en": "Last year's yearbook lies open on the reading desk by the window: its preface defines both kinds of day, and which days the yearbook counts. `resample` needs a DatetimeIndex: `temp = logger.set_index(pd.to_datetime(logger[\"time\"]))[\"temp\"]`.",
+          "de": "Das Jahrbuch des letzten Jahres liegt aufgeschlagen auf dem Lesepult am Fenster: Sein Vorwort definiert beide Arten von Tagen, und welche Tage das Jahrbuch zählt. `resample` braucht einen DatetimeIndex: `temp = logger.set_index(pd.to_datetime(logger[\"time\"]))[\"temp\"]`."
+        },
+        {
+          "en": "The yearbook's days run on the station clock, not in UTC: convert first with `.dt.tz_localize(\"UTC\").dt.tz_convert(\"Europe/Vienna\")`. Then `daily = temp.resample(\"D\").agg([\"min\", \"max\"])`. The logger's last hour is already 1 January 2026 on the station clock: keep `daily.loc[\"2025\"]`.",
+          "de": "Die Tage des Jahrbuchs laufen nach der Stationsuhr, nicht in UTC: Rechnet zuerst um mit `.dt.tz_localize(\"UTC\").dt.tz_convert(\"Europe/Vienna\")`. Dann `daily = temp.resample(\"D\").agg([\"min\", \"max\"])`. Die letzte Stunde des Loggers ist auf der Stationsuhr schon der 1. Januar 2026: Behaltet `daily.loc[\"2025\"]`."
+        },
+        {
+          "en": "`ice = daily[\"max\"] < 0`, `ice_days = int(ice.sum())`, `frost_days = int((daily[\"min\"] < 0).sum())` and `monthly_ice = ice.resample(\"MS\").sum()`: 204 ice days and 340 frost days.",
+          "de": "`ice = daily[\"max\"] < 0`, `ice_days = int(ice.sum())`, `frost_days = int((daily[\"min\"] < 0).sum())` und `monthly_ice = ice.resample(\"MS\").sum()`: 204 Eistage und 340 Frosttage."
+        }
+      ],
+      "reveal": {
+        "en": "Hochfirn's 2025 for the yearbook: **204** ice days, on which the summit never thawed, and 340 frost days; even July had two ice days. Counted in the logger's UTC days it would have been 199 and 346: on a few nights, a warm or cold spell around midnight fell on the other side of the line.",
+        "de": "Hochfirns 2025 fürs Jahrbuch: **204** Eistage, an denen der Gipfel nie getaut hat, und 340 Frosttage; selbst der Juli hatte zwei Eistage. In den UTC-Tagen des Loggers gezählt wären es 199 und 346 gewesen: In ein paar Nächten fiel eine warme oder kalte Phase um Mitternacht auf die andere Seite der Grenze."
+      }
+    },
+    {
+      "id": "logbook",
+      "title": {
+        "en": "Agnes's logbook",
+        "de": "Agnes' Beobachtungsbuch"
+      },
+      "text": {
+        "en": "Agnes's logbook lies open on the observer's desk: every observation, snow measurement and repair of 2025, in her neat hand, each with the time on the station clock. The station clock runs on Austrian time, summer time included (`\"Europe/Vienna\"`); the mast computer counts in UTC. When, in UTC, did Agnes de-ice the anemometer in the storm night?\n\n`logbook` holds every entry in the order Agnes wrote it: `date` and `time` as written, a one-letter `code` and a `reading`.\n\n1. Store every entry's time in UTC, in the logbook's order, as `times_utc`.\n2. How many entries carry a time the station clock never showed? `impossible`.\n3. Store the times, in UTC, at which Agnes de-iced the anemometer in the night from 25 to 26 October, as a list: `deice_utc`.",
+        "de": "Agnes' Beobachtungsbuch liegt aufgeschlagen auf dem Beobachtertisch: jede Beobachtung, jede Schneemessung und jede Reparatur von 2025, in ihrer sauberen Schrift, jeweils mit der Zeit der Stationsuhr. Die Stationsuhr geht nach österreichischer Zeit, Sommerzeit inklusive (`\"Europe/Vienna\"`); der Mastrechner zählt in UTC. Wann, in UTC, hat Agnes in der Sturmnacht das Anemometer enteist?\n\n`logbook` enthält jeden Eintrag in der Reihenfolge, in der Agnes ihn geschrieben hat: `date` und `time` wie geschrieben, einen `code` aus einem Buchstaben und einen Messwert `reading`.\n\n1. Speichert die Zeit jedes Eintrags in UTC, in der Reihenfolge des Buchs, als `times_utc`.\n2. Wie viele Einträge tragen eine Zeit, die die Stationsuhr nie gezeigt hat? `impossible`.\n3. Speichert die Zeiten, in UTC, zu denen Agnes in der Nacht vom 25. auf den 26. Oktober das Anemometer enteist hat, als Liste: `deice_utc`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nprint(logbook.head(10))\n\nlocal = pd.to_datetime(logbook[\"date\"] + \" \" + logbook[\"time\"], format=\"%d.%m.%Y %H:%M\")\n\ntimes_utc = None    # every entry's time in UTC, in the logbook's order\nimpossible = None   # entries at a time the station clock never showed\ndeice_utc = None    # the anemometer's de-icings in the night of 25 to 26 October, in UTC",
+        "de": "import pandas as pd\n\nprint(logbook.head(10))\n\nlocal = pd.to_datetime(logbook[\"date\"] + \" \" + logbook[\"time\"], format=\"%d.%m.%Y %H:%M\")\n\ntimes_utc = None    # die Zeit jedes Eintrags in UTC, in der Reihenfolge des Buchs\nimpossible = None   # Einträge zu einer Zeit, die die Stationsuhr nie gezeigt hat\ndeice_utc = None    # die Enteisungen des Anemometers in der Nacht vom 25. auf den 26. Oktober, in UTC"
+      },
+      "data": "logbook.py",
+      "check": {
+        "type": "python",
+        "expr": "_logbook_check(times_utc, impossible, deice_utc)",
+        "hash": "90f65706d4508bede4057b95030a9bb13f1f095e2e11bf5859eb7747520d5dcf"
+      },
+      "practises": {
+        "en": "Local time and UTC: tz_localize and tz_convert, daylight saving time, the missing hour in spring (nonexistent=\"NaT\") and the doubled hour in autumn (ambiguous=\"infer\")",
+        "de": "Ortszeit und UTC: tz_localize und tz_convert, Sommerzeit, die fehlende Stunde im Frühling (nonexistent=\"NaT\") und die doppelte Stunde im Herbst (ambiguous=\"infer\")"
+      },
+      "clues": [
+        "code-card"
+      ],
+      "hints": [
+        {
+          "en": "Agnes's code card hangs beside the radio in the hall: it says which letter means what. `local.dt.tz_localize(\"Europe/Vienna\")` gives every time its zone, but it stops at two kinds of times. Read the errors.",
+          "de": "Agnes' Codekarte hängt in der Eingangshalle neben dem Funkgerät: Darauf steht, welcher Buchstabe was bedeutet. `local.dt.tz_localize(\"Europe/Vienna\")` gibt jeder Zeit ihre Zone, bricht aber bei zwei Arten von Zeiten ab. Lest die Fehlermeldungen."
+        },
+        {
+          "en": "In spring the clocks jump from 2:00 to 3:00, so a time in between never existed: `nonexistent=\"NaT\"` makes it NaT. In autumn 2:00 to 2:59 comes twice; because Agnes wrote in order, `ambiguous=\"infer\"` can tell the first (summer time) from the second. Then `.dt.tz_convert(\"UTC\")`.",
+          "de": "Im Frühling springt die Uhr von 2:00 auf 3:00, eine Zeit dazwischen hat es also nie gegeben: `nonexistent=\"NaT\"` macht daraus NaT. Im Herbst kommt 2:00 bis 2:59 zweimal; weil Agnes der Reihe nach geschrieben hat, kann `ambiguous=\"infer\"` die erste (Sommerzeit) von der zweiten unterscheiden. Dann `.dt.tz_convert(\"UTC\")`."
+        },
+        {
+          "en": "`times_utc = local.dt.tz_localize(\"Europe/Vienna\", ambiguous=\"infer\", nonexistent=\"NaT\").dt.tz_convert(\"UTC\")`, `impossible = int(times_utc.isna().sum())`, and the E entries between 25 October 18:00 and 26 October 08:00 on the station clock: 21:10 and 01:45 UTC.",
+          "de": "`times_utc = local.dt.tz_localize(\"Europe/Vienna\", ambiguous=\"infer\", nonexistent=\"NaT\").dt.tz_convert(\"UTC\")`, `impossible = int(times_utc.isna().sum())`, und die E-Einträge zwischen 25. Oktober 18:00 und 26. Oktober 08:00 auf der Stationsuhr: 21:10 und 01:45 UTC."
+        }
+      ],
+      "reveal": {
+        "en": "Agnes de-iced the anemometer twice in the storm night: at 23:10 (21:10 UTC), and at 02:45, the second 02:45, after the clocks had gone back from 3:00 to 2:00: **01:45 UTC**. Read as summer time it would have been 00:45. And one entry is impossible: Felix, the winter trainee, wrote down a snow depth at 02:30 on 30 March, the night the clocks jumped from 2:00 to 3:00.",
+        "de": "Agnes hat das Anemometer in der Sturmnacht zweimal enteist: um 23:10 (21:10 UTC) und um 02:45, dem zweiten 02:45, nachdem die Uhren von 3:00 auf 2:00 zurückgestellt waren: **01:45 UTC**. Als Sommerzeit gelesen wäre es 00:45 gewesen. Und ein Eintrag ist unmöglich: Felix, der Winterpraktikant, hat am 30. März um 02:30 eine Schneehöhe notiert, in der Nacht, in der die Uhren von 2:00 auf 3:00 sprangen."
+      }
+    },
+    {
+      "id": "mast",
+      "title": {
+        "en": "The mast computer",
+        "de": "Der Mastrechner"
+      },
+      "text": {
+        "en": "The mast computer hums in the instrument room, its cable running up through the roof into the storm. Its API serves the storm's 10-minute records in pages. What was the highest gust, and which gust will the committee accept?\n\n`api_get()` returns the first page as a dict: its `\"data\"` holds the records, and its `\"next\"` the cursor for the page after it, `api_get(cursor)`. On the last page, `\"next\"` is `None`.\n\n1. Collect the records of all pages into one flat table with one row per 10-minute record: `obs`. Store the number of records as `n_records`.\n2. Store the highest gust of all, in km/h, as `peak_gust`.\n3. Store the highest gust the committee accepts as `record_gust`, and its time (UTC) as `record_time`.",
+        "de": "Der Mastrechner summt im Instrumentenraum, sein Kabel läuft durchs Dach hinauf in den Sturm. Seine API liefert die 10-Minuten-Datensätze des Sturms in Seiten. Was war die höchste Böe, und welche Böe wird die Kommission anerkennen?\n\n`api_get()` gibt die erste Seite als dict zurück: Ihr `\"data\"` enthält die Datensätze und ihr `\"next\"` den Cursor für die Seite danach, `api_get(cursor)`. Auf der letzten Seite ist `\"next\"` gleich `None`.\n\n1. Sammelt die Datensätze aller Seiten in einer flachen Tabelle mit einer Zeile pro 10-Minuten-Datensatz: `obs`. Speichert die Zahl der Datensätze als `n_records`.\n2. Speichert die höchste Böe überhaupt, in km/h, als `peak_gust`.\n3. Speichert die höchste Böe, die die Kommission anerkennt, als `record_gust` und ihre Zeit (UTC) als `record_time`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import api_get\n\npage = api_get()\nprint(page[\"next\"])\nprint(page[\"data\"][0])\n\nobs = None           # one row per 10-minute record, from all pages\nn_records = None\npeak_gust = None     # the highest gust of all, km/h\nrecord_gust = None   # the highest gust the committee accepts, km/h\nrecord_time = None   # its time, UTC",
+        "de": "import pandas as pd\nfrom helpers import api_get\n\npage = api_get()\nprint(page[\"next\"])\nprint(page[\"data\"][0])\n\nobs = None           # eine Zeile pro 10-Minuten-Datensatz, aus allen Seiten\nn_records = None\npeak_gust = None     # die höchste Böe überhaupt, km/h\nrecord_gust = None   # die höchste Böe, die die Kommission anerkennt, km/h\nrecord_time = None   # ihre Zeit, UTC"
+      },
+      "data": "mast.py",
+      "check": {
+        "type": "python",
+        "expr": "_mast_check(obs, n_records, peak_gust, record_gust, record_time)",
+        "hash": "eed19bc08fe500ab67caa75acc5d5e63ab57bdaa2fe648d7626c9b20709dd1f6"
+      },
+      "practises": {
+        "en": "An API with pages: following a next cursor in a while loop, pd.json_normalize on nested records, duplicates at page boundaries, timestamps in UTC, excluding a time window with pd.Timedelta",
+        "de": "Eine API mit Seiten: einem next-Cursor in einer while-Schleife folgen, pd.json_normalize auf verschachtelte Datensätze, Duplikate an Seitengrenzen, Zeitstempel in UTC, ein Zeitfenster mit pd.Timedelta ausschließen"
+      },
+      "clues": [
+        "letter"
+      ],
+      "uses": [
+        "logbook"
+      ],
+      "hints": [
+        {
+          "en": "The committee's letter on Agnes's desk says which readings don't count; when the instrument was worked on, Agnes's logbook knows. Start with a loop that collects every page's `\"data\"`: `while page[\"next\"] is not None: page = api_get(page[\"next\"])`.",
+          "de": "Der Brief der Kommission auf Agnes' Schreibtisch sagt, welche Messungen nicht zählen; wann am Instrument gearbeitet wurde, weiß Agnes' Beobachtungsbuch. Beginnt mit einer Schleife, die das `\"data\"` jeder Seite sammelt: `while page[\"next\"] is not None: page = api_get(page[\"next\"])`."
+        },
+        {
+          "en": "`pd.json_normalize(records)` turns the nested `wind` and `temperature` into columns such as `wind.gust`. Each page starts with the last record of the page before: `drop_duplicates(\"time\")`. Then `obs[\"time\"] = pd.to_datetime(obs[\"time\"], utc=True)`.",
+          "de": "`pd.json_normalize(records)` macht aus den verschachtelten `wind` und `temperature` Spalten wie `wind.gust`. Jede Seite beginnt mit dem letzten Datensatz der Seite davor: `drop_duplicates(\"time\")`. Dann `obs[\"time\"] = pd.to_datetime(obs[\"time\"], utc=True)`."
+        },
+        {
+          "en": "Agnes de-iced the cups at 21:10 and 01:45 UTC. Drop every record within 10 minutes of either: `(obs[\"time\"] - t).abs() <= pd.Timedelta(minutes=10)`. Then `valid.loc[valid[\"wind.gust\"].idxmax()]`: 205 km/h at 00:50 UTC.",
+          "de": "Agnes hat die Schalen um 21:10 und 01:45 UTC enteist. Lasst jeden Datensatz weg, der höchstens 10 Minuten von einer davon entfernt ist: `(obs[\"time\"] - t).abs() <= pd.Timedelta(minutes=10)`. Dann `valid.loc[valid[\"wind.gust\"].idxmax()]`: 205 km/h um 00:50 UTC."
+        }
+      ],
+      "reveal": {
+        "en": "Six pages, 144 records once the repeated page boundaries are gone. The highest gust, 214 km/h at 01:40 UTC, and the 209 after it were measured while Agnes was knocking the ice off the cups: void. The highest gust the committee accepts: **205 km/h at 00:50 UTC**.",
+        "de": "Sechs Seiten, 144 Datensätze, wenn die doppelten Seitengrenzen weg sind. Die höchste Böe, 214 km/h um 01:40 UTC, und die 209 danach wurden gemessen, während Agnes das Eis von den Schalen schlug: ungültig. Die höchste Böe, die die Kommission anerkennt: **205 km/h um 00:50 UTC**."
+      }
+    },
+    {
+      "id": "website",
+      "title": {
+        "en": "The archive computer",
+        "de": "Der Archivrechner"
+      },
+      "text": {
+        "en": "The archive computer's browser kept the pages of the Alpenwetterdienst's website from the end of October: the list of stations around Hochfirn, and one page per station with its daily values for October. Did the neighbours feel the storm too?\n\n`saved_pages` maps each saved page's file name to its HTML. Start with `saved_pages[\"index.html\"]`: its links name the other pages.\n\n1. For every station close enough for the committee, store its highest gust on 26 October, in km/h (NaN if it measured none), by station name, as `gusts` (a dict or a Series).\n2. Store the number of stations that confirm the storm as `confirming`.",
+        "de": "Der Browser des Archivrechners hat die Seiten der Website des Alpenwetterdienstes vom Ende Oktober behalten: die Liste der Stationen rund um Hochfirn und eine Seite pro Station mit ihren Tageswerten für Oktober. Haben die Nachbarn den Sturm auch gespürt?\n\n`saved_pages` ordnet jedem Dateinamen einer gespeicherten Seite ihr HTML zu. Beginnt mit `saved_pages[\"index.html\"]`: Ihre Links nennen die anderen Seiten.\n\n1. Speichert für jede Station, die nah genug für die Kommission ist, ihre höchste Böe am 26. Oktober in km/h (NaN, wenn sie keine gemessen hat), nach Stationsnamen, als `gusts` (ein dict oder eine Series).\n2. Speichert die Zahl der Stationen, die den Sturm bestätigen, als `confirming`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "from io import StringIO\nimport pandas as pd\nfrom bs4 import BeautifulSoup\n\nsoup = BeautifulSoup(saved_pages[\"index.html\"], \"html.parser\")\nprint(soup.prettify())\n\ngusts = None        # station name -> highest gust on 26 October, km/h\nconfirming = None   # stations that confirm the storm",
+        "de": "from io import StringIO\nimport pandas as pd\nfrom bs4 import BeautifulSoup\n\nsoup = BeautifulSoup(saved_pages[\"index.html\"], \"html.parser\")\nprint(soup.prettify())\n\ngusts = None        # Stationsname -> höchste Böe am 26. Oktober, km/h\nconfirming = None   # Stationen, die den Sturm bestätigen"
+      },
+      "data": "website.py",
+      "check": {
+        "type": "python",
+        "expr": "_website_check(gusts, confirming)",
+        "hash": "dfbf7b9a62d9c8ea62cdb6ee32fac949301e28b409f2cd78e00661c2f1f697b3"
+      },
+      "practises": {
+        "en": "Saved web pages: BeautifulSoup with select, links and text from a list that pd.read_html can't read, pd.read_html with match, decimal=\",\", thousands=\".\" and na_values for German number formats",
+        "de": "Gespeicherte Webseiten: BeautifulSoup mit select, Links und Text aus einer Liste, die pd.read_html nicht lesen kann, pd.read_html mit match, decimal=\",\", thousands=\".\" und na_values für deutsche Zahlenformate"
+      },
+      "clues": [
+        "wall-map"
+      ],
+      "uses": [
+        "yearbook"
+      ],
+      "lock": {
+        "text": {
+          "en": "The archive computer asks for a password. A sticky note on its screen, in Agnes's hand: \"Password = this year's ice days, as they'll stand in the yearbook.\"",
+          "de": "Der Archivrechner fragt nach einem Passwort. Auf seinem Bildschirm klebt ein Zettel in Agnes' Handschrift: „Passwort = die Eistage dieses Jahres, wie sie im Jahrbuch stehen werden.“"
+        },
+        "from": "yearbook",
+        "mode": "number",
+        "hash": "a1dbd6284875a608f06aee5d91f184ff4541f496b3635aeb39d4b32a394bd623"
+      },
+      "hints": [
+        {
+          "en": "The map on the archive wall has Agnes's red circle and the committee's rule. The station list isn't a table, so `pd.read_html` can't read it: `soup.select(\"li.station\")` gives its items, and in each `li.a[\"href\"]`, `li.a.get_text()` and `li.select_one(\".km\").get_text()`.",
+          "de": "Die Karte an der Archivwand hat Agnes' roten Kreis und die Regel der Kommission. Die Stationsliste ist keine Tabelle, also kann `pd.read_html` sie nicht lesen: `soup.select(\"li.station\")` gibt ihre Einträge, und in jedem `li.a[\"href\"]`, `li.a.get_text()` und `li.select_one(\".km\").get_text()`."
+        },
+        {
+          "en": "Each station page has two tables; `pd.read_html(StringIO(html), match=\"Böe\")` returns only the one with gusts. The site writes `152,4` for 152.4, `2.871` for 2871 and `–` where there's no value: `decimal=\",\"`, `thousands=\".\"` and `na_values=[\"–\"]`.",
+          "de": "Jede Stationsseite hat zwei Tabellen; `pd.read_html(StringIO(html), match=\"Böe\")` gibt nur die mit den Böen zurück. Die Seite schreibt `152,4` für 152.4, `2.871` für 2871 und `–`, wo kein Wert ist: `decimal=\",\"`, `thousands=\".\"` und `na_values=[\"–\"]`."
+        },
+        {
+          "en": "Five stations lie within 30 km. On day 26: Talboden 96.1, Grauspitz 171.4, Kreuzjoch 152.9, Wetterkogel –, Hüttenalm 143.8. Three of them reach 140 km/h: `confirming = 3`.",
+          "de": "Fünf Stationen liegen innerhalb von 30 km. Am Tag 26: Talboden 96,1, Grauspitz 171,4, Kreuzjoch 152,9, Wetterkogel –, Hüttenalm 143,8. Drei davon erreichen 140 km/h: `confirming = 3`."
+        }
+      ],
+      "reveal": {
+        "en": "Five stations lie inside Agnes's circle. Grauspitz (171.4 km/h), Kreuzjoch (152.9) and Hüttenalm (143.8) all had storm gusts on 26 October; Talboden down in the valley saw 96.1, and Wetterkogel's anemometer failed. **3** stations confirm the storm. (Hohe Scharte's 188.2 doesn't count: it's 41 km away.)",
+        "de": "Fünf Stationen liegen in Agnes' Kreis. Grauspitz (171,4 km/h), Kreuzjoch (152,9) und Hüttenalm (143,8) hatten am 26. Oktober alle Sturmböen; Talboden unten im Tal kam auf 96,1, und das Anemometer am Wetterkogel ist ausgefallen. **3** Stationen bestätigen den Sturm. (Die 188,2 der Hohen Scharte zählen nicht: Sie liegt 41 km entfernt.)"
+      }
+    },
+    {
+      "id": "radio",
+      "title": {
+        "en": "The radio",
+        "de": "Das Funkgerät"
+      },
+      "text": {
+        "en": "The shortwave radio by the storm door, already tuned to the weather service in the valley. The duty officer is waiting for the committee's record form: the record gust in whole km/h, its time on the station clock as four digits, and the number of confirming stations, separated by spaces.\n\nOn the night the clocks go back, a time in the doubled hour gets a letter after it: A for the first time round (summer time), B for the second (winter time). For example `150 0215B 2`.",
+        "de": "Das Kurzwellenfunkgerät an der Sturmtür, schon auf den Wetterdienst im Tal eingestellt. Der Diensthabende wartet auf das Rekordformular der Kommission: die Rekordböe in ganzen km/h, ihre Zeit auf der Stationsuhr als vier Ziffern und die Zahl der bestätigenden Stationen, durch Leerzeichen getrennt.\n\nIn der Nacht der Zeitumstellung im Herbst bekommt eine Zeit in der doppelten Stunde einen Buchstaben dahinter: A beim ersten Durchgang (Sommerzeit), B beim zweiten (Winterzeit). Zum Beispiel `150 0215B 2`."
+      },
+      "workspace": "none",
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "5837ac05668abf60e66df4b31f8d985ad0eda0ddc19ad8c5ed14cc27bf37e449"
+      },
+      "practises": {
+        "en": "Putting the night's sources together: a calibration factor applied to a raw reading, a UTC time on the station clock in the doubled hour, and the neighbours' confirmation",
+        "de": "Die Quellen der Nacht zusammenführen: ein Kalibrierfaktor auf einen Rohwert angewandt, eine UTC-Zeit auf der Stationsuhr in der doppelten Stunde, und die Bestätigung der Nachbarn"
+      },
+      "clues": [
+        "letter"
+      ],
+      "uses": [
+        "mast",
+        "register",
+        "website"
+      ],
+      "final": true,
+      "hints": [
+        {
+          "en": "The committee's letter on Agnes's desk says how the gust goes on the form. Each part comes from one station: the mast computer, the instrument cabinet and the archive computer.",
+          "de": "Der Brief der Kommission auf Agnes' Schreibtisch sagt, wie die Böe aufs Formular kommt. Jeder Teil kommt von einer Station: dem Mastrechner, dem Instrumentenschrank und dem Archivrechner."
+        },
+        {
+          "en": "205 × 0.962 = 197.2. On the station clock, 00:50 UTC is `pd.Timestamp(\"2025-10-26 00:50\", tz=\"UTC\").tz_convert(\"Europe/Vienna\")`, 02:50+02:00: still summer time, so the first 02:50.",
+          "de": "205 × 0,962 = 197,2. Auf der Stationsuhr ist 00:50 UTC `pd.Timestamp(\"2025-10-26 00:50\", tz=\"UTC\").tz_convert(\"Europe/Vienna\")`, 02:50+02:00: noch Sommerzeit, also das erste 02:50."
+        },
+        {
+          "en": "`197 0250A 3`",
+          "de": "`197 0250A 3`"
+        }
+      ],
+      "reveal": {
+        "en": "The duty officer reads it back, there's a pause, then cheering on the line: **197 km/h at 02:50A, confirmed by three stations: a new national record, by one kilometre per hour.** Not the 214 on the mast computer's screen, but a record that will hold. At first light the cable car's lamp climbs out of the fog, and the storm door's bolt slides back. Down in the valley, Agnes heard it all on the radio.",
+        "de": "Der Diensthabende liest es zurück, eine Pause, dann Jubel in der Leitung: **197 km/h um 02:50A, bestätigt von drei Stationen: ein neuer Landesrekord, um einen Kilometer pro Stunde.** Nicht die 214 auf dem Bildschirm des Mastrechners, aber ein Rekord, der hält. Im ersten Licht steigt die Lampe der Gondel aus dem Nebel, und der Riegel der Sturmtür gleitet zurück. Unten im Tal hat Agnes alles am Funk mitgehört."
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "letter",
+      "title": {
+        "en": "The committee's letter",
+        "de": "Der Brief der Kommission"
+      },
+      "text": {
+        "en": "A letter on Agnes's desk, on the Alpenwetterdienst's letterhead:\n\n**Record Committee · Gust of 26 October 2025, Hochfirn**\nDear Ms Moser, please report by radio before 8:00:\n1. The record gust, corrected with the calibration factor of the anemometer that measured it (raw reading × factor), rounded to whole km/h.\n2. Readings taken within 10 minutes of any work on the instrument (de-icing, repairs) are void. If the highest gust is void, the highest valid gust is the record gust.\n3. Its time on the station clock.\n4. The number of neighbouring stations that confirm the storm.\n\nDr. R. Hollerbach, chair",
+        "de": "Ein Brief auf Agnes' Schreibtisch, auf dem Briefpapier des Alpenwetterdienstes:\n\n**Rekordkommission · Böe vom 26. Oktober 2025, Hochfirn**\nSehr geehrte Frau Moser, bitte melden Sie vor 8:00 per Funk:\n1. Die Rekordböe, korrigiert mit dem Kalibrierfaktor des Anemometers, das sie gemessen hat (Rohwert × Faktor), gerundet auf ganze km/h.\n2. Messungen, die höchstens 10 Minuten von einer Arbeit am Instrument (Enteisen, Reparatur) entfernt liegen, sind ungültig. Ist die höchste Böe ungültig, ist die höchste gültige Böe die Rekordböe.\n3. Ihre Zeit auf der Stationsuhr.\n4. Die Zahl der Nachbarstationen, die den Sturm bestätigen.\n\nDr. R. Hollerbach, Vorsitz"
+      }
+    },
+    {
+      "id": "code-card",
+      "title": {
+        "en": "The code card",
+        "de": "Die Codekarte"
+      },
+      "text": {
+        "en": "A laminated card pinned up beside the radio, in Agnes's hand:\n\n**LOGBOOK CODES**\nB · observation (temperature in °C)\nS · snow depth (cm)\nH · generator and heating checked\nE · anemometer de-iced",
+        "de": "Eine laminierte Karte neben dem Funkgerät, in Agnes' Handschrift:\n\n**CODES IM BEOBACHTUNGSBUCH**\nB · Beobachtung (Temperatur in °C)\nS · Schneehöhe (cm)\nH · Generator und Heizung geprüft\nE · Anemometer enteist"
+      }
+    },
+    {
+      "id": "preface",
+      "title": {
+        "en": "Last year's yearbook",
+        "de": "Das Jahrbuch des letzten Jahres"
+      },
+      "text": {
+        "en": "The 2024 yearbook lies open on the reading desk, at its preface:\n\n**How to read this yearbook**\nAn **ice day** is a day on which the temperature stays below 0 °C all day: its maximum is below 0 °C.\nA **frost day** is a day whose minimum is below 0 °C.\nEvery day in this yearbook is a calendar day on the station clock, from midnight to midnight.",
+        "de": "Das Jahrbuch 2024 liegt aufgeschlagen auf dem Lesepult, beim Vorwort:\n\n**Wie man dieses Jahrbuch liest**\nEin **Eistag** ist ein Tag, an dem die Temperatur den ganzen Tag unter 0 °C bleibt: Sein Maximum liegt unter 0 °C.\nEin **Frosttag** ist ein Tag, dessen Minimum unter 0 °C liegt.\nJeder Tag in diesem Jahrbuch ist ein Kalendertag auf der Stationsuhr, von Mitternacht bis Mitternacht."
+      }
+    },
+    {
+      "id": "mast-photo",
+      "title": {
+        "en": "The photo of the north mast",
+        "de": "Das Foto des Nordmasts"
+      },
+      "text": {
+        "en": "A framed photo beside the instrument cabinet: the north mast thick with rime, with Agnes's labels in white ink.\n\n**Top, 10 m:** the storm anemometer, cable down to the mast computer.\n**Halfway, 6 m:** the ultrasonic test sensor, not connected.\nAnd on the roof below, a small anemometer for the display in the kitchen.",
+        "de": "Ein gerahmtes Foto neben dem Instrumentenschrank: der Nordmast dick mit Raureif, mit Agnes' Beschriftung in weißer Tinte.\n\n**Oben, 10 m:** das Sturm-Anemometer, Kabel hinunter zum Mastrechner.\n**Auf halber Höhe, 6 m:** der Ultraschall-Testsensor, nicht angeschlossen.\nUnd unten auf dem Dach ein kleines Anemometer für die Anzeige in der Küche."
+      }
+    },
+    {
+      "id": "wall-map",
+      "title": {
+        "en": "The map on the archive wall",
+        "de": "Die Karte an der Archivwand"
+      },
+      "text": {
+        "en": "A large map of the mountains around Hochfirn. Someone has drawn a circle around the summit in red pencil, with a radius of **30 km**. Beside it, in Agnes's hand:\n\n\"Committee: a station inside the circle confirms the storm if its highest gust that day was at least **140 km/h**.\"",
+        "de": "Eine große Karte der Berge rund um Hochfirn. Jemand hat mit Rotstift einen Kreis um den Gipfel gezogen, mit einem Radius von **30 km**. Daneben, in Agnes' Handschrift:\n\n„Kommission: Eine Station im Kreis bestätigt den Sturm, wenn ihre höchste Böe an dem Tag mindestens **140 km/h** war.“"
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "Field guide to messy sources",
+      "de": "Feldführer für unordentliche Quellen"
+    },
+    "intro": {
+      "en": "What this archive's sources need, from JSON and web pages to clocks that skip and repeat an hour.",
+      "de": "Was die Quellen dieses Archivs brauchen, von JSON und Webseiten bis zu Uhren, die eine Stunde überspringen und wiederholen."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "JSON and APIs",
+          "de": "JSON und APIs"
+        },
+        "entries": [
+          {
+            "name": "json.loads(text)",
+            "text": {
+              "en": "Parses JSON text into Python objects: objects become dicts, arrays become lists.",
+              "de": "Liest JSON-Text in Python-Objekte ein: Objekte werden zu dicts, Arrays zu Listen."
+            },
+            "link": "https://docs.python.org/3/library/json.html#json.loads"
+          },
+          {
+            "name": "pd.json_normalize(data, record_path=, meta=)",
+            "text": {
+              "en": "Turns a list of (nested) dicts into a flat table; nested keys become columns joined with a dot, like `wind.gust`. `record_path` names a list inside each item to make one row per element of it; `meta` names the item's fields to copy onto those rows, with nested ones as lists (`[\"mount\", \"place\"]`).",
+              "de": "Macht aus einer Liste (verschachtelter) dicts eine flache Tabelle; verschachtelte Schlüssel werden zu Spalten, mit Punkt verbunden, wie `wind.gust`. `record_path` nennt eine Liste in jedem Eintrag, um eine Zeile pro Element daraus zu machen; `meta` nennt Felder des Eintrags, die auf diese Zeilen kopiert werden, verschachtelte als Listen (`[\"mount\", \"place\"]`)."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html"
+          },
+          {
+            "name": "while page[\"next\"] is not None:",
+            "text": {
+              "en": "An API that pages its results returns one page at a time, with a cursor (or link) to the next one; keep asking until there is none. Check the page boundaries: some APIs repeat a record there.",
+              "de": "Eine API, die ihre Ergebnisse in Seiten liefert, gibt eine Seite nach der anderen zurück, mit einem Cursor (oder Link) zur nächsten; fragt weiter, bis es keine mehr gibt. Prüft die Seitengrenzen: Manche APIs wiederholen dort einen Datensatz."
+            },
+            "link": "https://docs.python.org/3/reference/compound_stmts.html#the-while-statement"
+          },
+          {
+            "name": "df.drop_duplicates(subset)",
+            "text": {
+              "en": "Drops rows that repeat an earlier row, in all columns or only in `subset`.",
+              "de": "Entfernt Zeilen, die eine frühere Zeile wiederholen, in allen Spalten oder nur in `subset`."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html"
+          },
+          {
+            "name": "s.idxmax()",
+            "text": {
+              "en": "The index label of the largest value; `df.loc[s.idxmax()]` is that row.",
+              "de": "Das Index-Label des größten Werts; `df.loc[s.idxmax()]` ist diese Zeile."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.idxmax.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Web pages",
+          "de": "Webseiten"
+        },
+        "entries": [
+          {
+            "name": "BeautifulSoup(html, \"html.parser\")",
+            "text": {
+              "en": "Parses an HTML page into a tree of tags you can search; `soup.prettify()` prints it indented.",
+              "de": "Liest eine HTML-Seite in einen Baum von Tags ein, den ihr durchsuchen könnt; `soup.prettify()` gibt ihn eingerückt aus."
+            },
+            "link": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/"
+          },
+          {
+            "name": "soup.select(css), tag.select_one(css)",
+            "text": {
+              "en": "Find tags with a CSS selector: `\"li\"` every list item, `\"li.station\"` those with class `station`, `\".km\"` anything with class `km`. `select` returns a list, `select_one` the first match.",
+              "de": "Findet Tags mit einem CSS-Selektor: `\"li\"` jeden Listeneintrag, `\"li.station\"` die mit der Klasse `station`, `\".km\"` alles mit der Klasse `km`. `select` gibt eine Liste zurück, `select_one` den ersten Treffer."
+            },
+            "link": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/#css-selectors-through-the-css-property"
+          },
+          {
+            "name": "tag.a, tag[\"href\"], tag.get_text()",
+            "text": {
+              "en": "`tag.a` is the first link inside a tag, `tag[\"href\"]` an attribute, `tag.get_text()` the text inside it.",
+              "de": "`tag.a` ist der erste Link in einem Tag, `tag[\"href\"]` ein Attribut, `tag.get_text()` der Text darin."
+            },
+            "link": "https://www.crummy.com/software/BeautifulSoup/bs4/doc/#navigating-using-tag-names"
+          },
+          {
+            "name": "pd.read_html(StringIO(html), match=, decimal=, thousands=, na_values=)",
+            "text": {
+              "en": "Reads every `<table>` of a page into a list of DataFrames (it can't read lists or other tags). `match` keeps only tables containing that text. Pages in German write `1.234,5`: `decimal=\",\"` and `thousands=\".\"`; `na_values` names the placeholders for missing values.",
+              "de": "Liest jede `<table>` einer Seite in eine Liste von DataFrames (Listen und andere Tags kann es nicht lesen). `match` behält nur Tabellen, die diesen Text enthalten. Deutsche Seiten schreiben `1.234,5`: `decimal=\",\"` und `thousands=\".\"`; `na_values` nennt die Platzhalter für fehlende Werte."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.read_html.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Time zones",
+          "de": "Zeitzonen"
+        },
+        "entries": [
+          {
+            "name": "pd.to_datetime(s, format=, utc=)",
+            "text": {
+              "en": "Turns text into timestamps; `format` says how the text is written (`\"%d.%m.%Y %H:%M\"`), `utc=True` reads times that carry an offset or `Z` as UTC.",
+              "de": "Macht aus Text Zeitstempel; `format` sagt, wie der Text geschrieben ist (`\"%d.%m.%Y %H:%M\"`), `utc=True` liest Zeiten mit Offset oder `Z` als UTC."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html"
+          },
+          {
+            "name": "Daylight saving time",
+            "text": {
+              "en": "In the EU, clocks jump from 2:00 to 3:00 on the last Sunday in March (that hour never exists) and go back from 3:00 to 2:00 on the last Sunday in October (that hour happens twice). UTC has neither.",
+              "de": "In der EU springt die Uhr am letzten Sonntag im März von 2:00 auf 3:00 (diese Stunde gibt es nicht) und wird am letzten Sonntag im Oktober von 3:00 auf 2:00 zurückgestellt (diese Stunde gibt es zweimal). UTC hat beides nicht."
+            },
+            "link": "https://pandas.pydata.org/docs/user_guide/timeseries.html#time-zone-handling"
+          },
+          {
+            "name": "s.dt.tz_localize(tz, ambiguous=, nonexistent=)",
+            "text": {
+              "en": "Says which time zone naive times were written in (`\"UTC\"`, `\"Europe/Vienna\"`). `nonexistent=\"NaT\"` marks times that never happened; `ambiguous=\"infer\"` sorts out a doubled hour from the order of the times, `ambiguous=\"NaT\"` gives up on it.",
+              "de": "Sagt, in welcher Zeitzone naive Zeiten geschrieben wurden (`\"UTC\"`, `\"Europe/Vienna\"`). `nonexistent=\"NaT\"` markiert Zeiten, die es nie gab; `ambiguous=\"infer\"` löst eine doppelte Stunde aus der Reihenfolge der Zeiten auf, `ambiguous=\"NaT\"` gibt sie auf."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.dt.tz_localize.html"
+          },
+          {
+            "name": "s.dt.tz_convert(tz), ts.tz_convert(tz)",
+            "text": {
+              "en": "Shows the same moments in another time zone; the offset (`+02:00` summer, `+01:00` winter in Vienna) tells which side of a clock change a time is on.",
+              "de": "Zeigt dieselben Momente in einer anderen Zeitzone; der Offset (`+02:00` Sommer, `+01:00` Winter in Wien) zeigt, auf welcher Seite einer Zeitumstellung eine Zeit liegt."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.dt.tz_convert.html"
+          },
+          {
+            "name": "pd.Timedelta(minutes=10)",
+            "text": {
+              "en": "A length of time; the difference of two timestamps is one, and `.abs()` drops its sign.",
+              "de": "Eine Zeitdauer; die Differenz zweier Zeitstempel ist eine, und `.abs()` entfernt ihr Vorzeichen."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Timedelta.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Resampling",
+          "de": "Resampling"
+        },
+        "entries": [
+          {
+            "name": "df.set_index(col)",
+            "text": {
+              "en": "Makes a column the index; `resample` needs a DatetimeIndex.",
+              "de": "Macht eine Spalte zum Index; `resample` braucht einen DatetimeIndex."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.set_index.html"
+          },
+          {
+            "name": "s.resample(\"D\").agg([\"min\", \"max\"])",
+            "text": {
+              "en": "Groups a time series into calendar periods (`\"D\"` days, `\"MS\"` months, labelled by their first day) and summarises each. With a time zone on the index, the periods run in that zone's local time.",
+              "de": "Fasst eine Zeitreihe in Kalenderperioden zusammen (`\"D\"` Tage, `\"MS\"` Monate, benannt nach ihrem ersten Tag) und fasst jede zusammen. Hat der Index eine Zeitzone, laufen die Perioden in deren Ortszeit."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.resample.html"
+          },
+          {
+            "name": "s.loc[\"2025\"]",
+            "text": {
+              "en": "On a DatetimeIndex, a date string selects everything inside it: a year, a month (`\"2025-10\"`) or a day.",
+              "de": "Auf einem DatetimeIndex wählt ein Datumstext alles darin aus: ein Jahr, einen Monat (`\"2025-10\"`) oder einen Tag."
+            },
+            "link": "https://pandas.pydata.org/docs/user_guide/timeseries.html#partial-string-indexing"
+          }
+        ]
+      }
+    ]
+  }
+}

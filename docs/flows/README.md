@@ -10,6 +10,7 @@ One page per room with a Mermaid flowchart of every station, clue, data file and
 - [The Silent Archive](python-docs.md) (`python-docs`)
 - [The Butterfly House](python-debug.md) (`python-debug`)
 - [The Inherited Ledger](pandas-ledger.md) (`pandas-ledger`)
+- [The Weather Station Archive](pandas-weather.md) (`pandas-weather`)
 - [Night Train](sql-train.md) (`sql-train`)
 - [The Last Show](sql-cinema.md) (`sql-cinema`)
 - [Last Orders](sql-metrics.md) (`sql-metrics`)

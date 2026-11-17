@@ -52,6 +52,9 @@ const PRELOAD: Record<string, string[]> = {
   statsmodels: ['statsmodels.api'],
   scipy: ['scipy.optimize', 'scipy.stats'],
   'scikit-learn': ['sklearn.cluster', 'sklearn.preprocessing', 'sklearn.metrics', 'sklearn.model_selection', 'sklearn.pipeline'],
+  // the import name differs from the package name
+  beautifulsoup4: ['bs4'],
+  lxml: ['lxml.html'],
 };
 
 /**
