@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ImagePlot, Plot, ScatterPlot, SeriesPlot } from '../runners/protocol';
 
 // Charts from show_plot / show_hist / show_bars / plot_acf / plot_pacf. Plain SVG: lines for
 // series, bars for correlograms (with the ±significance band) and grouped columns for
-// histograms and bar charts, a hover readout, and a data table for screen readers.
+// histograms and bar charts, a hover readout, and a data table for screen readers. Line and
+// bar charts take a fixed y range (ylim, which may truncate bars), a log y axis and a second
+// y axis on the right, so a room can show how each of these misleads.
 // Colors are the validated categorical slots 1–3 (see styles.css).
 // show_images draws greyscale images instead, one small pixelated canvas each.
 // show_scatter draws points in up to 8 groups. Past three, no set of colors stays apart in
@@ -34,6 +36,40 @@ function niceTicks(lo: number, hi: number): number[] {
   const ticks: number[] = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) ticks.push(Math.abs(v) < step * 1e-9 ? 0 : v);
   return ticks;
+}
+
+/** Ticks for a log axis spanning 10^lo..10^hi: powers of ten, or 1-2-5 steps when that gives too few. */
+function logTicks(lo: number, hi: number): number[] {
+  const within = (v: number) => Math.log10(v) >= lo - 1e-9 && Math.log10(v) <= hi + 1e-9;
+  for (const steps of [[1], [1, 2, 5], [1, 1.5, 2, 3, 5, 7]]) {
+    const ticks: number[] = [];
+    for (let k = Math.floor(lo); k <= Math.ceil(hi); k++) for (const m of steps) if (within(m * 10 ** k)) ticks.push(m * 10 ** k);
+    if (ticks.length >= 3) return ticks;
+  }
+  return niceTicks(10 ** lo, 10 ** hi).filter((v) => v > 0);
+}
+
+/**
+ * One y axis: its range in drawing units (log10 of the values on a log axis), where the
+ * data maps to, and its ticks. A fixed `ylim` is used as given; a fitted range gets 5 % air.
+ */
+function yScale(values: number[], opts: { bar: boolean; band: number | null; ylim?: [number, number]; logy?: boolean }) {
+  const unit = (v: number) => (opts.logy ? Math.log10(v) : v);
+  let lo: number;
+  let hi: number;
+  if (opts.ylim) {
+    [lo, hi] = opts.ylim.map(unit) as [number, number];
+  } else {
+    const extra = opts.bar ? [0, -(opts.band ?? 0), opts.band ?? 0] : [];
+    lo = Math.min(...values.map(unit), ...extra);
+    hi = Math.max(...values.map(unit), ...extra);
+    if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
+    const span = hi - lo;
+    lo -= span * 0.05;
+    hi += span * 0.05;
+  }
+  const ticks = opts.logy ? logTicks(lo, hi) : niceTicks(lo, hi);
+  return { lo, hi, unit, ticks };
 }
 
 export function Chart({ plot }: { plot: Plot }) {
@@ -112,36 +148,43 @@ function ImageGrid({ plot }: { plot: ImagePlot }) {
 function SeriesChart({ plot }: { plot: SeriesPlot }) {
   const { t } = useTranslation();
   const [hover, setHover] = useState<number | null>(null);
+  const clipId = `chart-clip-${useId().replace(/:/g, '')}`;
   const n = plot.x.length;
-  const all = plot.series.flatMap((s) => s.values).filter((v): v is number => v !== null);
+  const onRight = (k: number) => plot.secondary?.includes(k) ?? false;
+  const valuesOf = (right: boolean) => plot.series.flatMap((s, k) => (onRight(k) === right ? s.values : [])).filter((v): v is number => v !== null);
+  const all = valuesOf(false);
   if (n === 0 || all.length === 0) return null;
 
   const bar = plot.kind !== 'line';
   // Correlograms label their x values as lags; histograms and bar charts show them as they are.
   const lagged = plot.kind === 'bar';
-  let lo = Math.min(...all, ...(bar ? [0, -(plot.band ?? 0)] : []));
-  let hi = Math.max(...all, ...(bar ? [0, plot.band ?? 0] : []));
-  if (lo === hi) [lo, hi] = [lo - 1, hi + 1];
-  const span = hi - lo;
-  lo -= span * 0.05;
-  hi += span * 0.05;
+  const left = yScale(all, { bar, band: plot.band, ylim: plot.ylim, logy: plot.logy });
+  // A second axis on the right (secondary_y) gets its own range, fitted to its lines.
+  const rightValues = valuesOf(true);
+  const right = rightValues.length ? yScale(rightValues, { bar, band: null, logy: plot.logy }) : null;
+  const pad = { ...PAD, right: right ? PAD.left : PAD.right };
 
-  const innerW = W - PAD.left - PAD.right;
+  const innerW = W - pad.left - pad.right;
   const innerH = H - PAD.top - PAD.bottom;
   const slot = innerW / n;
-  const xAt = (i: number) => PAD.left + (bar ? slot * (i + 0.5) : n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
-  const yAt = (v: number) => PAD.top + ((hi - v) / (hi - lo)) * innerH;
-  const ticks = niceTicks(lo, hi);
+  const xAt = (i: number) => pad.left + (bar ? slot * (i + 0.5) : n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+  const yOn = (axis: typeof left) => (v: number) => PAD.top + ((axis.hi - axis.unit(v)) / (axis.hi - axis.lo)) * innerH;
+  const yAt = yOn(left);
+  const ySeries = (k: number) => (onRight(k) && right ? yOn(right) : yAt);
+  // Bars grow from 0, or from the bottom of the axis when ylim starts above 0 (a truncated axis).
+  const base = plot.logy ? 10 ** left.lo : Math.min(Math.max(0, left.lo), left.hi);
+  const clamp = (v: number) => Math.min(Math.max(v, left.lo), left.hi);
   const xLabels = n <= 3 ? [...Array(n).keys()] : [0, Math.floor((n - 1) / 2), n - 1];
+  const seriesName = (k: number) => (onRight(k) ? t('chart.right', { name: plot.series[k]!.name }) : plot.series[k]!.name);
 
   const onMove = (e: MouseEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - box.left) / box.width) * W;
-    const i = bar ? Math.floor((x - PAD.left) / slot) : Math.round(((x - PAD.left) / innerW) * (n - 1));
+    const i = bar ? Math.floor((x - pad.left) / slot) : Math.round(((x - pad.left) / innerW) * (n - 1));
     setHover(i >= 0 && i < n ? i : null);
   };
 
-  const path = (values: (number | null)[]) => {
+  const path = (values: (number | null)[], y: (v: number) => number) => {
     let d = '';
     let pen = false;
     values.forEach((v, i) => {
@@ -149,7 +192,7 @@ function SeriesChart({ plot }: { plot: SeriesPlot }) {
         pen = false;
         return;
       }
-      d += `${pen ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`;
+      d += `${pen ? 'L' : 'M'}${xAt(i).toFixed(1)},${y(v).toFixed(1)}`;
       pen = true;
     });
     return d;
@@ -163,31 +206,39 @@ function SeriesChart({ plot }: { plot: SeriesPlot }) {
           {plot.series.map((s, i) => (
             <li key={i}>
               <span className={`chart-swatch series-${(i % 3) + 1}`} aria-hidden />
-              {s.name}
+              {seriesName(i)}
             </li>
           ))}
         </ul>
       )}
       <div className="chart-plot">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={plot.title ?? plot.series.map((s) => s.name).join(', ')} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
-          {ticks.map((v, i) => (
+          <clipPath id={clipId}>
+            <rect x={pad.left} y={PAD.top} width={innerW} height={innerH} />
+          </clipPath>
+          {left.ticks.map((v, i) => (
             <g key={i} className="chart-grid">
-              <line x1={PAD.left} x2={W - PAD.right} y1={yAt(v)} y2={yAt(v)} />
-              <text x={PAD.left - 6} y={yAt(v) + 4} textAnchor="end">
+              <line x1={pad.left} x2={W - pad.right} y1={yAt(v)} y2={yAt(v)} />
+              <text x={pad.left - 6} y={yAt(v) + 4} textAnchor="end">
                 {fmt(v)}
               </text>
             </g>
+          ))}
+          {right?.ticks.map((v, i) => (
+            <text key={`r${i}`} className="chart-axis" x={W - pad.right + 6} y={yOn(right)(v) + 4}>
+              {fmt(v)}
+            </text>
           ))}
           {xLabels.map((i) => (
             <text key={i} className="chart-axis" x={xAt(i)} y={H - 6} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>
               {String(plot.x[i])}
             </text>
           ))}
-          {bar && <line className="chart-zero" x1={PAD.left} x2={W - PAD.right} y1={yAt(0)} y2={yAt(0)} />}
+          {bar && <line className="chart-zero" x1={pad.left} x2={W - pad.right} y1={yAt(base)} y2={yAt(base)} />}
           {bar && plot.band !== null && (
             <>
-              <line className="chart-band" x1={PAD.left} x2={W - PAD.right} y1={yAt(plot.band)} y2={yAt(plot.band)} />
-              <line className="chart-band" x1={PAD.left} x2={W - PAD.right} y1={yAt(-plot.band)} y2={yAt(-plot.band)} />
+              <line className="chart-band" x1={pad.left} x2={W - pad.right} y1={yAt(plot.band)} y2={yAt(plot.band)} />
+              <line className="chart-band" x1={pad.left} x2={W - pad.right} y1={yAt(-plot.band)} y2={yAt(-plot.band)} />
             </>
           )}
           {bar
@@ -201,14 +252,14 @@ function SeriesChart({ plot }: { plot: SeriesPlot }) {
                       className={`series-${(k % 3) + 1} ${hover === i ? 'hovered' : ''}`}
                       x={xAt(i) - Math.max(1, slot / 2 - 2) + k * w}
                       width={Math.max(1, w - (plot.series.length > 1 ? 1 : 0))}
-                      y={Math.min(yAt(v), yAt(0))}
-                      height={Math.max(1, Math.abs(yAt(v) - yAt(0)))}
+                      y={Math.min(yAt(clamp(v)), yAt(base))}
+                      height={Math.max(1, Math.abs(yAt(clamp(v)) - yAt(base)))}
                       rx={plot.series.length > 1 ? 1 : 2}
                     />
                   ),
                 );
               })
-            : plot.series.map((s, i) => <path key={i} className={`chart-line series-${(i % 3) + 1}`} d={path(s.values)} />)}
+            : plot.series.map((s, i) => <path key={i} className={`chart-line series-${(i % 3) + 1}`} d={path(s.values, ySeries(i))} clipPath={`url(#${clipId})`} />)}
           {hover !== null && !bar && <line className="chart-crosshair" x1={xAt(hover)} x2={xAt(hover)} y1={PAD.top} y2={H - PAD.bottom} />}
         </svg>
         {hover !== null && (
@@ -219,7 +270,7 @@ function SeriesChart({ plot }: { plot: SeriesPlot }) {
               return v === null || v === undefined ? null : (
                 <span key={i}>
                   {plot.series.length > 1 && <span className={`chart-swatch series-${(i % 3) + 1}`} aria-hidden />}
-                  {plot.series.length > 1 ? `${s.name}: ` : ''}
+                  {plot.series.length > 1 ? `${seriesName(i)}: ` : ''}
                   {fmt(v)}
                 </span>
               );
@@ -233,8 +284,8 @@ function SeriesChart({ plot }: { plot: SeriesPlot }) {
           <thead>
             <tr>
               <th>{lagged ? t('chart.lag') : 'x'}</th>
-              {plot.series.map((s, i) => (
-                <th key={i}>{s.name}</th>
+              {plot.series.map((_, i) => (
+                <th key={i}>{seriesName(i)}</th>
               ))}
             </tr>
           </thead>

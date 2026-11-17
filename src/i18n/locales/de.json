@@ -311,7 +311,8 @@
     "data": "Daten anzeigen",
     "image": "Bild {{n}}",
     "group": "Gruppe",
-    "pixel": "Bild {{image}}, Zeile {{row}}, Spalte {{col}}: {{value}}"
+    "pixel": "Bild {{image}}, Zeile {{row}}, Spalte {{col}}: {{value}}",
+    "right": "{{name}} (rechte Achse)"
   },
   "scores": {
     "title": "Bestenliste",

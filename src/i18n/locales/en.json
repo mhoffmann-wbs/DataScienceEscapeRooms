@@ -311,7 +311,8 @@
     "data": "Show data",
     "image": "image {{n}}",
     "group": "Group",
-    "pixel": "Image {{image}}, row {{row}}, column {{col}}: {{value}}"
+    "pixel": "Image {{image}}, row {{row}}, column {{col}}: {{value}}",
+    "right": "{{name}} (right axis)"
   },
   "scores": {
     "title": "Scoreboard",

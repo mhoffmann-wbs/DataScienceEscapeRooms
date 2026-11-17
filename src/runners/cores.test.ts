@@ -122,6 +122,26 @@ describe('python plots', () => {
     ]);
   });
 
+  it('stores ylim, a log axis and a right axis only when asked, and refuses what they cannot draw', async () => {
+    const code = [
+      'show_bars([412, 431], x=[2023, 2024], ylim=(400, 440))',
+      'show_plot([1, 10, 100], [5, 6, 7], labels=["a", "b"], logy=True, secondary_y=["b"])',
+      'show_plot([1, 2], [3, 4], secondary_y=1)',
+    ].join('\n');
+    const out = await runPython(py, code);
+    expect(out.ok).toBe(true);
+    const [bars, log, right] = out.plots as SeriesPlot[];
+    expect([bars!.ylim, bars!.logy, bars!.secondary]).toEqual([[400, 440], undefined, undefined]);
+    expect([log!.logy, log!.secondary, log!.ylim]).toEqual([true, [1], undefined]);
+    expect(right!.secondary).toEqual([1]);
+    for (const [bad, message] of [
+      ['show_plot([0, 1], logy=True)', 'above 0'],
+      ['show_plot([1, 2], ylim=(5, 1))', 'lo < hi'],
+      ['show_plot([1], [2], labels=["a", "b"], secondary_y=["c"])', "no line called 'c'"],
+      ['show_plot([1], secondary_y=[0])', 'at least one line'],
+    ]) expect(await runPython(py, bad!)).toMatchObject({ ok: false, error: expect.stringContaining(message!) });
+  });
+
   it('draws scatter points in sorted groups with centres, and refuses more than 8 groups', async () => {
     const code = [
       'show_scatter([1, 2, float("nan"), 4], [5, 6, 7, 8], c=["b", "a", "a", "b"], centers=[[1.5, 5.5]], xlabel="len")',

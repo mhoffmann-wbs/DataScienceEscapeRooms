@@ -16,6 +16,12 @@ export interface SeriesPlot {
   series: { name: string; values: (number | null)[] }[];
   /** Bar charts of autocorrelations: the ±band of the 95 % significance limit. */
   band: number | null;
+  /** A fixed y axis `[lo, hi]` (`ylim=`); bars then start at `lo` when it is above 0. Absent: fitted to the data. */
+  ylim?: [number, number];
+  /** A log y axis (`logy=True`); every value is above 0. */
+  logy?: boolean;
+  /** Indexes of the series drawn against a second y axis on the right (`secondary_y=`). */
+  secondary?: number[];
 }
 
 /** Greyscale images from `show_images`: pixel values row by row, drawn from `vmin` (black) to `vmax` (white), or reversed. */
@@ -97,10 +103,32 @@ def _add_plot(plot):
         raise ValueError("Too many points to plot (at most 5000).")
     __plots__.append(plot)
 
-def show_plot(*series, labels=None, title=None):
+def _axis(plot, ylim=None, logy=False, secondary=None):
+    # Optional axis settings, only stored when used: ylim=(lo, hi), a log y axis, series on a right axis.
+    if ylim is not None:
+        try:
+            lo, hi = (float(v) for v in ylim)
+        except (TypeError, ValueError):
+            raise ValueError("ylim needs two numbers, e.g. ylim=(0, 100)")
+        if not lo < hi:
+            raise ValueError("ylim=(lo, hi) needs lo < hi")
+        plot["ylim"] = [lo, hi]
+    if logy:
+        if any(v is not None and v <= 0 for s in plot["series"] for v in s["values"]):
+            raise ValueError("logy=True needs values above 0: a log axis has no place for 0 or less")
+        if ylim is not None and plot["ylim"][0] <= 0:
+            raise ValueError("logy=True needs ylim above 0")
+        plot["logy"] = True
+    if secondary:
+        plot["secondary"] = secondary
+    return plot
+
+def show_plot(*series, labels=None, title=None, logy=False, ylim=None, secondary_y=None):
     """Draws one or more series as lines below your output.
     Takes lists, numpy arrays or pandas Series. A Series index (e.g. dates) becomes the x axis,
-    so a training series and a forecast line up. labels=["a", "b"] names the lines."""
+    so a training series and a forecast line up. labels=["a", "b"] names the lines.
+    logy=True draws a log y axis, ylim=(lo, hi) fixes the y axis, and secondary_y=["b"]
+    (names or positions) puts those lines on a second y axis on the right."""
     if not series:
         raise ValueError("show_plot needs at least one series")
     parsed = [_plot_values(s) for s in series]
@@ -117,8 +145,17 @@ def show_plot(*series, labels=None, title=None):
         n = max(len(v) for _, v in parsed)
         xs = list(range(n))
         cols = [v + [None] * (n - len(v)) for _, v in parsed]
-    names = list(labels) if labels else [getattr(s, "name", None) or f"series {i + 1}" for i, s in enumerate(series)]
-    _add_plot({"title": title, "kind": "line", "x": xs, "series": [{"name": str(n), "values": c} for n, c in zip(names, cols)], "band": None})
+    names = [str(n) for n in (list(labels) if labels else [getattr(s, "name", None) or f"series {i + 1}" for i, s in enumerate(series)])]
+    right = []
+    for k in ([secondary_y] if isinstance(secondary_y, (str, int)) else list(secondary_y or [])):
+        i = k if isinstance(k, int) and not isinstance(k, bool) else (names.index(str(k)) if str(k) in names else None)
+        if i is None or not 0 <= i < len(series):
+            raise ValueError(f"secondary_y: no line called {k!r}; the lines are {names}")
+        right.append(i)
+    if right and len(set(right)) == len(series):
+        raise ValueError("secondary_y: leave at least one line on the left axis")
+    _add_plot(_axis({"title": title, "kind": "line", "x": xs, "series": [{"name": n, "values": c} for n, c in zip(names, cols)], "band": None},
+                    ylim, logy, sorted(set(right))))
 
 def _num(v):
     return f"{v:.4g}" if isinstance(v, float) else str(v)
@@ -146,10 +183,11 @@ def show_hist(*samples, bins=20, labels=None, title=None):
     names = list(labels) if labels else [getattr(s, "name", None) or f"sample {i + 1}" for i, s in enumerate(samples)]
     _add_plot({"title": title, "kind": "columns", "x": xs, "series": [{"name": str(n), "values": c} for n, c in zip(names, counts)], "band": None})
 
-def show_bars(*series, x=None, labels=None, title=None):
+def show_bars(*series, x=None, labels=None, title=None, ylim=None):
     """Draws one or more series as bars below your output, e.g. probabilities per outcome.
     A pandas Series' index (or a dict's keys) labels the bars; otherwise pass x=[...].
-    labels=["a", "b"] names the series."""
+    labels=["a", "b"] names the series. ylim=(lo, hi) fixes the y axis; bars start at 0,
+    or at lo when the axis starts above 0."""
     if not series:
         raise ValueError("show_bars needs at least one series")
     parsed = [(list(s.keys()), _plot_values(list(s.values()))[1]) if isinstance(s, dict) else _plot_values(s) for s in series]
@@ -158,8 +196,8 @@ def show_bars(*series, x=None, labels=None, title=None):
         raise ValueError("show_bars: every series needs one value per bar")
     names = list(labels) if labels else [getattr(s, "name", None) or f"series {i + 1}" for i, s in enumerate(series)]
     xs = [v.item() if hasattr(v, "item") else v for v in xs]
-    _add_plot({"title": title, "kind": "columns", "x": [v if isinstance(v, (int, float)) else str(v) for v in xs],
-               "series": [{"name": str(n), "values": v} for n, (_, v) in zip(names, parsed)], "band": None})
+    _add_plot(_axis({"title": title, "kind": "columns", "x": [v if isinstance(v, (int, float)) else str(v) for v in xs],
+                     "series": [{"name": str(n), "values": v} for n, (_, v) in zip(names, parsed)], "band": None}, ylim))
 
 def show_images(images, labels=None, title=None, cmap="gray", vmin=None, vmax=None):
     """Draws greyscale images below your output: one image (rows x columns) or several (n x rows x columns).
