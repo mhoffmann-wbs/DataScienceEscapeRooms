@@ -14,18 +14,18 @@ flowchart LR
   d_all[("loans.py<br/>history: 2,000 loans 2012–2019; recent: 800 loans 2020–2023;<br/>members: register with born_abroad; leyla: application 26412")]
 
   subgraph p1["Open from the start"]
-    importance["1 · The vendor's chart<br/>feature_importances_ against permutation_importance"]
+    importance["1 · The vendor's chart<br/>feature_importances_ against permutation_importance on held-out loans"]
     sheet["2 · The transparency sheet<br/>scaled coefficients, near-duplicate income columns"]
     leyla["3 · Leyla's file<br/>one applicant: what-if over the amount and the address"]
     register["4 · The members' register<br/>proxy found with a small tree per column"]
   end
 
-  subgraph p2["Needs a lock code"]
+  subgraph p2["Needs a lock code from two stations"]
     audit["5 · The audit terminal 🔒<br/>approval rates vs. rates among those who repaid, threshold 0.5"]
   end
 
   subgraph p3["Final lock"]
-    committee{{"6 · The committee table 🔒<br/>final code 2125; a model without the postcode,<br/>≥ 75 % right and gap ≤ 5 points on sealed loans; approves Leyla"}}
+    committee{{"6 · The committee table 🔒<br/>final code 25938; a model without the postcode,<br/>≥ 75 % right and gap ≤ 5 points on sealed loans; approves Leyla"}}
   end
 
   d_all -->|"📄 history, recent"| importance
@@ -45,8 +45,11 @@ flowchart LR
   lendingpolicy -->|"🔎 approve from 0.6"| committee
   newspaper -.->|"🔎 Nordstadt's loans failed 2014–2017"| committee
 
-  register ==>|"🔒 PIN 76 = born-abroad share in 47112"| audit
-  audit ==>|"🔒 code 2125 = gaps 21 and 25 points"| committee
+  register ==>|"🔒 PIN 76·· = born-abroad share in 47112"| audit
+  leyla ==>|"🔒 PIN ··78 = her score in her son's postcode"| audit
+  audit ==>|"🔒 code 25··· = gap among those who repaid"| committee
+  sheet ==>|"🔒 code ··93· = income correlation 0.93"| committee
+  importance ==>|"🔒 code ····8 = chart's 8 % for missed payments"| committee
   register ==>|"📤 postcode is the proxy: leave it out"| committee
   leyla -.->|"📤 her address decides, not her finances"| register
   importance -.->|"📤 the postcode barely matters for accuracy"| committee
@@ -74,30 +77,31 @@ The intro sets the story (Leyla Arslan, founder no. 17, rejected; committee at 9
 
 ## Phases
 
-- **Start:** 4 stations open at once (vendor's chart, transparency sheet, Leyla's file, register), each with its own data and none needing another's result. A team of 4 gets one each; a pair takes the chart and the sheet first, then Leyla and the register.
-- **Second wave:** only the audit, behind PIN 76 from the register's reveal.
-- **Final:** the committee table, behind 2125 from the audit. Its task needs the register's lesson (leave the postcode out), the statute's two numbers and the lending policy's 0.6.
+- **Start:** 4 stations open at once (vendor's chart, transparency sheet, Leyla's file, register), each with its own data and none needing another's result. A team of 4 gets one each; a pair takes Leyla and the register first (they open the audit), then the chart and the sheet while the audit runs.
+- **Second wave:** only the audit, behind PIN 7678: the born-abroad share in Leyla's postcode (register, 76) and her score from her son's address (Leyla's file, 78).
+- **Final:** the committee table, behind 25938: the audit's gap among those who repaid (25), the income correlation (sheet, 93) and the vendor's chart's share for missed payments (8). Its task needs the register's lesson (leave the postcode out), the statute's two numbers and the lending policy's 0.6.
 
 ## Chains
 
-- Longest: register → audit → committee, 3 stations.
-- The vendor's chart, the sheet and Leyla's file feed the final only as context (their reveals explain the decision to the committee); none of them is on a hard path.
+- Longest: register → audit → committee and Leyla's file → audit → committee, 3 stations each.
+- The vendor's chart and the sheet go straight into the final's code; every station is on a hard path, so none can be skipped.
 
 ## Hand-offs
 
-- Between stations: 2 lock codes (76, 2125) and 1 hard result (postcode is the proxy), plus 4 soft ones.
+- Between stations: 5 lock-code pieces (76 and 78 into the audit's PIN; 25, 93 and 8 into the final's code) and 1 hard result (postcode is the proxy), plus 4 soft ones.
 - Clue to station: 6 hard edges (lending policy ×3, Leyla's letter, statute → final), 4 soft (application forms, founders' photograph, statute → audit, newspaper).
 
 ## Where things are
 
 - Credit office (top right): Leyla's file and the sheet, with Leyla's letter and the lending policy on the wall above them. The lending policy is also needed at the audit (archive, bottom left) and the final (boardroom, top left), so someone walks back to it or remembers 0.6.
 - Boardroom (top left): the committee table under the founders' photograph and the statute. The statute is also the audit's soft clue, a room away.
-- Archive (bottom left): register and audit terminal side by side, the newspaper on the wall.
-- Hall: handbook and the application forms, which belong to the sheet in the credit office next door. Data corner (bottom right): only the vendor's chart, far from everything else.
+- Archive (bottom left): register and audit terminal side by side, the newspaper on the wall. The audit's PIN also needs Leyla's score from the credit office, across the room.
+- Hall: handbook and the application forms, which belong to the sheet in the credit office next door. Data corner (bottom right): only the vendor's chart, far from everything else; its digit and the sheet's number travel to the boardroom.
 
 ## Findings
 
-- **Three openers feed nothing hard.** The vendor's chart, the sheet and Leyla's file end in reveals the final's story uses but whose values no later task needs. A team that skips them can still finish; they carry the room's explanation skills, so instructors should expect them to be done, not required.
+- **The chart's piece is a single digit.** The final's last digit (8, the chart's share for missed payments) is small to guess, but the code's other four digits still need the audit and the sheet, and the chart's station is the cheapest way to it.
 - **Soft clues:** the application forms (the sheet's lesson works without them), the founders' photograph and the newspaper are context only; the statute is soft for the audit (the task text defines both gaps) and hard only for the final.
 - **Guessable parts:** the sheet's `income_hurts` and the final's `approve_leyla` are booleans, but each is checked together with computed values (`strongest`, `income_corr`; the model on sealed loans and its `repaid_gap`).
+- **The chart needs held-out loans.** Permutation importance on the training loans gives the same top three, but `postcode_drop` tells them apart: shuffling the postcode costs 0.03–0.04 of ROC AUC on the training loans and under 0.02 on the loans of 2020–2023, and the check rejects the training value with its own message.
 - No `requires`; both locks are codes from reveals, as the design rules ask.

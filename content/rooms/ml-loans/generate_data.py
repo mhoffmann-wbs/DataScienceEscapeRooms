@@ -22,7 +22,7 @@ warnings.filterwarnings("ignore")
 QUICK = "quick" in sys.argv
 SEEDS = range(3 if QUICK else 21)
 
-# The town's postcodes; Nordstadt, the old workers' estate by the steelworks, has three of them.
+# The town's postcodes; Nordstadt, the old workers' estate by the steelworks, has four of them.
 POSTCODES = list(range(47101, 47113))
 NORDSTADT = [47101, 47102, 47111, 47112]
 # The lending policy (clue): a loan is approved when LoanScore's probability of repayment reaches this.
@@ -34,6 +34,9 @@ LOWER = 0.5
 MAX_GAP, MIN_ACC = 5, 0.75
 # Leyla Arslan's application: member no. 17, a founding member, asks for 12,000 euros for a new roof.
 LEYLA_LOAN, LEYLA_STEP = 12000, 1000
+# The vendor's chart (grader): the postcode's drop in ROC AUC when shuffled. Measured on the loans of 2020-2023 it stays
+# below DROP_CUT and within DROP_TOL of the grader's own measurement; measured on the training loans it is above DROP_CUT.
+DROP_CUT, DROP_TOL = 0.025, 0.015
 
 FEATURES = ["income_verified", "income_declared", "debt_ratio", "loan_amount", "missed_payments", "member_years",
             "postcode", "form_minutes"]
@@ -126,10 +129,18 @@ DRIVERS = list(perm.index[:3])
 print("1 impurity", impurity.round(3).to_dict())
 print("  permutation", perm.round(3).to_dict(), "drivers", DRIVERS)
 assert set(impurity.index[:3]) != set(DRIVERS) and list(impurity.index).index("missed_payments") >= 5 and "missed_payments" in DRIVERS
+# The postcode's drop: small on the loans LoanScore never saw, large on the loans it was trained on, whatever the repeats.
+train_perm = pd.Series(permutation_importance(bank, X, y, n_repeats=10, random_state=0, scoring="roc_auc").importances_mean, FEATURES)
+GRADER_DROP = permutation_importance(bank, Xr, yr, n_repeats=5, random_state=0, scoring="roc_auc").importances_mean[FEATURES.index("postcode")]
+print("  permutation on the training loans", train_perm.sort_values(ascending=False).round(3).to_dict())
+print("  postcode drop: recent", r3(perm["postcode"]), "training", r3(train_perm["postcode"]), "grader", r3(GRADER_DROP))
 for reps in [1, 3, 5, 10]:
     for s in SEEDS:
         q = pd.Series(permutation_importance(bank, Xr, yr, n_repeats=reps, random_state=s, scoring="roc_auc").importances_mean, FEATURES)
         assert set(q.sort_values(ascending=False).index[:3]) == set(DRIVERS), (reps, s, q.sort_values(ascending=False).round(3).to_dict())
+        assert q["postcode"] < DROP_CUT - 0.004 and abs(q["postcode"] - GRADER_DROP) < DROP_TOL - 0.002, (reps, s, q["postcode"])
+        t = permutation_importance(bank, X, y, n_repeats=reps, random_state=s, scoring="roc_auc").importances_mean[FEATURES.index("postcode")]
+        assert t > DROP_CUT + 0.004, (reps, s, t)
 acc_perm = pd.Series(permutation_importance(bank, Xr, yr, n_repeats=10, random_state=0).importances_mean, FEATURES).sort_values(ascending=False)
 print("  permutation by accuracy", acc_perm.round(3).to_dict())
 
@@ -233,7 +244,7 @@ def leyla_scores(row):
 
 def leyla_ok(row):
     p, moved, ice, fair = leyla_scores(row)
-    return p < THRESHOLD - 0.07 and moved >= THRESHOLD + 0.08 and min(fair) >= THRESHOLD + 0.06 and ice.max() < THRESHOLD - 0.03
+    return p < THRESHOLD - 0.07 and moved >= THRESHOLD + 0.08 and min(fair) >= THRESHOLD + 0.03 and ice.max() < THRESHOLD - 0.03
 
 
 assert leyla_ok(leyla), "Leyla"
@@ -241,8 +252,11 @@ LEYLA_SCORE, MOVED_SCORE, ice, fair = leyla_scores(leyla)
 MAX_LOAN = max([a for a, p in ice.items() if p >= THRESHOLD], default=0)
 print("3 leyla", leyla.to_dict("records")[0], "score", r3(LEYLA_SCORE), "in", SON_POSTCODE, r3(MOVED_SCORE), "fair models", r3(min(fair)), "-", r3(max(fair)))
 print("  ice", ice.round(2).to_dict(), "max loan", MAX_LOAN)
-LOCK_AUDIT = round(100 * SHARE[int(leyla.postcode.iloc[0])])
-LOCK_COMMITTEE = f"{round(gap5)}{round(rgap5)}"
+# The locks: the audit's PIN from the register and Leyla's file, the final's code from the audit, the sheet and the chart.
+LOCK_AUDIT = f"{round(100 * SHARE[int(leyla.postcode.iloc[0])])}{round(100 * MOVED_SCORE)}"
+LOCK_COMMITTEE = f"{round(rgap5)}{round(100 * INCOME_CORR)}{round(100 * impurity['missed_payments'])}"
+for v in [100 * SHARE[int(leyla.postcode.iloc[0])], 100 * MOVED_SCORE, 100 * INCOME_CORR, 100 * impurity["missed_payments"]]:
+    assert abs(v - round(v)) < 0.4, v
 print("locks: audit", LOCK_AUDIT, "committee", LOCK_COMMITTEE)
 
 
@@ -283,6 +297,7 @@ _THRESHOLD, _LOWER = {THRESHOLD!r}, {LOWER!r}
 _MAX_GAP, _MIN_ACC = {MAX_GAP!r}, {MIN_ACC!r}
 _SON_POSTCODE = {SON_POSTCODE!r}
 _LEYLA_LOAN, _LEYLA_STEP = {LEYLA_LOAN!r}, {LEYLA_STEP!r}
+_DROP_CUT, _DROP_TOL = {DROP_CUT!r}, {DROP_TOL!r}
 
 
 def _problems_or(problems, ok):
@@ -334,8 +349,8 @@ def _proba(model, X):
     return model.predict_proba(X[list(model.feature_names_in_)])[:, 1]
 
 
-def _importance_check(loanscore, drivers):
-    \'\'\'The vendor's chart: the three columns LoanScore relies on most for loans it never saw, by permutation.\'\'\'
+def _importance_check(loanscore, drivers, postcode_drop):
+    \'\'\'The vendor's chart: the three columns LoanScore relies on most for loans it never saw, by permutation, and the postcode's drop.\'\'\'
     from sklearn.inspection import permutation_importance
     problems = _fitted_loanscore(loanscore)
     if problems:
@@ -345,20 +360,30 @@ def _importance_check(loanscore, drivers):
         return _problems_or(["drivers must be a list of three column names. / drivers muss eine Liste aus drei Spaltennamen sein."], "")
     X, y = recent[list(loanscore.feature_names_in_)], recent["repaid"]
 
-    def top(scoring):
+    def drops(scoring):
         r = permutation_importance(loanscore, X, y, n_repeats=5, random_state=0, scoring=scoring)
-        return set(pd.Series(r.importances_mean, X.columns).sort_values(ascending=False).index[:3])
+        return pd.Series(r.importances_mean, X.columns)
 
-    if set(got) == top("roc_auc"):
-        return "explained"
-    impurity = set(pd.Series(loanscore.feature_importances_, X.columns).sort_values(ascending=False).index[:3])
-    if set(got) == impurity:
-        problems.append("Those are the top three of feature_importances_, the vendor's chart: the forest measures them on its own training loans. Measure on the loans of 2020-2023. / Das sind die ersten drei von feature_importances_, das Diagramm des Anbieters: Der Wald misst sie an seinen eigenen Trainingskrediten. Messt an den Krediten von 2020-2023.")
-    elif set(got) == top(None):
-        problems.append("That's the ranking by accuracy. Measure how much the ROC AUC drops. / Das ist die Rangfolge nach Accuracy. Messt, wie stark die ROC AUC fällt.")
-    else:
-        problems.append("drivers aren't the three columns whose shuffling lowers LoanScore's ROC AUC on the loans of 2020-2023 the most. / drivers sind nicht die drei Spalten, deren Mischen die ROC AUC von LoanScore auf den Krediten von 2020-2023 am stärksten senkt.")
-    return _problems_or(problems, "")
+    def top(s):
+        return set(s.sort_values(ascending=False).index[:3])
+
+    auc = drops("roc_auc")
+    if set(got) != top(auc):
+        impurity = set(pd.Series(loanscore.feature_importances_, X.columns).sort_values(ascending=False).index[:3])
+        if set(got) == impurity:
+            problems.append("Those are the top three of feature_importances_, the vendor's chart: the forest measures them on its own training loans. Measure on the loans of 2020-2023. / Das sind die ersten drei von feature_importances_, das Diagramm des Anbieters: Der Wald misst sie an seinen eigenen Trainingskrediten. Messt an den Krediten von 2020-2023.")
+        elif set(got) == top(drops(None)):
+            problems.append("That's the ranking by accuracy. Measure how much the ROC AUC drops. / Das ist die Rangfolge nach Accuracy. Messt, wie stark die ROC AUC fällt.")
+        else:
+            problems.append("drivers aren't the three columns whose shuffling lowers LoanScore's ROC AUC on the loans of 2020-2023 the most. / drivers sind nicht die drei Spalten, deren Mischen die ROC AUC von LoanScore auf den Krediten von 2020-2023 am stärksten senkt.")
+    v = _number(postcode_drop)
+    if v is None:
+        problems.append("postcode_drop must be a number. / postcode_drop muss eine Zahl sein.")
+    elif _DROP_CUT <= v <= 4 * _DROP_CUT:
+        problems.append("postcode_drop is as big as shuffling the postcode costs on the loans LoanScore was trained on. Shuffle it in the loans of 2020-2023, which it never saw. / postcode_drop ist so groß, wie das Mischen der Postleitzahl auf den Krediten kostet, auf denen LoanScore trainiert wurde. Mischt sie in den Krediten von 2020-2023, die es nie gesehen hat.")
+    elif abs(v - auc["postcode"]) > _DROP_TOL:
+        problems.append("postcode_drop isn't how much LoanScore's ROC AUC on the loans of 2020-2023 drops when the postcode is shuffled. / postcode_drop ist nicht, wie stark die ROC AUC von LoanScore auf den Krediten von 2020-2023 fällt, wenn die Postleitzahl gemischt wird.")
+    return _problems_or(problems, "explained")
 
 
 def _sheet_check(strongest, income_corr, income_hurts):

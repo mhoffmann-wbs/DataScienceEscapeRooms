@@ -18,8 +18,8 @@
 | 2 | The transparency sheet | Why coefficients mislead: units and StandardScaler, two correlated income columns splitting one effect into plus and minus, reading a coefficient with the others held fixed | 🔎 The application forms |
 | 3 | Leyla's file | Local explanation: one applicant's probability, a what-if over the loan amount (one curve of an ICE plot) and a counterfactual that changes only her address | 🔎 The lending policy, 🔎 Leyla's letter |
 | 4 | The members' register | A proxy for a protected attribute: joining a register to the loans, predicting the attribute from each column with a small tree and cross_val_score, why a correlation misses codes, shares per group with groupby | 🔎 The founders' photograph |
-| 5 | The audit terminal | Fairness metrics by hand: approval rates per group (demographic parity) against rates among those who repaid (equal opportunity) with groupby, and what lowering the threshold costs | 4. The members' register (its result), 🔒 4. The members' register, 🔎 The lending policy, 🔎 The statute |
-| 6 | The committee table (Final lock) | Putting it together: a model without the proxy, checked against the committee's rules for accuracy and the gap among those who repaid, the trade-off made visible, and the decision for one applicant | 4. The members' register (its result), 5. The audit terminal (its result), 🔒 5. The audit terminal, 🔎 The statute, 🔎 The lending policy, 🔎 The newspaper clippings |
+| 5 | The audit terminal | Fairness metrics by hand: approval rates per group (demographic parity) against rates among those who repaid (equal opportunity) with groupby, and what lowering the threshold costs | 3. Leyla's file (its result), 4. The members' register (its result), 🔒 4. The members' register, 🔎 The lending policy, 🔎 The statute |
+| 6 | The committee table (Final lock) | Putting it together: a model without the proxy, checked against the committee's rules for accuracy and the gap among those who repaid, the trade-off made visible, and the decision for one applicant | 1. The vendor's chart (its result), 2. The transparency sheet (its result), 4. The members' register (its result), 5. The audit terminal (its result), 🔒 5. The audit terminal, 🔎 The statute, 🔎 The lending policy, 🔎 The newspaper clippings |
 
 ## Stations
 
@@ -38,6 +38,7 @@
 > 1. Fit `loanscore` on `history`, as the vendor did.
 > 2. For each column, measure how much LoanScore's ROC AUC on `recent`, which it never saw, drops when that column's values are shuffled.
 > 3. Store the three columns with the largest drop as a list, `drivers`.
+> 4. Store how much that ROC AUC drops when the postcode is shuffled, as `postcode_drop`.
 
 <details><summary>Starter code</summary>
 
@@ -55,7 +56,8 @@ y = history["repaid"]
 # LoanScore, as the vendor's model card specifies it
 loanscore = RandomForestClassifier(n_estimators=100, random_state=0)
 
-drivers = None   # the three columns LoanScore relies on most for loans it never saw
+drivers = None         # the three columns LoanScore relies on most for loans it never saw
+postcode_drop = None   # how much its ROC AUC on those loans drops when the postcode is shuffled
 ```
 
 </details>
@@ -85,10 +87,11 @@ print(drop.round(3))
 show_bars(chart, drop[chart.index], labels=["feature_importances_", "permutation importance"], title="What LoanScore relies on")
 
 drivers = list(drop.index[:3])
-print(drivers)
+postcode_drop = drop["postcode"]
+print(drivers, round(postcode_drop, 3))
 ```
 
-**Checked result** (`_importance_check(loanscore, drivers)`):
+**Checked result** (`_importance_check(loanscore, drivers, postcode_drop)`):
 
 ```json
 "explained"
@@ -96,7 +99,9 @@ print(drivers)
 
 **Reveals when solved:**
 
-> Shuffled on the loans of 2020–2023, three columns matter: `income_verified` (the ROC AUC drops by 0.23), `missed_payments` (0.09) and `debt_ratio` (0.09). The vendor's chart puts missed payments last, and the minutes on the form in fifth place; shuffled, the minutes change nothing at all, and the postcode barely moves the score (0.008). Impurity importance is measured on the training loans and rewards columns with many different values, where a deep tree can always find another split, even in noise, while a column with a handful of values like missed payments looks small however much it matters. Judge importance on data the model hasn't seen.
+> Shuffled on the loans of 2020–2023, three columns matter: `income_verified` (the ROC AUC drops by 0.23), `missed_payments` (0.09) and `debt_ratio` (0.09). The vendor's chart gives missed payments **8 %** of the importance, last of all, and puts the minutes on the form in fifth place; shuffled, the minutes change nothing at all. Impurity importance is measured on the training loans and rewards columns with many different values, where a deep tree can always find another split, even in noise, while a column with a handful of values like missed payments looks small however much it matters.
+>
+> The training loans mislead permutation importance too. Shuffle the postcode in the loans of 2012–2019, the ones LoanScore learned from, and its ROC AUC drops by 0.037; in the loans of 2020–2023 it drops by 0.008. What a model learned about its training loans is not what it needs for new ones. Judge importance on data the model hasn't seen.
 >
 > So the postcode hardly matters for LoanScore's accuracy. Then why was Leyla turned down?
 
@@ -104,7 +109,7 @@ print(drivers)
 
 1. The vendor's chart is measured on the loans the forest was trained on. Shuffle one column in loans the model hasn't seen: if its score drops, the model needed that column. scikit-learn does the shuffling for you.
 2. `result = permutation_importance(loanscore, recent[X.columns], recent["repaid"], n_repeats=5, random_state=0, scoring="roc_auc")`; `result.importances_mean` has one value per column of `X.columns`.
-3. `drop = pd.Series(result.importances_mean, index=X.columns).sort_values(ascending=False)` and `drivers = list(drop.index[:3])`. `chart = pd.Series(loanscore.feature_importances_, index=X.columns)` and `show_bars(chart, drop, labels=["chart", "shuffled"])` draw both rankings side by side.
+3. `drop = pd.Series(result.importances_mean, index=X.columns).sort_values(ascending=False)`, `drivers = list(drop.index[:3])` and `postcode_drop = drop["postcode"]`. `chart = pd.Series(loanscore.feature_importances_, index=X.columns)` and `show_bars(chart, drop, labels=["chart", "shuffled"])` draw both rankings side by side.
 
 ### 2. The transparency sheet
 
@@ -182,7 +187,7 @@ print(strongest, income_hurts)
 
 **Reveals when solved:**
 
-> Per unit, `debt_ratio` has the biggest coefficient (−6.6), but one unit of debt ratio is a member's whole income, and one unit of income is a single euro. On one scale, `income_verified` weighs most (+4.0 per standard deviation) and `income_declared` gets −2.7. The two incomes correlate at 0.93: they say nearly the same thing, so the model is free to split income into a big plus and a big minus. Keep only the verified income and its coefficient is +1.3: income helps.
+> Per unit, `debt_ratio` has the biggest coefficient (−6.6), but one unit of debt ratio is a member's whole income, and one unit of income is a single euro. On one scale, `income_verified` weighs most (+4.0 per standard deviation) and `income_declared` gets −2.7. The two incomes correlate at **0.93**: they say nearly the same thing, so the model is free to split income into a big plus and a big minus. Keep only the verified income and its coefficient is +1.3: income helps.
 >
 > The minus on the declared income is real, but it isn't about income. At the same verified income, a higher declared income means the member wrote down more than the payslip shows, and those loans were repaid less often. A coefficient means "with every other column held fixed", and a near-duplicate can't be held fixed. The sheet's two headlines are wrong.
 
@@ -356,12 +361,12 @@ show_bars(share, title="Share of loans to members born abroad, by postcode")
 ### 5. The audit terminal
 
 **Practises:** Fairness metrics by hand: approval rates per group (demographic parity) against rates among those who repaid (equal opportunity) with groupby, and what lowering the threshold costs  
-**Needs:** 4. The members' register (its result), 🔒 4. The members' register, 🔎 The lending policy, 🔎 The statute  
+**Needs:** 3. Leyla's file (its result), 4. The members' register (its result), 🔒 4. The members' register, 🔎 The lending policy, 🔎 The statute  
 **Data:** [loans.py](../../content/rooms/ml-loans/data/loans.py)
 
-**Code lock** (opens with `76`):
+**Code lock** (opens with `7678`):
 
-> The audit terminal is locked. A sticky note on the screen: "PIN = the share of loans in Leyla's postcode that went to members born abroad, in whole percent."
+> The audit terminal is locked. A sticky note on the screen: "PIN = the share of loans in Leyla's postcode that went to members born abroad, in whole percent, then LoanScore's score for her application from her son's address, in hundredths."
 
 **Task:**
 
@@ -430,7 +435,7 @@ print(round(approval_gap, 1), round(repaid_gap, 1), round(repaid_gap_half, 1), m
 
 **Reveals when solved:**
 
-> LoanScore approves 60 % of the members born in Germany and 39 % of the members born abroad: a gap of **21** points. Yet both groups repaid equally often, 69 % and 70 %. Among the members who did repay, the gap is wider still, 78 % against 52 %: **25** points. A member born abroad who will repay is turned away more than twice as often as one born in Germany (48 % against 22 %). Approving from 0.5 narrows that gap to 15 points, but lets through 32 more loans that weren't repaid (75 instead of 43), and the gap is still there. A lower threshold treats the symptom; the cause is in the model.
+> LoanScore approves 60 % of the members born in Germany and 39 % of the members born abroad: a gap of 21 points. Yet both groups repaid equally often, 69 % and 70 %. Among the members who did repay, the gap is wider still, 78 % against 52 %: **25** points. A member born abroad who will repay is turned away more than twice as often as one born in Germany (48 % against 22 %). Approving from 0.5 narrows that gap to 15 points, but lets through 32 more loans that weren't repaid (75 instead of 43), and the gap is still there. A lower threshold treats the symptom; the cause is in the model.
 
 **Hints:**
 
@@ -441,12 +446,12 @@ print(round(approval_gap, 1), round(repaid_gap, 1), round(repaid_gap_half, 1), m
 ### 6. The committee table (Final lock)
 
 **Practises:** Putting it together: a model without the proxy, checked against the committee's rules for accuracy and the gap among those who repaid, the trade-off made visible, and the decision for one applicant  
-**Needs:** 4. The members' register (its result), 5. The audit terminal (its result), 🔒 5. The audit terminal, 🔎 The statute, 🔎 The lending policy, 🔎 The newspaper clippings  
+**Needs:** 1. The vendor's chart (its result), 2. The transparency sheet (its result), 4. The members' register (its result), 5. The audit terminal (its result), 🔒 5. The audit terminal, 🔎 The statute, 🔎 The lending policy, 🔎 The newspaper clippings  
 **Data:** [loans.py](../../content/rooms/ml-loans/data/loans.py)
 
-**Code lock** (opens with `2125`):
+**Code lock** (opens with `25938`):
 
-> The committee's folder on the table is sealed with a combination lock. Henrike's handwriting on the label: "The audit's two gaps in whole points: first all members, then those who repaid."
+> The committee's folder on the table is sealed with a combination lock. Henrike's handwriting on the label: "The audit's gap among the members who repaid, in whole points; then how closely the two incomes go together, in hundredths; then how much of the vendor's chart goes to missed payments, in whole percent."
 
 **Task:**
 

@@ -839,6 +839,7 @@ _THRESHOLD, _LOWER = 0.6, 0.5
 _MAX_GAP, _MIN_ACC = 5, 0.75
 _SON_POSTCODE = 47104
 _LEYLA_LOAN, _LEYLA_STEP = 12000, 1000
+_DROP_CUT, _DROP_TOL = 0.025, 0.015
 
 
 def _problems_or(problems, ok):
@@ -890,8 +891,8 @@ def _proba(model, X):
     return model.predict_proba(X[list(model.feature_names_in_)])[:, 1]
 
 
-def _importance_check(loanscore, drivers):
-    '''The vendor's chart: the three columns LoanScore relies on most for loans it never saw, by permutation.'''
+def _importance_check(loanscore, drivers, postcode_drop):
+    '''The vendor's chart: the three columns LoanScore relies on most for loans it never saw, by permutation, and the postcode's drop.'''
     from sklearn.inspection import permutation_importance
     problems = _fitted_loanscore(loanscore)
     if problems:
@@ -901,20 +902,30 @@ def _importance_check(loanscore, drivers):
         return _problems_or(["drivers must be a list of three column names. / drivers muss eine Liste aus drei Spaltennamen sein."], "")
     X, y = recent[list(loanscore.feature_names_in_)], recent["repaid"]
 
-    def top(scoring):
+    def drops(scoring):
         r = permutation_importance(loanscore, X, y, n_repeats=5, random_state=0, scoring=scoring)
-        return set(pd.Series(r.importances_mean, X.columns).sort_values(ascending=False).index[:3])
+        return pd.Series(r.importances_mean, X.columns)
 
-    if set(got) == top("roc_auc"):
-        return "explained"
-    impurity = set(pd.Series(loanscore.feature_importances_, X.columns).sort_values(ascending=False).index[:3])
-    if set(got) == impurity:
-        problems.append("Those are the top three of feature_importances_, the vendor's chart: the forest measures them on its own training loans. Measure on the loans of 2020-2023. / Das sind die ersten drei von feature_importances_, das Diagramm des Anbieters: Der Wald misst sie an seinen eigenen Trainingskrediten. Messt an den Krediten von 2020-2023.")
-    elif set(got) == top(None):
-        problems.append("That's the ranking by accuracy. Measure how much the ROC AUC drops. / Das ist die Rangfolge nach Accuracy. Messt, wie stark die ROC AUC fällt.")
-    else:
-        problems.append("drivers aren't the three columns whose shuffling lowers LoanScore's ROC AUC on the loans of 2020-2023 the most. / drivers sind nicht die drei Spalten, deren Mischen die ROC AUC von LoanScore auf den Krediten von 2020-2023 am stärksten senkt.")
-    return _problems_or(problems, "")
+    def top(s):
+        return set(s.sort_values(ascending=False).index[:3])
+
+    auc = drops("roc_auc")
+    if set(got) != top(auc):
+        impurity = set(pd.Series(loanscore.feature_importances_, X.columns).sort_values(ascending=False).index[:3])
+        if set(got) == impurity:
+            problems.append("Those are the top three of feature_importances_, the vendor's chart: the forest measures them on its own training loans. Measure on the loans of 2020-2023. / Das sind die ersten drei von feature_importances_, das Diagramm des Anbieters: Der Wald misst sie an seinen eigenen Trainingskrediten. Messt an den Krediten von 2020-2023.")
+        elif set(got) == top(drops(None)):
+            problems.append("That's the ranking by accuracy. Measure how much the ROC AUC drops. / Das ist die Rangfolge nach Accuracy. Messt, wie stark die ROC AUC fällt.")
+        else:
+            problems.append("drivers aren't the three columns whose shuffling lowers LoanScore's ROC AUC on the loans of 2020-2023 the most. / drivers sind nicht die drei Spalten, deren Mischen die ROC AUC von LoanScore auf den Krediten von 2020-2023 am stärksten senkt.")
+    v = _number(postcode_drop)
+    if v is None:
+        problems.append("postcode_drop must be a number. / postcode_drop muss eine Zahl sein.")
+    elif _DROP_CUT <= v <= 4 * _DROP_CUT:
+        problems.append("postcode_drop is as big as shuffling the postcode costs on the loans LoanScore was trained on. Shuffle it in the loans of 2020-2023, which it never saw. / postcode_drop ist so groß, wie das Mischen der Postleitzahl auf den Krediten kostet, auf denen LoanScore trainiert wurde. Mischt sie in den Krediten von 2020-2023, die es nie gesehen hat.")
+    elif abs(v - auc["postcode"]) > _DROP_TOL:
+        problems.append("postcode_drop isn't how much LoanScore's ROC AUC on the loans of 2020-2023 drops when the postcode is shuffled. / postcode_drop ist nicht, wie stark die ROC AUC von LoanScore auf den Krediten von 2020-2023 fällt, wenn die Postleitzahl gemischt wird.")
+    return _problems_or(problems, "explained")
 
 
 def _sheet_check(strongest, income_corr, income_hurts):

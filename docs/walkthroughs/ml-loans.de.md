@@ -18,8 +18,8 @@
 | 2 | Das Transparenzblatt | Warum Koeffizienten täuschen: Einheiten und StandardScaler, zwei korrelierte Einkommensspalten, die eine Wirkung in Plus und Minus aufteilen, einen Koeffizienten bei gleichbleibenden anderen Spalten lesen | 🔎 Die Antragsformulare |
 | 3 | Leylas Akte | Lokale Erklärung: die Wahrscheinlichkeit für eine Antragstellerin, ein Was-wäre-wenn über den Kreditbetrag (eine Kurve eines ICE-Plots) und ein kontrafaktischer Fall, der nur ihre Adresse ändert | 🔎 Die Kreditrichtlinie, 🔎 Leylas Brief |
 | 4 | Das Mitgliederverzeichnis | Ein Stellvertreter für ein geschütztes Merkmal: ein Verzeichnis an die Kredite anfügen, das Merkmal aus jeder Spalte mit einem kleinen Baum und cross_val_score vorhersagen, warum eine Korrelation Codes übersieht, Anteile pro Gruppe mit groupby | 🔎 Das Foto der Gründer |
-| 5 | Das Prüfterminal | Fairness-Metriken von Hand: Bewilligungsquoten pro Gruppe (Demographic Parity) gegen Quoten unter denen, die zurückgezahlt haben (Equal Opportunity), mit groupby, und was eine niedrigere Schwelle kostet | 4. Das Mitgliederverzeichnis (sein Ergebnis), 🔒 4. Das Mitgliederverzeichnis, 🔎 Die Kreditrichtlinie, 🔎 Die Satzung |
-| 6 | Der Ausschusstisch (Abschluss-Schloss) | Alles zusammen: ein Modell ohne den Stellvertreter, geprüft an den Regeln des Ausschusses für Treffsicherheit und die Lücke unter denen, die zurückzahlen, der Zielkonflikt sichtbar gemacht, und die Entscheidung für eine Antragstellerin | 4. Das Mitgliederverzeichnis (sein Ergebnis), 5. Das Prüfterminal (sein Ergebnis), 🔒 5. Das Prüfterminal, 🔎 Die Satzung, 🔎 Die Kreditrichtlinie, 🔎 Die Zeitungsausschnitte |
+| 5 | Das Prüfterminal | Fairness-Metriken von Hand: Bewilligungsquoten pro Gruppe (Demographic Parity) gegen Quoten unter denen, die zurückgezahlt haben (Equal Opportunity), mit groupby, und was eine niedrigere Schwelle kostet | 3. Leylas Akte (sein Ergebnis), 4. Das Mitgliederverzeichnis (sein Ergebnis), 🔒 4. Das Mitgliederverzeichnis, 🔎 Die Kreditrichtlinie, 🔎 Die Satzung |
+| 6 | Der Ausschusstisch (Abschluss-Schloss) | Alles zusammen: ein Modell ohne den Stellvertreter, geprüft an den Regeln des Ausschusses für Treffsicherheit und die Lücke unter denen, die zurückzahlen, der Zielkonflikt sichtbar gemacht, und die Entscheidung für eine Antragstellerin | 1. Das Diagramm des Anbieters (sein Ergebnis), 2. Das Transparenzblatt (sein Ergebnis), 4. Das Mitgliederverzeichnis (sein Ergebnis), 5. Das Prüfterminal (sein Ergebnis), 🔒 5. Das Prüfterminal, 🔎 Die Satzung, 🔎 Die Kreditrichtlinie, 🔎 Die Zeitungsausschnitte |
 
 ## Stationen
 
@@ -38,6 +38,7 @@
 > 1. Trainiert `loanscore` auf `history`, so wie der Anbieter es getan hat.
 > 2. Messt für jede Spalte, wie stark die ROC AUC von LoanScore auf `recent`, das es nie gesehen hat, fällt, wenn die Werte dieser Spalte gemischt werden.
 > 3. Speichert die drei Spalten mit dem größten Abfall als Liste, `drivers`.
+> 4. Speichert, wie stark diese ROC AUC fällt, wenn die Postleitzahl gemischt wird, als `postcode_drop`.
 
 <details><summary>Startcode</summary>
 
@@ -55,7 +56,8 @@ y = history["repaid"]
 # LoanScore, so wie die Modellkarte des Anbieters es festlegt
 loanscore = RandomForestClassifier(n_estimators=100, random_state=0)
 
-drivers = None   # die drei Spalten, auf die sich LoanScore bei unbekannten Krediten am meisten stützt
+drivers = None         # die drei Spalten, auf die sich LoanScore bei unbekannten Krediten am meisten stützt
+postcode_drop = None   # wie stark seine ROC AUC auf diesen Krediten fällt, wenn die Postleitzahl gemischt wird
 ```
 
 </details>
@@ -85,10 +87,11 @@ print(drop.round(3))
 show_bars(chart, drop[chart.index], labels=["feature_importances_", "permutation importance"], title="What LoanScore relies on")
 
 drivers = list(drop.index[:3])
-print(drivers)
+postcode_drop = drop["postcode"]
+print(drivers, round(postcode_drop, 3))
 ```
 
-**Geprüftes Ergebnis** (`_importance_check(loanscore, drivers)`):
+**Geprüftes Ergebnis** (`_importance_check(loanscore, drivers, postcode_drop)`):
 
 ```json
 "explained"
@@ -96,7 +99,9 @@ print(drivers)
 
 **Zeigt nach dem Lösen:**
 
-> Gemischt auf den Krediten von 2020–2023 zählen drei Spalten: `income_verified` (die ROC AUC fällt um 0,23), `missed_payments` (0,09) und `debt_ratio` (0,09). Das Diagramm des Anbieters setzt die versäumten Zahlungen ans Ende und die Minuten für den Antrag auf Platz fünf; gemischt ändern die Minuten gar nichts, und die Postleitzahl bewegt den Wert kaum (0,008). Die Impurity-Importance wird an den Trainingskrediten gemessen und belohnt Spalten mit vielen verschiedenen Werten, in denen ein tiefer Baum immer noch einen Split findet, selbst im Rauschen, während eine Spalte mit einer Handvoll Werten wie die versäumten Zahlungen klein aussieht, egal wie viel sie zählt. Beurteilt Wichtigkeit an Daten, die das Modell nicht gesehen hat.
+> Gemischt auf den Krediten von 2020–2023 zählen drei Spalten: `income_verified` (die ROC AUC fällt um 0,23), `missed_payments` (0,09) und `debt_ratio` (0,09). Das Diagramm des Anbieters gibt den versäumten Zahlungen **8 %** der Wichtigkeit, am wenigsten von allen, und setzt die Minuten für den Antrag auf Platz fünf; gemischt ändern die Minuten gar nichts. Die Impurity-Importance wird an den Trainingskrediten gemessen und belohnt Spalten mit vielen verschiedenen Werten, in denen ein tiefer Baum immer noch einen Split findet, selbst im Rauschen, während eine Spalte mit einer Handvoll Werten wie die versäumten Zahlungen klein aussieht, egal wie viel sie zählt.
+>
+> Auch die Permutation-Importance führen die Trainingskredite in die Irre. Mischt die Postleitzahl in den Krediten von 2012–2019, aus denen LoanScore gelernt hat, und seine ROC AUC fällt um 0,037; in den Krediten von 2020–2023 fällt sie um 0,008. Was ein Modell über seine Trainingskredite gelernt hat, ist nicht das, was es für neue braucht. Beurteilt Wichtigkeit an Daten, die das Modell nicht gesehen hat.
 >
 > Für die Treffsicherheit von LoanScore spielt die Postleitzahl also kaum eine Rolle. Warum wurde Leyla dann abgelehnt?
 
@@ -104,7 +109,7 @@ print(drivers)
 
 1. Das Diagramm des Anbieters wird an den Krediten gemessen, auf denen der Wald trainiert wurde. Mischt eine Spalte in Krediten, die das Modell nicht gesehen hat: Fällt sein Wert, hat das Modell die Spalte gebraucht. scikit-learn übernimmt das Mischen für euch.
 2. `result = permutation_importance(loanscore, recent[X.columns], recent["repaid"], n_repeats=5, random_state=0, scoring="roc_auc")`; `result.importances_mean` hat einen Wert pro Spalte von `X.columns`.
-3. `drop = pd.Series(result.importances_mean, index=X.columns).sort_values(ascending=False)` und `drivers = list(drop.index[:3])`. `chart = pd.Series(loanscore.feature_importances_, index=X.columns)` und `show_bars(chart, drop, labels=["Diagramm", "gemischt"])` zeichnen beide Rangfolgen nebeneinander.
+3. `drop = pd.Series(result.importances_mean, index=X.columns).sort_values(ascending=False)`, `drivers = list(drop.index[:3])` und `postcode_drop = drop["postcode"]`. `chart = pd.Series(loanscore.feature_importances_, index=X.columns)` und `show_bars(chart, drop, labels=["Diagramm", "gemischt"])` zeichnen beide Rangfolgen nebeneinander.
 
 ### 2. Das Transparenzblatt
 
@@ -182,7 +187,7 @@ print(strongest, income_hurts)
 
 **Zeigt nach dem Lösen:**
 
-> Pro Einheit hat `debt_ratio` den größten Koeffizienten (−6,6), aber eine Einheit Schuldenquote ist das ganze Einkommen eines Mitglieds, und eine Einheit Einkommen ist ein einzelner Euro. Auf einer Skala wiegt `income_verified` am meisten (+4,0 pro Standardabweichung), und `income_declared` bekommt −2,7. Die beiden Einkommen korrelieren mit 0,93: Sie sagen fast dasselbe, also kann das Modell das Einkommen beliebig in ein großes Plus und ein großes Minus aufteilen. Behaltet nur das geprüfte Einkommen, und sein Koeffizient ist +1,3: Einkommen hilft.
+> Pro Einheit hat `debt_ratio` den größten Koeffizienten (−6,6), aber eine Einheit Schuldenquote ist das ganze Einkommen eines Mitglieds, und eine Einheit Einkommen ist ein einzelner Euro. Auf einer Skala wiegt `income_verified` am meisten (+4,0 pro Standardabweichung), und `income_declared` bekommt −2,7. Die beiden Einkommen korrelieren mit **0,93**: Sie sagen fast dasselbe, also kann das Modell das Einkommen beliebig in ein großes Plus und ein großes Minus aufteilen. Behaltet nur das geprüfte Einkommen, und sein Koeffizient ist +1,3: Einkommen hilft.
 >
 > Das Minus beim angegebenen Einkommen ist echt, aber es geht nicht um Einkommen. Bei gleichem geprüftem Einkommen heißt ein höheres angegebenes Einkommen, dass das Mitglied mehr hingeschrieben hat, als die Gehaltsabrechnung zeigt, und solche Kredite wurden seltener zurückgezahlt. Ein Koeffizient bedeutet „wenn alle anderen Spalten gleich bleiben“, und ein Beinahe-Duplikat bleibt nicht gleich. Beide Schlagzeilen des Blatts sind falsch.
 
@@ -356,12 +361,12 @@ show_bars(share, title="Share of loans to members born abroad, by postcode")
 ### 5. Das Prüfterminal
 
 **Übt:** Fairness-Metriken von Hand: Bewilligungsquoten pro Gruppe (Demographic Parity) gegen Quoten unter denen, die zurückgezahlt haben (Equal Opportunity), mit groupby, und was eine niedrigere Schwelle kostet  
-**Braucht:** 4. Das Mitgliederverzeichnis (sein Ergebnis), 🔒 4. Das Mitgliederverzeichnis, 🔎 Die Kreditrichtlinie, 🔎 Die Satzung  
+**Braucht:** 3. Leylas Akte (sein Ergebnis), 4. Das Mitgliederverzeichnis (sein Ergebnis), 🔒 4. Das Mitgliederverzeichnis, 🔎 Die Kreditrichtlinie, 🔎 Die Satzung  
 **Daten:** [loans.py](../../content/rooms/ml-loans/data/loans.py)
 
-**Zahlenschloss** (öffnet mit `76`):
+**Zahlenschloss** (öffnet mit `7678`):
 
-> Das Prüfterminal ist gesperrt. Ein Klebezettel am Bildschirm: „PIN = der Anteil der Kredite in Leylas Postleitzahl, der an im Ausland geborene Mitglieder ging, in ganzen Prozent.“
+> Das Prüfterminal ist gesperrt. Ein Klebezettel am Bildschirm: „PIN = der Anteil der Kredite in Leylas Postleitzahl, der an im Ausland geborene Mitglieder ging, in ganzen Prozent, dann der Wert von LoanScore für ihren Antrag von der Adresse ihres Sohnes aus, in Hundertsteln.“
 
 **Aufgabe:**
 
@@ -430,7 +435,7 @@ print(round(approval_gap, 1), round(repaid_gap, 1), round(repaid_gap_half, 1), m
 
 **Zeigt nach dem Lösen:**
 
-> LoanScore bewilligt 60 % der in Deutschland geborenen Mitglieder und 39 % der im Ausland geborenen: eine Lücke von **21** Punkten. Dabei haben beide Gruppen gleich oft zurückgezahlt, 69 % und 70 %. Unter den Mitgliedern, die zurückgezahlt haben, ist die Lücke noch größer, 78 % gegen 52 %: **25** Punkte. Ein im Ausland geborenes Mitglied, das zurückzahlen wird, wird mehr als doppelt so oft abgewiesen wie ein in Deutschland geborenes (48 % gegen 22 %). Ab 0,5 zu bewilligen, verkleinert diese Lücke auf 15 Punkte, lässt aber 32 Kredite mehr durch, die nicht zurückgezahlt wurden (75 statt 43), und die Lücke bleibt. Eine niedrigere Schwelle behandelt das Symptom; die Ursache steckt im Modell.
+> LoanScore bewilligt 60 % der in Deutschland geborenen Mitglieder und 39 % der im Ausland geborenen: eine Lücke von 21 Punkten. Dabei haben beide Gruppen gleich oft zurückgezahlt, 69 % und 70 %. Unter den Mitgliedern, die zurückgezahlt haben, ist die Lücke noch größer, 78 % gegen 52 %: **25** Punkte. Ein im Ausland geborenes Mitglied, das zurückzahlen wird, wird mehr als doppelt so oft abgewiesen wie ein in Deutschland geborenes (48 % gegen 22 %). Ab 0,5 zu bewilligen, verkleinert diese Lücke auf 15 Punkte, lässt aber 32 Kredite mehr durch, die nicht zurückgezahlt wurden (75 statt 43), und die Lücke bleibt. Eine niedrigere Schwelle behandelt das Symptom; die Ursache steckt im Modell.
 
 **Hinweise:**
 
@@ -441,12 +446,12 @@ print(round(approval_gap, 1), round(repaid_gap, 1), round(repaid_gap_half, 1), m
 ### 6. Der Ausschusstisch (Abschluss-Schloss)
 
 **Übt:** Alles zusammen: ein Modell ohne den Stellvertreter, geprüft an den Regeln des Ausschusses für Treffsicherheit und die Lücke unter denen, die zurückzahlen, der Zielkonflikt sichtbar gemacht, und die Entscheidung für eine Antragstellerin  
-**Braucht:** 4. Das Mitgliederverzeichnis (sein Ergebnis), 5. Das Prüfterminal (sein Ergebnis), 🔒 5. Das Prüfterminal, 🔎 Die Satzung, 🔎 Die Kreditrichtlinie, 🔎 Die Zeitungsausschnitte  
+**Braucht:** 1. Das Diagramm des Anbieters (sein Ergebnis), 2. Das Transparenzblatt (sein Ergebnis), 4. Das Mitgliederverzeichnis (sein Ergebnis), 5. Das Prüfterminal (sein Ergebnis), 🔒 5. Das Prüfterminal, 🔎 Die Satzung, 🔎 Die Kreditrichtlinie, 🔎 Die Zeitungsausschnitte  
 **Daten:** [loans.py](../../content/rooms/ml-loans/data/loans.py)
 
-**Zahlenschloss** (öffnet mit `2125`):
+**Zahlenschloss** (öffnet mit `25938`):
 
-> Die Mappe des Ausschusses auf dem Tisch ist mit einem Zahlenschloss gesichert. Henrikes Handschrift auf dem Etikett: „Die beiden Lücken aus der Prüfung in ganzen Punkten: erst alle Mitglieder, dann die, die zurückgezahlt haben.“
+> Die Mappe des Ausschusses auf dem Tisch ist mit einem Zahlenschloss gesichert. Henrikes Handschrift auf dem Etikett: „Die Lücke aus der Prüfung unter den Mitgliedern, die zurückgezahlt haben, in ganzen Punkten; dann, wie eng die beiden Einkommen zusammenhängen, in Hundertsteln; dann, wie viel vom Diagramm des Anbieters auf die versäumten Zahlungen entfällt, in ganzen Prozent.“
 
 **Aufgabe:**
 
