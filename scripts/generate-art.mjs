@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 122 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 130 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 126;
+const TILESET_ROWS = 130;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -11884,6 +11884,463 @@ function onWall(index, src, wall, seed = 3) {
   solid(B, B + 1, B + 2, ...range(B + 8, B + 31));
 }
 // --- end stats-press ---
+// --- pandas-weather restyle (tiles 1008-1039) ---
+// The Weather Station Archive: Hochfirn weather station at 3,106 m on a storm night. Pine-panelled rooms on a stone
+// base: the slate-floored instrument room with the mast computer and the instrument cabinet, the entrance hall with
+// the radio by the storm door, the observer's office with Agnes's desk and the tiled stove, the archive with its
+// yearbook shelves and the archive computer, and a small kitchen with bunks.
+{
+  const B = blockOf('pandas-weather');
+  const PINE = [196, 150, 98];
+  const PINE_DARK = [142, 100, 60];
+  const STONE = [132, 132, 140];
+  const SLATE = [92, 98, 110];
+  const PAPER = [246, 242, 228];
+  const INK = [52, 52, 70];
+  const RED = [190, 48, 40];
+  const SNOW = [232, 240, 248];
+  const NIGHT = [36, 48, 78];
+  const SCREEN_BG = [16, 30, 26];
+  const GREEN = [80, 210, 130];
+  const STEEL = [150, 158, 170];
+  const BRASS = [212, 170, 80];
+  const BOOK = [70, 84, 120];
+  const line = (o, x0, y0, x1, y1, col) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) o.set(Math.round(x0 + ((x1 - x0) * i) / (n || 1)), Math.round(y0 + ((y1 - y0) * i) / (n || 1)), col);
+  };
+  /** The wall face: vertical pine boards above a rough stone base, as in an alpine hut. */
+  const hutWall = (g) => {
+    g.rect(0, 0, T, T, PINE);
+    g.noise(0, 0, T, T, 0.08, B);
+    g.rect(0, 0, T, 2, sh(PINE_DARK, 0.75));
+    for (let x = 0; x < T; x += 6) {
+      g.rect(x, 2, 1, 18, sh(PINE, 0.72));
+      g.rect(x + 1, 2, 1, 18, sh(PINE, 1.08));
+    }
+    g.set(4, 8, sh(PINE_DARK, 0.8));
+    g.set(22, 13, sh(PINE_DARK, 0.8));
+    g.rect(0, 20, T, 2, PINE_DARK);
+    g.rect(0, 20, T, 1, sh(PINE_DARK, 1.3));
+    g.rect(0, 22, T, 10, STONE);
+    const r = rng(B + 50);
+    for (let y = 22; y < T; y += 5)
+      for (let x = (y % 2) * 5 - 5; x < T; x += 10 + Math.floor(r() * 4)) g.box(x, y, 9, 4, sh(STONE, 0.9 + r() * 0.25), 1.15, 0.75);
+    g.rect(0, 30, T, 2, sh(STONE, 0.6));
+  };
+  drawTile(B, hutWall);
+  drawTile(B + 1, turned(hutWall, 'ccw'));
+  drawTile(B + 2, turned(hutWall, 'cw'));
+  /** A tile of the hut's wall with something hung on it: `draw` paints the layer, which gets an outline. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      hutWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  // B+3 the office and the archive: wide, honey-coloured pine floorboards
+  drawTile(B + 3, (g) => {
+    const c = [178, 132, 84];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.1, B + 3);
+    for (let x = 0; x < T; x += 8) {
+      g.rect(x, 0, 1, T, sh(c, 0.72));
+      g.rect(x + 1, 0, 1, T, sh(c, 1.08));
+      const joint = (x * 5 + 7) % T;
+      g.rect(x + 1, joint, 7, 1, sh(c, 0.78));
+    }
+    g.set(12, 9, sh(c, 0.7));
+    g.set(27, 22, sh(c, 0.7));
+  });
+  // B+4 the instrument room and the hall: dark slate flags with wet boot prints of snow
+  drawTile(B + 4, (g) => {
+    g.rect(0, 0, T, T, SLATE);
+    g.noise(0, 0, T, T, 0.1, B + 4);
+    g.rect(0, 0, T, 1, sh(SLATE, 0.7));
+    g.rect(0, 0, 1, T, sh(SLATE, 0.7));
+    g.rect(0, 15, 20, 1, sh(SLATE, 0.75));
+    g.rect(19, 0, 1, 15, sh(SLATE, 0.75));
+    g.rect(12, 16, 1, 16, sh(SLATE, 0.75));
+    g.rect(1, 1, T - 1, 1, sh(SLATE, 1.15));
+    for (const [x, y] of [[5, 6], [24, 21]]) g.ellipse(x, y, 2, 1, alpha(SNOW, 70));
+  });
+  // B+5 the kitchen: small worn checks of dark red and cream linoleum
+  drawTile(B + 5, (g) => {
+    for (let y = 0; y < T; y += 8) for (let x = 0; x < T; x += 8) g.rect(x, y, 8, 8, (x + y) % 16 ? [150, 78, 66] : [222, 210, 184]);
+    g.noise(0, 0, T, T, 0.07, B + 5);
+  });
+  // B+6 a window onto the storm: dark sky, snow flying sideways, a rime-covered frame
+  hung(B + 6, (o) => {
+    o.box(4, 3, 24, 16, [236, 230, 214], 1.05, 0.8);
+    o.rect(6, 5, 20, 12, NIGHT);
+    const r = rng(B + 6);
+    for (let i = 0; i < 26; i++) {
+      const x = 6 + Math.floor(r() * 18);
+      const y = 5 + Math.floor(r() * 12);
+      o.rect(x, y, 2, 1, alpha(SNOW, 210));
+    }
+    o.rect(15, 5, 2, 12, [236, 230, 214]);
+    o.rect(6, 10, 20, 1, [236, 230, 214]);
+    o.rect(6, 15, 20, 2, SNOW);
+    o.rect(3, 18, 26, 2, sh(PINE_DARK, 1.1));
+  });
+  // B+7 the mast computer: a grey tower and a monitor with a gust trace spiking red, on a steel desk (puzzle mast)
+  drawTile(B + 7, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(1, 14, 30, 8, [170, 176, 186], 1.15, 0.75);
+      o.rect(3, 22, 2, 7, STEEL);
+      o.rect(27, 22, 2, 7, STEEL);
+      o.box(22, 3, 8, 11, [204, 204, 196], 1.1, 0.75);
+      o.rect(24, 5, 4, 1, INK);
+      o.set(27, 9, GREEN);
+      o.box(3, 1, 18, 12, [64, 68, 78], 1.2);
+      o.rect(5, 3, 14, 8, SCREEN_BG);
+      const ys = [9, 9, 8, 8, 7, 6, 6, 4, 7, 8, 9, 9, 9];
+      for (let i = 0; i < ys.length; i++) o.set(5 + i, ys[i], i === 7 ? RED : GREEN);
+      o.rect(12, 3, 1, 1, RED);
+      o.rect(10, 13, 4, 1, [64, 68, 78]);
+      o.rect(6, 15, 12, 2, [80, 84, 94]);
+    });
+  });
+  // B+8 the instrument cabinet: tall pine cabinet with glass doors, anemometer cups and a vane inside (puzzle register)
+  drawTile(B + 8, (g, { obj, shadow }) => {
+    shadow(16, 29, 13, 2);
+    obj((o) => {
+      o.box(3, 0, 26, 29, PINE_DARK, 1.2, 0.7);
+      o.rect(5, 2, 10, 25, [180, 200, 210]);
+      o.rect(17, 2, 10, 25, [180, 200, 210]);
+      o.rect(16, 2, 1, 25, sh(PINE_DARK, 0.7));
+      for (const y of [9, 18]) o.rect(5, y, 22, 1, PINE_DARK);
+      // cups on a cross
+      o.rect(9, 4, 1, 4, STEEL);
+      o.rect(6, 4, 7, 1, STEEL);
+      o.ellipse(6, 5, 1.5, 1.5, STEEL);
+      o.ellipse(13, 5, 1.5, 1.5, STEEL);
+      // a vane
+      o.rect(19, 6, 7, 1, STEEL);
+      o.rect(24, 4, 2, 4, RED);
+      // boxes and a laptop
+      o.box(6, 13, 6, 4, [220, 196, 140], 1.1);
+      o.box(18, 14, 8, 3, [60, 64, 74], 1.2);
+      o.rect(19, 14, 6, 1, [100, 180, 220]);
+      o.box(7, 22, 18, 4, [190, 60, 50], 1.15);
+      o.rect(14, 5, 1, 2, BRASS);
+      o.rect(17, 5, 1, 2, BRASS);
+    });
+  });
+  // B+9 the photo of the north mast: a framed picture of a rimed mast against the sky, white labels (clue mast-photo)
+  hung(B + 9, (o) => {
+    o.box(7, 2, 18, 16, [60, 44, 30], 1.3, 0.7);
+    o.rect(9, 4, 14, 12, [150, 176, 206]);
+    o.rect(9, 12, 14, 4, SNOW);
+    o.rect(15, 5, 2, 9, [230, 236, 244]);
+    o.rect(13, 5, 6, 1, [230, 236, 244]);
+    o.ellipse(13, 5, 1, 1, [250, 252, 255]);
+    o.ellipse(19, 5, 1, 1, [250, 252, 255]);
+    o.rect(17, 9, 3, 1, [230, 236, 244]);
+    o.rect(20, 6, 2, 1, [255, 255, 255]);
+    o.rect(20, 9, 2, 1, [255, 255, 255]);
+  });
+  // B+10 a rack of data loggers on the wall, with blinking lights and a cable running up to the ceiling
+  hung(B + 10, (o) => {
+    o.box(6, 4, 20, 17, [70, 74, 84], 1.2, 0.7);
+    for (let k = 0; k < 3; k++) {
+      o.box(8, 6 + k * 5, 16, 4, [110, 116, 128], 1.15, 0.75);
+      o.set(10, 7 + k * 5, k === 1 ? RED : GREEN);
+      o.rect(13, 7 + k * 5, 8, 1, [40, 44, 52]);
+    }
+    o.rect(15, 0, 2, 4, [30, 30, 36]);
+  });
+  // B+11 the observer's desk: an open logbook with ruled columns, a pen and an inkwell (puzzle logbook)
+  drawTile(B + 11, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [150, 104, 62]);
+      o.box(5, 5, 11, 10, PAPER, 1, 0.85);
+      o.box(16, 5, 11, 10, PAPER, 1, 0.85);
+      o.rect(15, 5, 2, 10, [120, 40, 36]);
+      for (let y = 7; y < 14; y += 2) {
+        o.rect(6, y, 8, 1, [140, 140, 160]);
+        o.rect(18, y, 7, 1, [140, 140, 160]);
+      }
+      o.rect(9, 6, 1, 8, alpha(RED, 160));
+      o.rect(21, 6, 1, 8, alpha(RED, 160));
+      line(o, 22, 4, 27, 9, [30, 30, 40]);
+      o.box(27, 9, 3, 3, [40, 50, 80], 1.2);
+    });
+  });
+  // B+12 Agnes's writing desk: a letter with a blue letterhead, an envelope and a mug of tea (clue letter)
+  drawTile(B + 12, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [150, 104, 62]);
+      o.box(6, 3, 12, 12, PAPER, 1, 0.85);
+      o.rect(7, 4, 10, 2, [50, 90, 160]);
+      for (let y = 8; y < 14; y += 2) o.rect(8, y, 8 - (y % 4), 1, [140, 140, 160]);
+      o.box(19, 8, 7, 5, [236, 224, 196], 1.05, 0.85);
+      line(o, 19, 8, 22, 10, [190, 176, 150]);
+      line(o, 25, 8, 22, 10, [190, 176, 150]);
+      o.box(26, 6, 4, 6, [196, 60, 50], 1.2);
+      o.rect(30, 7, 1, 3, [196, 60, 50]);
+    });
+  });
+  // B+13 the tiled stove: green glazed tiles, a brass door, a bench around it
+  drawTile(B + 13, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      const tile = [70, 120, 96];
+      o.box(4, 1, 24, 24, tile, 1.2, 0.7);
+      for (let y = 1; y < 25; y += 6) o.rect(4, y, 24, 1, sh(tile, 0.75));
+      for (let x = 4; x < 28; x += 6) o.rect(x, 1, 1, 24, sh(tile, 0.75));
+      o.box(12, 13, 8, 7, BRASS, 1.25, 0.7);
+      o.rect(14, 15, 4, 3, [230, 120, 40]);
+      o.box(1, 24, 30, 4, PINE_DARK, 1.25, 0.7);
+    });
+  });
+  // B+14 the radio: a grey shortwave set with dials and a scale, a microphone on a stand (puzzle radio)
+  drawTile(B + 14, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [150, 104, 62]);
+      o.box(3, 2, 22, 12, [110, 120, 110], 1.2, 0.7);
+      o.rect(5, 4, 12, 4, [236, 220, 160]);
+      for (let x = 6; x < 17; x += 2) o.set(x, 6, INK);
+      o.rect(11, 4, 1, 4, RED);
+      o.ellipse(8, 11, 2, 2, [40, 40, 46]);
+      o.ellipse(14, 11, 2, 2, [40, 40, 46]);
+      o.ellipse(21, 8, 3, 3, [40, 40, 46]);
+      o.set(21, 6, [200, 200, 200]);
+      o.rect(19, 3, 1, 1, GREEN);
+      o.rect(28, 6, 1, 8, [40, 40, 46]);
+      o.box(26, 3, 5, 4, [60, 60, 66], 1.3);
+      o.rect(25, 13, 6, 2, [40, 40, 46]);
+    });
+  });
+  // B+15 the code card: a laminated card pinned above the radio, four lines with a bold letter each (clue code-card)
+  hung(B + 15, (o) => {
+    o.box(8, 3, 16, 15, [248, 248, 236], 1, 0.85);
+    o.rect(10, 5, 12, 1, INK);
+    for (let k = 0; k < 4; k++) {
+      o.rect(10, 8 + k * 2, 2, 1, RED);
+      o.rect(13, 8 + k * 2, 8 - (k % 2) * 2, 1, [130, 130, 150]);
+    }
+    o.set(16, 3, [220, 60, 60]);
+    o.rect(8, 3, 16, 1, alpha([255, 255, 255], 160));
+  });
+  /** A shelf of bound yearbooks in blue cloth with gilt year labels; `gap` leaves an empty space on the top shelf. */
+  const yearShelf = (index, gap) =>
+    drawTile(index, (g, { obj }) => {
+      obj((o) => {
+        o.box(2, 0, T - 4, T, PINE_DARK, 1.2, 0.7);
+        for (let s = 0; s < 3; s++) {
+          const y = 2 + s * 10;
+          o.rect(4, y, T - 8, 8, [70, 46, 26]);
+          o.rect(4, y + 8, T - 8, 2, sh(PINE_DARK, 1.15));
+          for (let x = 5, i = 0; x < T - 6; x += 3, i++) {
+            if (gap && s === 0 && x > 18) break;
+            const col = sh(BOOK, 0.85 + ((i * 7 + s) % 4) * 0.08);
+            o.rect(x, y + 1, 2, 7, col);
+            o.set(x, y + 3, BRASS);
+            o.set(x + 1, y + 3, BRASS);
+          }
+        }
+      });
+    });
+  yearShelf(B + 16, true); // the shelf with the gap for 2025 (puzzle yearbook)
+  yearShelf(B + 17, false);
+  // B+18 the reading desk: a slanted lectern-desk with a yearbook open at its preface (clue preface)
+  drawTile(B + 18, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.rect(7, 18, 3, 10, PINE_DARK);
+      o.rect(22, 18, 3, 10, PINE_DARK);
+      o.box(3, 9, 26, 10, PINE, 1.2, 0.7);
+      o.box(5, 5, 11, 11, PAPER, 1, 0.85);
+      o.box(16, 5, 11, 11, PAPER, 1, 0.85);
+      o.rect(15, 5, 2, 11, BOOK);
+      o.rect(7, 7, 7, 1, INK);
+      for (let y = 9; y < 15; y += 2) {
+        o.rect(7, y, 7, 1, [140, 140, 160]);
+        o.rect(18, y, 7, 1, [140, 140, 160]);
+      }
+    });
+  });
+  // B+19 the archive computer: an old beige computer with a yellow sticky note on the screen (puzzle website)
+  drawTile(B + 19, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [150, 104, 62]);
+      o.box(6, 1, 20, 14, [214, 206, 182], 1.1, 0.75);
+      o.rect(8, 3, 16, 9, [30, 50, 80]);
+      o.rect(9, 4, 9, 1, [180, 210, 240]);
+      o.rect(9, 6, 12, 1, [120, 150, 190]);
+      o.rect(9, 8, 7, 1, [120, 150, 190]);
+      o.box(19, 7, 6, 6, [250, 226, 90], 1.05, 0.85);
+      o.rect(20, 9, 4, 1, INK);
+      o.box(8, 16, 16, 3, [200, 192, 170], 1.1, 0.8);
+    });
+  });
+  // B+20 the wall map: green valleys, white peaks and a red pencil circle around the summit (clue wall-map)
+  hung(B + 20, (o) => {
+    o.box(3, 2, 26, 17, [236, 230, 210], 1, 0.85);
+    o.rect(4, 3, 24, 15, [178, 206, 160]);
+    for (const [x, y, r] of [[9, 8, 3], [20, 6, 4], [24, 13, 3], [12, 14, 2]]) {
+      o.ellipse(x, y, r, r - 1, [150, 140, 130]);
+      o.ellipse(x, y - 1, r - 1.5, 1, SNOW);
+    }
+    for (let a = 0; a < 40; a++) o.set(Math.round(16 + 7 * Math.cos((a / 40) * 2 * Math.PI)), Math.round(10 + 5.5 * Math.sin((a / 40) * 2 * Math.PI)), RED);
+    o.set(16, 10, RED);
+    line(o, 6, 16, 12, 12, [80, 130, 200]);
+  });
+  // B+21 the handbook: a lectern with a green field guide with a compass rose on its cover
+  drawTile(B + 21, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.rect(14, 14, 4, 13, PINE_DARK);
+      o.rect(9, 26, 14, 3, PINE_DARK);
+      o.box(5, 6, 22, 9, PINE, 1.2);
+      o.box(7, 2, 18, 9, [52, 104, 74], 1.3);
+      o.rect(7, 2, 2, 9, [36, 76, 52]);
+      line(o, 16, 3, 16, 9, BRASS);
+      line(o, 13, 6, 19, 6, BRASS);
+      o.set(16, 3, RED);
+      o.rect(10, 9, 13, 1, PAPER);
+    });
+  });
+  // B+22 a brass barometer on the wall, its needle on STURM
+  hung(B + 22, (o) => {
+    o.ellipse(16, 10, 8, 8, BRASS);
+    o.ellipse(16, 10, 6.5, 6.5, [246, 240, 222]);
+    for (let a = 0; a < 7; a++) o.set(Math.round(16 + 5 * Math.cos(Math.PI * (1 + a / 6))), Math.round(10 + 5 * Math.sin(Math.PI * (1 + a / 6))), INK);
+    line(o, 16, 10, 11, 7, RED);
+    o.ellipse(16, 10, 1, 1, INK);
+    o.rect(15, 18, 2, 3, BRASS);
+  });
+  // B+23 a barograph on a small table: a drum of paper with an ink trace dipping deep
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(4, 15, 24, 6, PINE, 1.2, 0.7);
+      o.rect(6, 21, 2, 7, PINE_DARK);
+      o.rect(24, 21, 2, 7, PINE_DARK);
+      o.box(5, 4, 22, 12, [190, 200, 210], 1.2, 0.7);
+      o.box(7, 6, 12, 8, PAPER, 1, 0.85);
+      const ys = [8, 8, 9, 9, 10, 12, 13, 12, 10, 9, 9, 8];
+      for (let i = 0; i < ys.length; i++) o.set(7 + i, ys[i], [120, 40, 160]);
+      o.box(20, 7, 5, 6, [60, 60, 66], 1.3);
+    });
+  });
+  // B+24 a bunk bed with a red-checked blanket (seen from the front)
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 29, 15, 2);
+    obj((o) => {
+      o.rect(2, 0, 3, 29, PINE_DARK);
+      o.rect(27, 0, 3, 29, PINE_DARK);
+      for (const y of [4, 17]) {
+        o.box(4, y, 24, 7, [196, 70, 60], 1.15, 0.75);
+        for (let x = 6; x < 26; x += 4) o.rect(x, y + 1, 1, 5, sh([196, 70, 60], 0.75));
+        o.box(5, y - 2, 7, 4, [240, 236, 226], 1.05, 0.85);
+      }
+      o.rect(4, 11, 24, 2, PINE_DARK);
+      o.rect(4, 24, 24, 2, PINE_DARK);
+    });
+  });
+  // B+25 the kitchen counter: a small stove with a kettle and a shelf of jars
+  drawTile(B + 25, (g, { obj, shadow }) => {
+    shadow(16, 29, 15, 2);
+    obj((o) => {
+      o.box(1, 12, 30, 17, [236, 230, 214], 1.05, 0.8);
+      o.rect(1, 12, 30, 3, [120, 120, 126]);
+      o.ellipse(9, 13, 4, 1.5, [40, 40, 44]);
+      o.ellipse(22, 13, 4, 1.5, [40, 40, 44]);
+      o.box(5, 5, 9, 7, [196, 60, 50], 1.25, 0.7);
+      o.rect(13, 7, 3, 1, [196, 60, 50]);
+      o.rect(8, 3, 3, 2, [40, 40, 44]);
+      o.rect(4, 18, 11, 9, sh([236, 230, 214], 0.9));
+      o.rect(17, 18, 11, 9, sh([236, 230, 214], 0.9));
+      o.rect(9, 21, 2, 1, STEEL);
+      o.rect(21, 21, 2, 1, STEEL);
+    });
+  });
+  // B+26 the kitchen table with a checked cloth and two mugs
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 28, 13, 3);
+    obj((o) => {
+      o.box(1, 7, 30, 14, [236, 236, 236], 1.05, 0.8);
+      for (let x = 1; x < 31; x += 4) o.rect(x, 7, 2, 14, alpha([60, 110, 190], 120));
+      for (let y = 7; y < 21; y += 4) o.rect(1, y, 30, 2, alpha([60, 110, 190], 90));
+      o.rect(3, 21, 3, 8, PINE_DARK);
+      o.rect(26, 21, 3, 8, PINE_DARK);
+      o.box(9, 9, 4, 5, [240, 200, 80], 1.2);
+      o.box(19, 11, 4, 5, [196, 60, 50], 1.2);
+    });
+  });
+  // B+27 a pine chair with a heart cut into its back (a seat, not solid)
+  drawTile(B + 27, (g, { obj, shadow }) => {
+    shadow(16, 28, 9, 2);
+    obj((o) => {
+      o.box(9, 2, 14, 12, PINE, 1.2, 0.7);
+      o.ellipse(14, 7, 1.6, 1.6, sh(PINE_DARK, 0.6));
+      o.ellipse(17, 7, 1.6, 1.6, sh(PINE_DARK, 0.6));
+      o.rect(14, 8, 4, 2, sh(PINE_DARK, 0.6));
+      o.set(15, 10, sh(PINE_DARK, 0.6));
+      o.set(16, 10, sh(PINE_DARK, 0.6));
+      o.box(8, 14, 16, 6, PINE, 1.25, 0.7);
+      o.rect(9, 20, 2, 8, PINE_DARK);
+      o.rect(21, 20, 2, 8, PINE_DARK);
+    });
+  });
+  // B+28 a rack by the door: two pairs of skis, ski poles and an ice axe
+  hung(B + 28, (o) => {
+    o.rect(3, 4, 26, 2, PINE_DARK);
+    for (const [x, col] of [[6, RED], [10, RED], [15, [60, 110, 190]], [19, [60, 110, 190]]]) {
+      o.rect(x, 1, 2, 22, col);
+      o.rect(x, 1, 2, 1, sh(col, 1.4));
+    }
+    o.rect(24, 3, 1, 18, STEEL);
+    o.rect(22, 3, 5, 1, STEEL);
+    o.rect(27, 6, 1, 15, [40, 40, 46]);
+  });
+  // B+29 a coat rack: a red parka, a woollen cap and boots below
+  hung(B + 29, (o) => {
+    o.rect(4, 3, 24, 2, PINE_DARK);
+    o.box(6, 5, 11, 15, [196, 60, 50], 1.2, 0.7);
+    o.rect(11, 5, 1, 15, sh([196, 60, 50], 0.7));
+    o.ellipse(22, 8, 4, 3, [60, 110, 190]);
+    o.rect(18, 9, 8, 2, [236, 236, 236]);
+    o.ellipse(22, 4, 1.5, 1.5, [236, 236, 236]);
+    o.box(7, 23, 6, 5, [70, 50, 36], 1.2);
+    o.box(14, 23, 6, 5, [70, 50, 36], 1.2);
+  });
+  // B+30 a spare anemometer on a tripod: three cups on a cross above a vane
+  drawTile(B + 30, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      line(o, 16, 14, 9, 28, STEEL);
+      line(o, 16, 14, 23, 28, STEEL);
+      o.rect(15, 6, 2, 22, STEEL);
+      o.rect(6, 6, 20, 1, STEEL);
+      line(o, 11, 2, 21, 10, STEEL);
+      for (const [x, y] of [[6, 6], [26, 6], [11, 2], [21, 10]]) o.ellipse(x, y, 2.2, 2, [230, 234, 240]);
+      o.box(13, 12, 6, 3, RED, 1.2);
+    });
+  });
+  // B+31 a woven rag rug in red, cream and blue stripes (decor)
+  drawTile(B + 31, (g) => {
+    const cols = [[176, 64, 54], [236, 224, 196], [70, 100, 150], [236, 224, 196]];
+    for (let y = 2; y < 30; y++) g.rect(2, y, 28, 1, sh(cols[Math.floor((y - 2) / 3) % 4], 0.95 + ((y * 7) % 3) * 0.04));
+    g.noise(2, 2, 28, 28, 0.1, B + 31);
+    for (let y = 2; y < 30; y += 2) {
+      g.set(1, y, [236, 224, 196]);
+      g.set(30, y, [236, 224, 196]);
+    }
+  });
+  solid(B, B + 1, B + 2, B + 6, ...range(B + 7, B + 26), B + 28, B + 29, B + 30);
+}
+// --- end pandas-weather ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

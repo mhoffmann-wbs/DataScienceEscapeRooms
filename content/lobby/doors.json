@@ -12,7 +12,8 @@
         "pandas-market",
         "python-debug",
         "python-docs",
-        "pandas-ledger"
+        "pandas-ledger",
+        "pandas-weather"
       ]
     },
     {
