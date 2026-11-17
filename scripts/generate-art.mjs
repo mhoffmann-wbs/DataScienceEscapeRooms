@@ -2778,7 +2778,7 @@ const ROOM_BLOCKS = [
   'python-lab', 'sql-hotel', 'sql-cinema', 'sql-train', 'pandas-market', 'ts-nordlys', 'ts-festival', 'python-docs',
   'python-debug', 'stats-fair', 'stats-ab', 'nn-post', 'nn-tablets', 'ml-seeds', 'ml-customs', 'ml-auction',
   'ml-courier', 'ml-avalanche', 'pandas-ledger', 'sql-metrics', 'ml-fraud',
-  'stats-spa', 'ml-letters',
+  'stats-spa', 'ml-letters', 'ml-loans',
 ];
 /** The first tile index of a room's block. */
 const blockOf = (roomId) => 208 + 32 * ROOM_BLOCKS.indexOf(roomId);
