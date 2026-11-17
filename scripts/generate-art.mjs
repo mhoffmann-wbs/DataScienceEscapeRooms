@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 110 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 118 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 110;
+const TILESET_ROWS = 118;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -10305,6 +10305,364 @@ function onWall(index, src, wall, seed = 3) {
   solid(B + 21, B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 29, B + 30, B + 31);
 }
 // --- end ml-fraud ---
+
+// --- ml-letters restyle (tiles 912-943) ---
+// The Anonymous Letters: Wendelbach's old village post office at night. The public hall with its long counter, the
+// constable's desk and the public typewriter, the sorting room with pigeonhole frames and a corkboard of letters tied
+// with red string, and the back office with the evidence cupboard.
+{
+  const B = blockOf('ml-letters');
+  const TILE_GREEN = [44, 92, 76];
+  const CREAM = [214, 204, 172];
+  const OAK = [150, 104, 62];
+  const POST_RED = [196, 40, 36];
+  const POST_YELLOW = [242, 196, 48];
+  const PAPER = [244, 238, 220];
+  const STRING = [214, 36, 40];
+  const INK = [60, 56, 70];
+  /** The wall face: cream plaster above glossy green tiles, a dark dado rail between them. */
+  const postWall = (g) => {
+    g.rect(0, 0, T, T, CREAM);
+    g.noise(0, 0, T, 16, 0.06, B);
+    g.rect(0, 0, T, 2, sh(CREAM, 0.6));
+    g.rect(0, 15, T, 2, [70, 50, 34]);
+    g.rect(0, 17, T, 15, TILE_GREEN);
+    for (let y = 17; y < T; y += 5) g.rect(0, y, T, 1, sh(TILE_GREEN, 0.75));
+    for (let x = 0; x < T; x += 8) for (let y = 17; y < T; y += 5) g.rect(x + ((y / 5) % 2 ? 4 : 0), y, 1, 5, sh(TILE_GREEN, 0.75));
+    for (let x = 1; x < T; x += 8) g.rect(x, 18, 2, 1, sh(TILE_GREEN, 1.35));
+    g.rect(0, 30, T, 2, sh(TILE_GREEN, 0.55));
+  };
+  drawTile(B, postWall);
+  drawTile(B + 1, turned(postWall, 'ccw'));
+  drawTile(B + 2, turned(postWall, 'cw'));
+  // B+3 the public hall: worn oak boards, scuffed in the middle
+  drawTile(B + 3, (g) => {
+    g.rect(0, 0, T, T, OAK);
+    g.noise(0, 0, T, T, 0.12, B + 3);
+    for (let y = 0; y < T; y += 8) {
+      g.rect(0, y, T, 1, sh(OAK, 0.7));
+      const seam = (y * 5 + 7) % T;
+      g.rect(seam, y + 1, 1, 7, sh(OAK, 0.78));
+    }
+    for (let x = 8; x < 24; x++) g.set(x, 12 + ((x * 3) % 5), [255, 240, 210, 26]);
+  });
+  // B+4 the sorting room: green and cream linoleum checks
+  drawTile(B + 4, (g) => {
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) g.set(x, y, (Math.floor(x / 16) + Math.floor(y / 16)) % 2 ? [190, 186, 156] : [86, 120, 98]);
+    g.noise(0, 0, T, T, 0.07, B + 4);
+  });
+  // B+5 the back office: dark red quarry tiles
+  drawTile(B + 5, (g) => {
+    const c = [120, 52, 42];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.1, B + 5);
+    for (const v of [0, 16]) {
+      g.rect(0, v, T, 1, sh(c, 0.62));
+      g.rect(v, 0, 1, T, sh(c, 0.62));
+    }
+  });
+  // B+6 a coir doormat with a red border (decor)
+  drawTile(B + 6, (g) => {
+    g.rect(3, 6, 26, 20, [150, 112, 66]);
+    g.noise(3, 6, 26, 20, 0.25, B + 6);
+    g.rect(3, 6, 26, 2, POST_RED);
+    g.rect(3, 24, 26, 2, POST_RED);
+  });
+  /** A tile of the post office wall with something hung on it. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      postWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  /** The long public counter seen from the hall side: dark wood with panels and a brass rail, `top` drawn on it. */
+  const counter = (index, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 30, 16, 2);
+      obj((o) => {
+        o.box(0, 12, T, 18, [96, 62, 38], 1.2, 0.7);
+        o.rect(0, 12, T, 3, [124, 84, 52]);
+        o.rect(0, 15, T, 1, [214, 176, 84]);
+        o.box(4, 18, 24, 9, [84, 54, 34], 1.12, 0.8);
+        if (top) top(o);
+      });
+    });
+  // B+7 the counter, plain, with a little brass bell on some stretches
+  counter(B + 7, (o) => {
+    o.ellipse(24, 10, 3, 2.5, [214, 176, 84]);
+    o.rect(24, 6, 1, 2, [214, 176, 84]);
+  });
+  // B+8 the counter with Theo's laptop, its screen showing a red error (puzzle trial)
+  counter(B + 8, (o) => {
+    o.box(7, 1, 18, 11, [70, 74, 86], 1.2);
+    o.rect(9, 3, 14, 7, [20, 26, 36]);
+    o.rect(10, 4, 9, 1, [120, 200, 160]);
+    o.rect(10, 6, 11, 1, [236, 70, 60]);
+    o.rect(10, 8, 6, 1, [236, 70, 60]);
+    o.box(5, 11, 22, 3, [150, 154, 166], 1.1);
+  });
+  // B+9 the counter with a pad of yellow sticky notes and a mug of cold tea (clue theo-note)
+  counter(B + 9, (o) => {
+    o.box(6, 4, 11, 9, POST_YELLOW, 1.15, 0.8);
+    for (const y of [6, 8, 10]) o.rect(8, y, 7 - (y % 3), 1, [120, 90, 30]);
+    o.box(21, 5, 6, 7, [236, 232, 220], 1.1);
+    o.rect(27, 7, 2, 3, [236, 232, 220]);
+    o.rect(22, 6, 4, 1, [120, 80, 40]);
+  });
+  // B+10, B+11 the sorting frame: a tall wooden frame of pigeonholes, envelopes poking out (puzzle postmarks on the left half)
+  drawPiece([[B + 10, B + 11]], (g, { obj, shadow }) => {
+    shadow(32, 30, 30, 2);
+    obj((o) => {
+      o.box(2, 0, 60, 30, [120, 82, 48], 1.15, 0.7);
+      const r = rng(B + 10);
+      for (let row = 0; row < 4; row++)
+        for (let col = 0; col < 7; col++) {
+          const x = 4 + col * 8;
+          const y = 2 + row * 6;
+          o.rect(x, y, 7, 5, [52, 34, 22]);
+          if (r() < 0.7) {
+            const w = 5 + Math.floor(r() * 2);
+            o.rect(x + 1, y + 1 + Math.floor(r() * 2), w, 3, r() < 0.2 ? [236, 214, 170] : PAPER);
+            if (r() < 0.3) o.set(x + 4, y + 2, POST_RED);
+          }
+        }
+      o.rect(2, 26, 60, 4, [96, 64, 38]);
+    });
+  });
+  // B+12 the public typewriter on a little table, with a sheet in it and a coin box (puzzle phrase)
+  drawTile(B + 12, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      deskBase(o, [110, 80, 56]);
+      o.box(5, 6, 22, 9, [36, 40, 44], 1.25, 0.7);
+      o.rect(6, 1, 15, 7, PAPER);
+      for (const y of [2, 4]) o.rect(8, y, 10 - y, 1, INK);
+      o.rect(4, 6, 24, 2, [70, 74, 80]);
+      for (let k = 0; k < 4; k++) for (let i = 0; i < 6; i++) o.set(8 + i * 3 + (k % 2), 9 + k * 1.5, [200, 200, 196]);
+      o.box(25, 10, 5, 4, [170, 140, 70], 1.2);
+    });
+  });
+  // B+13 the constable's desk: a green banker's lamp, a tally sheet and her helmet (puzzle tally)
+  drawTile(B + 13, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      deskBase(o, [88, 60, 40]);
+      o.rect(5, 8, 1, 6, [200, 170, 80]);
+      o.ellipse(6, 6, 5, 2.5, [40, 120, 80]);
+      o.rect(3, 8, 7, 1, [255, 230, 140, 160]);
+      o.box(12, 5, 10, 9, PAPER, 1, 0.85);
+      for (let y = 7; y < 13; y += 2) for (let i = 0; i < 4; i++) o.rect(13 + i * 2, y, 1, 2, INK);
+      o.rect(13, 8, 7, 1, INK);
+      o.ellipse(26, 9, 4, 4, [34, 40, 64]);
+      o.rect(25, 4, 2, 2, [214, 176, 84]);
+    });
+  });
+  // B+14, B+15 the corkboard: twelve letters pinned up, joined by red string (puzzle odd)
+  drawPiece([[B + 14, B + 15]], (g) => {
+    const half = canvas(T, T);
+    postWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.box(2, 1, 60, 24, [104, 70, 40], 1.2, 0.7);
+    o.rect(4, 3, 56, 20, [196, 150, 98]);
+    o.noise(4, 3, 56, 20, 0.15, B + 14);
+    const pins = [];
+    [[6, 5], [15, 4], [24, 6], [34, 4], [43, 5], [52, 4], [8, 14], [18, 13], [28, 15], [38, 13], [47, 15], [54, 13]].forEach(([x, y], i) => {
+      o.box(x, y, 6, 7, i === 9 ? [226, 214, 186] : PAPER, 1, 0.85);
+      o.rect(x + 1, y + 2, 4, 1, [140, 140, 150]);
+      o.rect(x + 1, y + 4, 3, 1, [140, 140, 150]);
+      pins.push([x + 3, y]);
+    });
+    const line = ([x0, y0], [x1, y1]) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let k = 0; k <= n; k++) o.set(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, STRING);
+    };
+    [[0, 1], [1, 2], [2, 7], [7, 8], [3, 4], [4, 11], [0, 6], [8, 10], [5, 10]].forEach(([a, b]) => line(pins[a], pins[b]));
+    for (const p of pins) o.set(p[0], p[1], [250, 220, 60]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+16 the red post box on its pillar, a yellow post horn and the collection card (clue collection-card)
+  drawTile(B + 16, (g, { obj, shadow }) => {
+    shadow(16, 30, 9, 2);
+    obj((o) => {
+      o.rect(14, 22, 4, 7, [60, 60, 66]);
+      o.box(8, 3, 16, 20, POST_RED, 1.2, 0.7);
+      o.rect(8, 3, 16, 3, sh(POST_RED, 0.8));
+      o.rect(11, 8, 10, 2, [40, 20, 20]);
+      o.ellipse(16, 15, 3, 2, POST_YELLOW);
+      o.rect(12, 18, 8, 3, PAPER);
+      o.rect(13, 19, 5, 1, INK);
+    });
+  });
+  // B+17 the parish noticeboard: a green board under a little roof, a poster and a lost-cat notice (clue noticeboard)
+  hung(B + 17, (o) => {
+    o.rect(3, 1, 26, 3, [70, 50, 34]);
+    o.box(4, 3, 24, 16, [46, 76, 52], 1.15, 0.75);
+    o.box(6, 5, 11, 12, PAPER, 1, 0.85);
+    o.rect(7, 6, 9, 2, POST_RED);
+    for (const y of [9, 11, 13, 15]) o.rect(7, y, 8 - (y % 3), 1, INK);
+    o.box(19, 6, 7, 8, [236, 226, 150], 1, 0.85);
+    o.ellipse(22, 9, 2, 1.5, [60, 50, 40]);
+    o.rect(20, 12, 5, 1, INK);
+  });
+  // B+18 the evidence cupboard: a tall grey steel cabinet with a padlock and an evidence label (puzzle verdict)
+  drawTile(B + 18, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      o.box(4, 0, 24, 29, [110, 118, 120], 1.2, 0.7);
+      o.rect(16, 1, 1, 27, [70, 76, 80]);
+      o.box(6, 3, 8, 5, PAPER, 1, 0.85);
+      o.rect(7, 5, 6, 1, POST_RED);
+      o.rect(14, 13, 2, 4, [200, 204, 210]);
+      o.rect(17, 13, 2, 4, [200, 204, 210]);
+      o.box(14, 16, 6, 5, [214, 176, 84], 1.25, 0.7);
+      o.rect(16, 13, 2, 3, [214, 176, 84]);
+      o.rect(4, 27, 24, 2, [60, 64, 70]);
+    });
+  });
+  // B+19 the magistrate's letter, framed by the cupboard: court paper with a seal (clue magistrate-letter)
+  hung(B + 19, (o) => {
+    o.box(7, 1, 18, 16, [60, 44, 30], 1.2, 0.7);
+    o.rect(9, 3, 14, 12, PAPER);
+    o.rect(11, 4, 10, 1, [40, 60, 120]);
+    for (const y of [7, 9, 11]) o.rect(10, y, 11 - (y % 3), 1, INK);
+    o.ellipse(19, 13, 2.5, 2.5, [170, 30, 40]);
+  });
+  // B+20 the handbook: a blue binder lying on the brass parcel scales
+  drawTile(B + 20, (g, { obj, shadow }) => {
+    shadow(16, 30, 11, 2);
+    obj((o) => {
+      o.box(6, 16, 20, 12, [70, 74, 84], 1.2, 0.7);
+      o.rect(8, 20, 16, 4, [40, 44, 50]);
+      o.ellipse(16, 22, 4, 1.5, [200, 210, 220]);
+      o.rect(4, 13, 24, 3, [214, 176, 84]);
+      o.box(7, 4, 18, 10, [44, 72, 150], 1.25, 0.7);
+      o.rect(7, 4, 3, 10, [30, 50, 110]);
+      o.rect(13, 7, 9, 3, PAPER);
+    });
+  });
+  // B+21 a window at night: dark blue panes, a crescent moon and the church tower
+  hung(B + 21, (o) => {
+    o.box(4, 1, 24, 18, [236, 232, 220], 1.1, 0.8);
+    o.rect(6, 3, 20, 14, [18, 26, 58]);
+    o.rect(15, 3, 2, 14, [236, 232, 220]);
+    o.rect(6, 9, 20, 1, [236, 232, 220]);
+    o.ellipse(10, 6, 2, 2, [250, 240, 190]);
+    o.ellipse(11, 5.5, 1.6, 1.6, [18, 26, 58]);
+    o.rect(20, 10, 4, 7, [36, 40, 70]);
+    o.rect(21, 7, 2, 3, [36, 40, 70]);
+    o.set(21, 12, [250, 220, 120]);
+  });
+  // B+22 a pile of canvas mail sacks
+  drawTile(B + 22, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 3);
+    obj((o) => {
+      const sack = [168, 150, 112];
+      o.ellipse(10, 20, 8, 8, sack);
+      o.ellipse(22, 21, 8, 7, sh(sack, 0.9));
+      o.ellipse(16, 12, 7, 7, sh(sack, 1.08));
+      o.rect(14, 5, 4, 3, [120, 100, 70]);
+      o.rect(8, 19, 6, 2, POST_YELLOW);
+      o.rect(20, 20, 5, 2, POST_RED);
+    });
+  });
+  // B+23 a wall shelf of brown-paper parcels tied with string
+  hung(B + 23, (o) => {
+    for (const y of [9, 20]) o.box(1, y, 30, 3, [110, 76, 46], 1.2, 0.7);
+    for (const [x, y, w, h] of [[3, 3, 9, 6], [13, 5, 7, 4], [21, 2, 8, 7], [4, 14, 7, 6], [12, 13, 11, 7], [24, 16, 5, 4]]) {
+      o.box(x, y, w, h, [186, 146, 96], 1.12, 0.8);
+      o.rect(x + Math.floor(w / 2), y, 1, h, [236, 226, 200]);
+      o.rect(x, y + Math.floor(h / 2), w, 1, [236, 226, 200]);
+    }
+  });
+  // B+24 a wooden chair seen from behind (a seat, not solid)
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.box(8, 14, 16, 6, [120, 82, 48], 1.15, 0.75);
+      o.rect(9, 20, 2, 8, [96, 64, 38]);
+      o.rect(21, 20, 2, 8, [96, 64, 38]);
+      o.rect(9, 3, 2, 12, [96, 64, 38]);
+      o.rect(21, 3, 2, 12, [96, 64, 38]);
+      for (const y of [4, 8]) o.box(9, y, 14, 3, [120, 82, 48], 1.15, 0.75);
+    });
+  });
+  // B+25 the station clock: a round white face showing ten past eleven
+  hung(B + 25, (o) => {
+    o.ellipse(16, 9, 8, 8, [40, 40, 44]);
+    o.ellipse(16, 9, 6.5, 6.5, [246, 244, 236]);
+    for (let k = 0; k < 12; k++) o.set(16 + Math.cos((k * Math.PI) / 6) * 5.5, 9 + Math.sin((k * Math.PI) / 6) * 5.5, INK);
+    for (let r = 0; r < 4; r++) o.set(16 - r * 0.5, 9 - r, INK);
+    for (let r = 0; r < 5; r++) o.set(16 + r, 9 + r * 0.5, INK);
+    o.set(16, 9, POST_RED);
+  });
+  // B+26 the old franking machine on a stand: rollers, a stack of envelopes and an ink pad
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      deskBase(o, [80, 84, 92]);
+      o.box(5, 3, 18, 11, [64, 70, 60], 1.2, 0.7);
+      o.ellipse(10, 8, 3, 3, [180, 186, 190]);
+      o.ellipse(17, 8, 3, 3, [180, 186, 190]);
+      o.rect(6, 12, 16, 1, POST_RED);
+      o.box(24, 6, 6, 7, PAPER, 1, 0.85);
+      o.rect(25, 8, 3, 2, POST_RED);
+    });
+  });
+  // B+27 a hanging green enamel lamp with a warm glow (for the above layer)
+  drawTile(B + 27, (g) => {
+    g.ellipse(16, 22, 13, 8, [255, 220, 140, 40]);
+    g.rect(16, 0, 1, 10, [40, 40, 44]);
+    const o = canvas(T, T);
+    o.ellipse(16, 13, 8, 4, [40, 110, 80]);
+    o.rect(8, 13, 17, 2, [40, 110, 80]);
+    o.ellipse(16, 15, 4, 1.5, [255, 236, 170]);
+    o.outline();
+    g.paste(o);
+  });
+  // B+28 a waiting bench (a seat, not solid)
+  drawTile(B + 28, (g, { obj, shadow }) => {
+    shadow(16, 29, 15, 2);
+    obj((o) => {
+      o.box(1, 8, 30, 5, [130, 90, 54], 1.15, 0.75);
+      o.box(1, 15, 30, 6, [130, 90, 54], 1.15, 0.75);
+      o.rect(3, 21, 2, 7, [60, 60, 66]);
+      o.rect(27, 21, 2, 7, [60, 60, 66]);
+    });
+  });
+  // B+29 wall pigeonholes for poste restante: a grid of small cubbies with letters
+  hung(B + 29, (o) => {
+    o.box(3, 1, 26, 22, [120, 82, 48], 1.15, 0.7);
+    const r = rng(B + 29);
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 4; i++) {
+        o.rect(5 + i * 6, 3 + j * 6, 5, 5, [52, 34, 22]);
+        if (r() < 0.6) o.rect(6 + i * 6, 5 + j * 6, 3, 2, PAPER);
+      }
+  });
+  // B+30 a worn red runner rug (decor)
+  drawTile(B + 30, (g) => {
+    const c = [140, 40, 44];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.12, B + 30);
+    for (let x = 0; x < T; x += 4) g.rect(x, 3, 2, 1, POST_YELLOW);
+    for (let x = 2; x < T; x += 4) g.rect(x, 28, 2, 1, POST_YELLOW);
+  });
+  // B+31 the post office's enamel sign: a yellow post horn on dark green
+  hung(B + 31, (o) => {
+    o.box(5, 3, 22, 13, [30, 70, 54], 1.2, 0.7);
+    o.ellipse(14, 9, 4, 3, POST_YELLOW);
+    o.ellipse(14, 9, 2, 1.5, [30, 70, 54]);
+    o.rect(17, 8, 6, 2, POST_YELLOW);
+    o.rect(22, 7, 2, 4, POST_YELLOW);
+  });
+  solid(B, B + 1, B + 2, ...range(B + 7, B + 23), B + 25, B + 26, B + 29, B + 31);
+}
+// --- end ml-letters ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

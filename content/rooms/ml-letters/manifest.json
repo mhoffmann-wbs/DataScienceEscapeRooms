@@ -1,0 +1,589 @@
+{
+  "version": 1,
+  "salt": "a4255526e3f1ed8a",
+  "title": {
+    "en": "The Anonymous Letters",
+    "de": "Die Giftfeder von Wendelbach"
+  },
+  "category": "ml",
+  "difficulty": "intermediate",
+  "about": {
+    "tools": [
+      "Python",
+      "re",
+      "pandas",
+      "scikit-learn"
+    ],
+    "practises": {
+      "en": "Text data basics: pulling dates out of messy text with regular expressions, tokenising and counting words, stop words, CountVectorizer with n-grams, TF-IDF and cosine similarity, and a MultinomialNB text classifier in a Pipeline.",
+      "de": "Grundlagen von Textdaten: Datumsangaben mit regulären Ausdrücken aus unordentlichem Text ziehen, Tokenisieren und Wörter zählen, Stoppwörter, CountVectorizer mit N-Grammen, TF-IDF und Kosinus-Ähnlichkeit, und ein Textklassifikator mit MultinomialNB in einer Pipeline."
+    },
+    "story": {
+      "en": "Poison-pen letters are setting a village against itself before its jam contest; one night in the old post office, the team helps the constable find out which of five neighbours writes them.",
+      "de": "Giftbriefe bringen ein Dorf vor seinem Marmeladenwettbewerb gegeneinander auf; in einer Nacht in der alten Post hilft das Team der Wachtmeisterin herauszufinden, wer von fünf Nachbarn sie schreibt."
+    }
+  },
+  "intro": {
+    "en": "Tuesday night in Wendelbach, a village of hedges, beehives and one post office. Since September, anonymous letters have been turning up in people's letterboxes: twelve so far, typed on the post office's public typewriter, accusing the neighbours of shop-bought jam, borrowed marrows and uncut hedges. On Saturday the village holds its jam contest, and by now nobody is speaking to anybody.\n\nConstable Nora Quill has borrowed the old post office for the night. The letters, their envelopes and the parish archive are all here. \"Five names on my list,\" she says, \"and one of them writes these. I want a name the magistrate will accept, not a guess.\"\n\nYou are helping her. This room loads Python with pandas and scikit-learn, so the first puzzle you open takes a little while. Every text is there in English and in German: use `\"en\"` or `\"de\"`, whichever you read.",
+    "de": "Dienstagnacht in Wendelbach, einem Dorf aus Hecken, Bienenstöcken und einer Post. Seit September landen anonyme Briefe in den Briefkästen: zwölf bisher, getippt auf der öffentlichen Schreibmaschine der Post, voller Vorwürfe über gekaufte Marmelade, geliehene Kürbisse und ungeschnittene Hecken. Am Samstag hält das Dorf seinen Marmeladenwettbewerb ab, und inzwischen redet niemand mehr mit irgendwem.\n\nWachtmeisterin Nora Quill hat sich die alte Post für die Nacht geliehen. Die Briefe, ihre Umschläge und das Gemeindearchiv sind alle hier. „Fünf Namen auf meiner Liste“, sagt sie, „und einer davon schreibt diese Briefe. Ich will einen Namen, den die Richterin akzeptiert, keine Vermutung.“\n\nIhr helft ihr. Dieser Raum lädt Python mit pandas und scikit-learn, das erste Rätsel, das ihr öffnet, braucht also einen Moment. Jeder Text ist auf Deutsch und auf Englisch da: Nehmt `\"de\"` oder `\"en\"`, je nachdem, was ihr lest."
+  },
+  "packages": [
+    "pandas",
+    "scikit-learn"
+  ],
+  "reference": {
+    "title": {
+      "en": "The constable's handbook",
+      "de": "Das Handbuch der Wachtmeisterin"
+    },
+    "intro": {
+      "en": "A battered blue binder on the parcel scales by the door: Nora Quill's notes on reading text with Python, from her course at the police academy, with a link to the official documentation for each entry.",
+      "de": "Ein abgegriffener blauer Ordner auf der Paketwaage an der Tür: Nora Quills Notizen dazu, wie man Text mit Python liest, aus ihrem Kurs an der Polizeiakademie, mit einem Link zur offiziellen Dokumentation bei jedem Eintrag."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Regular expressions and dates",
+          "de": "Reguläre Ausdrücke und Datumsangaben"
+        },
+        "entries": [
+          {
+            "name": "re.search(r\"pattern\", text)",
+            "text": {
+              "en": "Finds the first place in `text` where the pattern matches and returns a match object, or `None` if there is none. Write patterns as raw strings, `r\"…\"`, so backslashes stay as they are.",
+              "de": "Findet die erste Stelle in `text`, an der das Muster passt, und gibt ein Match-Objekt zurück, oder `None`, wenn es keine gibt. Schreibt Muster als Raw-Strings, `r\"…\"`, damit Backslashes bleiben, wie sie sind."
+            },
+            "link": "https://docs.python.org/3/library/re.html#re.search"
+          },
+          {
+            "name": "\\d  \\d{2}  \\d{1,2}  \\.  -  /  \\b",
+            "text": {
+              "en": "Pattern pieces: `\\d` is one digit, `\\d{2}` exactly two, `\\d{1,2}` one or two. A dot means any character, so a real dot is `\\.`; `-` and `/` match themselves. `\\b` is a word boundary: the digits must end there.",
+              "de": "Bausteine für Muster: `\\d` ist eine Ziffer, `\\d{2}` genau zwei, `\\d{1,2}` eine oder zwei. Ein Punkt steht für ein beliebiges Zeichen, ein echter Punkt ist also `\\.`; `-` und `/` passen auf sich selbst. `\\b` ist eine Wortgrenze: Dort müssen die Ziffern enden."
+            },
+            "link": "https://docs.python.org/3/howto/regex.html"
+          },
+          {
+            "name": "m.group(1), m.groups()",
+            "text": {
+              "en": "Parts of a pattern in round brackets are groups. `m.group(1)` is the text the first group matched, `m.groups()` all of them as a tuple, always as strings.",
+              "de": "Teile eines Musters in runden Klammern sind Gruppen. `m.group(1)` ist der Text, auf den die erste Gruppe gepasst hat, `m.groups()` alle als Tupel, immer als Strings."
+            },
+            "link": "https://docs.python.org/3/library/re.html#re.Match.group"
+          },
+          {
+            "name": "pd.to_datetime(values)",
+            "text": {
+              "en": "Turns strings such as `\"2026-10-16\"` into timestamps; on a Series it gives a Series of them.",
+              "de": "Macht aus Strings wie `\"2026-10-16\"` Zeitstempel; auf einer Series gibt es eine Series davon."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html"
+          },
+          {
+            "name": "pd.Timedelta(days=1)",
+            "text": {
+              "en": "A length of time. Add it to or subtract it from timestamps to move them by a day.",
+              "de": "Eine Zeitspanne. Addiert oder subtrahiert sie von Zeitstempeln, um sie um einen Tag zu verschieben."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Timedelta.html"
+          },
+          {
+            "name": "s.dt.day_name()",
+            "text": {
+              "en": "The day of the week of each timestamp in a Series, as an English name such as `\"Monday\"`. `str(ts.date())` writes one timestamp as `\"YYYY-MM-DD\"`.",
+              "de": "Der Wochentag jedes Zeitstempels in einer Series, als englischer Name wie `\"Monday\"`. `str(ts.date())` schreibt einen Zeitstempel als `\"YYYY-MM-DD\"`."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.dt.day_name.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Words",
+          "de": "Wörter"
+        },
+        "entries": [
+          {
+            "name": "text.lower(), text.split()",
+            "text": {
+              "en": "`lower()` makes every letter small. `split()` cuts a text at spaces only, so punctuation stays stuck to the words: `\"jam.\"` and `\"jam\"` are different strings.",
+              "de": "`lower()` macht jeden Buchstaben klein. `split()` schneidet einen Text nur an Leerzeichen, also bleiben Satzzeichen an den Wörtern hängen: `\"Preis.\"` und `\"Preis\"` sind verschiedene Strings."
+            },
+            "link": "https://docs.python.org/3/library/stdtypes.html#str.lower"
+          },
+          {
+            "name": "re.findall(r\"\\w+\", text)",
+            "text": {
+              "en": "Every match of the pattern, as a list. `\\w+` is a run of letters, digits or underscores, including letters such as ä or ß, so this is a simple tokenizer: words without their punctuation.",
+              "de": "Jeder Treffer des Musters, als Liste. `\\w+` ist eine Folge aus Buchstaben, Ziffern oder Unterstrichen, auch Buchstaben wie ä oder ß, also ist das ein einfacher Tokenizer: Wörter ohne ihre Satzzeichen."
+            },
+            "link": "https://docs.python.org/3/library/re.html#re.findall"
+          },
+          {
+            "name": "Counter(), c.update(words), c.most_common(n)",
+            "text": {
+              "en": "A dictionary that counts. `update` adds one for each item of a list; `most_common(n)` gives the `n` most common items with their counts, most common first.",
+              "de": "Ein Wörterbuch, das zählt. `update` zählt jedes Element einer Liste eins hoch; `most_common(n)` gibt die `n` häufigsten Elemente mit ihren Zahlen, das häufigste zuerst."
+            },
+            "link": "https://docs.python.org/3/library/collections.html#collections.Counter"
+          },
+          {
+            "name": "stop words",
+            "text": {
+              "en": "The little words every text is full of (the, and, you; der, und, Sie). They say a lot about the language and little about what a text is about, so word counts usually leave them out. For phrases, keep them: they are part of the phrase.",
+              "de": "Die kleinen Wörter, von denen jeder Text voll ist (der, und, Sie; the, and, you). Sie sagen viel über die Sprache und wenig darüber, worum es in einem Text geht, deshalb lassen Wortzählungen sie meist weg. Bei Wendungen behaltet sie: Sie gehören zur Wendung."
+            },
+            "link": "https://scikit-learn.org/stable/modules/feature_extraction.html#stop-words"
+          },
+          {
+            "name": "show_bars(counts, title=)",
+            "text": {
+              "en": "Draws a bar chart, one bar per key of a dict or index of a Series. One of this game's helpers: `from helpers import show_bars`.",
+              "de": "Zeichnet ein Balkendiagramm, einen Balken pro Schlüssel eines Dicts oder Index einer Series. Eine der Hilfsfunktionen dieses Spiels: `from helpers import show_bars`."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Texts as numbers",
+          "de": "Texte als Zahlen"
+        },
+        "entries": [
+          {
+            "name": "CountVectorizer(ngram_range=, binary=)",
+            "text": {
+              "en": "Turns texts into a table of counts: one row per text, one column per word it has seen (lowercase, words of two or more letters). `ngram_range=(3, 3)` counts three-word phrases instead; `binary=True` puts 1 for \"in this text\" instead of how often.",
+              "de": "Macht aus Texten eine Tabelle von Zählungen: eine Zeile pro Text, eine Spalte pro Wort, das er gesehen hat (kleingeschrieben, Wörter ab zwei Buchstaben). `ngram_range=(3, 3)` zählt stattdessen Wendungen aus drei Wörtern; `binary=True` setzt 1 für „in diesem Text“ statt der Häufigkeit."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html"
+          },
+          {
+            "name": "X = vec.fit_transform(texts), vec.transform(texts)",
+            "text": {
+              "en": "`fit_transform` learns the columns (the vocabulary) from the texts and builds the table; `transform` builds a table for other texts with the columns it already has. `vec.get_feature_names_out()` names the columns.",
+              "de": "`fit_transform` lernt die Spalten (das Vokabular) aus den Texten und baut die Tabelle; `transform` baut eine Tabelle für andere Texte mit den Spalten, die er schon hat. `vec.get_feature_names_out()` nennt die Spalten."
+            },
+            "link": "https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction"
+          },
+          {
+            "name": "X.sum(axis=0), X[i].toarray()",
+            "text": {
+              "en": "The tables are sparse matrices, which store only the non-zero cells. `X.sum(axis=0)` adds up each column; `np.asarray(…).ravel()` makes it a flat array. `X[i].toarray().ravel()` is row `i` as an ordinary array.",
+              "de": "Die Tabellen sind dünn besetzte Matrizen, die nur die Zellen ungleich null speichern. `X.sum(axis=0)` summiert jede Spalte; `np.asarray(…).ravel()` macht daraus ein flaches Array. `X[i].toarray().ravel()` ist Zeile `i` als gewöhnliches Array."
+            },
+            "link": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_matrix.sum.html"
+          },
+          {
+            "name": "TfidfVectorizer()",
+            "text": {
+              "en": "Like `CountVectorizer`, but each count is multiplied by the word's inverse document frequency: the fewer texts a word is in, the more it weighs, so words every text uses count for little. Each row is then scaled to length 1.",
+              "de": "Wie `CountVectorizer`, aber jede Zählung wird mit der inversen Dokumenthäufigkeit des Worts multipliziert: Je weniger Texte ein Wort haben, desto mehr wiegt es, also zählen Wörter, die jeder Text benutzt, wenig. Danach wird jede Zeile auf Länge 1 skaliert."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html"
+          },
+          {
+            "name": "cosine_similarity(X)",
+            "text": {
+              "en": "The similarity of every pair of rows, from 0 (no word in common) to 1 (the same mix of words), as a square table: row `i`, column `j` compares text `i` with text `j`.",
+              "de": "Die Ähnlichkeit jedes Paars von Zeilen, von 0 (kein gemeinsames Wort) bis 1 (dieselbe Mischung von Wörtern), als quadratische Tabelle: Zeile `i`, Spalte `j` vergleicht Text `i` mit Text `j`."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html"
+          },
+          {
+            "name": "np.fill_diagonal(a, np.nan), np.nanmean(a, axis=1)",
+            "text": {
+              "en": "`fill_diagonal` overwrites the diagonal in place; `nanmean` averages each row while skipping `nan`.",
+              "de": "`fill_diagonal` überschreibt die Diagonale an Ort und Stelle; `nanmean` mittelt jede Zeile und überspringt dabei `nan`."
+            },
+            "link": "https://numpy.org/doc/stable/reference/generated/numpy.fill_diagonal.html"
+          },
+          {
+            "name": "a.argmax(), a.argmin()",
+            "text": {
+              "en": "The position of the largest or smallest value in an array.",
+              "de": "Die Position des größten oder kleinsten Werts in einem Array."
+            },
+            "link": "https://numpy.org/doc/stable/reference/generated/numpy.argmax.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Sorting texts by writer",
+          "de": "Texte nach Verfasser sortieren"
+        },
+        "entries": [
+          {
+            "name": "train_test_split(X, y, test_size=, stratify=, random_state=)",
+            "text": {
+              "en": "One random split into a training and a test part. `stratify=y` keeps the same share of each class in both parts; the same `random_state` gives the same split every time.",
+              "de": "Eine zufällige Aufteilung in einen Trainings- und einen Testteil. `stratify=y` behält in beiden Teilen denselben Anteil jeder Klasse; derselbe `random_state` gibt jedes Mal dieselbe Aufteilung."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+          },
+          {
+            "name": "MultinomialNB()",
+            "text": {
+              "en": "Naive Bayes for counts: for each class it learns how often each word turns up, and names the class whose words fit a new text best. Fast, and good at telling writers or topics apart by their words.",
+              "de": "Naive Bayes für Zählungen: Für jede Klasse lernt es, wie oft jedes Wort vorkommt, und nennt die Klasse, deren Wörter am besten zu einem neuen Text passen. Schnell und gut darin, Verfasser oder Themen an ihren Wörtern zu unterscheiden."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.MultinomialNB.html"
+          },
+          {
+            "name": "Pipeline([(\"words\", vec), (\"nb\", clf)])",
+            "text": {
+              "en": "Chains steps into one model. `fit` fits the vectorizer and the classifier on the training texts; `predict` and `score` only transform new texts with the vocabulary learned in `fit`, then classify them. So it takes raw texts in.",
+              "de": "Verkettet Schritte zu einem Modell. `fit` trainiert Vectorizer und Klassifikator auf den Trainingstexten; `predict` und `score` transformieren neue Texte nur mit dem in `fit` gelernten Vokabular und klassifizieren sie dann. Es nimmt also rohe Texte."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html"
+          },
+          {
+            "name": "model.predict(texts), model.score(texts, y)",
+            "text": {
+              "en": "`predict` names a class for each text; `score` is the share of texts it gets right (accuracy).",
+              "de": "`predict` nennt eine Klasse für jeden Text; `score` ist der Anteil der Texte, die es richtig hat (Accuracy)."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.MultinomialNB.html#sklearn.naive_bayes.MultinomialNB.predict"
+          }
+        ]
+      }
+    ]
+  },
+  "puzzles": [
+    {
+      "id": "postmarks",
+      "title": {
+        "en": "The envelopes",
+        "de": "Die Umschläge"
+      },
+      "text": {
+        "en": "The sorting frame by the counter. Nora has slipped the twelve envelopes into its pigeonholes, one per letter, and every one has a postmark. But the post office changed its franking machine this autumn, and for a week in between the clerk stamped by hand, so no two look quite alike. When were the letters posted?\n\n`envelopes` holds the text of each envelope as the post office typed it up, indexed by letter number.\n\n1. Write a function `postmark(text)` that finds the date of the postmark in an envelope's text and returns it as a string `\"YYYY-MM-DD\"`. It has to read every kind of stamp: it will be tried on envelopes from other sacks too.\n2. Store the day each letter was posted, in letter order, as strings `\"YYYY-MM-DD\"`, in `posted`.\n3. Store the day of the week they were posted on, as a name such as `\"Monday\"`, in `weekday`.",
+        "de": "Das Sortierregal am Schalter. Nora hat die zwölf Umschläge in seine Fächer gesteckt, einen pro Brief, und jeder hat einen Poststempel. Aber die Post hat diesen Herbst ihre Frankiermaschine gewechselt, und eine Woche dazwischen hat die Schalterkraft von Hand gestempelt, also sieht keiner ganz wie der andere aus. Wann wurden die Briefe eingeworfen?\n\n`envelopes` enthält den Text jedes Umschlags, so wie die Post ihn abgetippt hat, indiziert nach Briefnummer.\n\n1. Schreibt eine Funktion `postmark(text)`, die das Datum des Poststempels im Text eines Umschlags findet und als String `\"YYYY-MM-DD\"` zurückgibt. Sie muss jede Art von Stempel lesen können: Sie wird auch an Umschlägen aus anderen Postsäcken ausprobiert.\n2. Speichert den Tag, an dem jeder Brief eingeworfen wurde, in der Reihenfolge der Briefe, als Strings `\"YYYY-MM-DD\"` in `posted`.\n3. Speichert den Wochentag, an dem sie eingeworfen wurden, als Namen wie `\"Monday\"` oder `\"Montag\"` in `weekday`."
+      },
+      "workspace": "python",
+      "data": "letters.py",
+      "starter": {
+        "en": "import re\n\nimport pandas as pd\n\nprint(envelopes[1])\n\n\ndef postmark(text):\n    \"\"\"The postmark date on an envelope, as \"YYYY-MM-DD\".\"\"\"\n    return None\n\n\nposted = []      # the day each letter was posted, \"YYYY-MM-DD\", in letter order\nweekday = None   # the day of the week they were posted on, e.g. \"Monday\"\n",
+        "de": "import re\n\nimport pandas as pd\n\nprint(envelopes[1])\n\n\ndef postmark(text):\n    \"\"\"Das Datum des Poststempels auf einem Umschlag, als \"YYYY-MM-DD\".\"\"\"\n    return None\n\n\nposted = []      # der Tag, an dem jeder Brief eingeworfen wurde, \"YYYY-MM-DD\", in der Reihenfolge der Briefe\nweekday = None   # der Wochentag, an dem sie eingeworfen wurden, z. B. \"Monday\" oder \"Montag\"\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_postmarks_check(postmark, posted, weekday)",
+        "hash": "dbefe1e028fc013aaf48276d0e2fea133789f7566c26fa62ef2a94ea87c51b4c"
+      },
+      "reveal": {
+        "en": "Every letter went into box 1 by St. Martin's church on a **Thursday**, the first on **Thursday 10 September**, the last this week. Nora pins the dates beside the noticeboard. \"Thursday evenings,\" she says. \"Half the village is out on a Thursday evening.\"",
+        "de": "Jeder Brief ging an einem **Donnerstag** in den Briefkasten 1 an der Kirche St. Martin, der erste am **Donnerstag, 10. September**, der letzte diese Woche. Nora heftet die Daten neben das Schwarze Brett. „Donnerstagabends“, sagt sie. „Am Donnerstagabend ist das halbe Dorf unterwegs.“"
+      },
+      "practises": {
+        "en": "Regular expressions: pulling dates out of messy text in three formats with re.search and groups, turning them into dates with pandas, and a day's shift from a rule in the room",
+        "de": "Reguläre Ausdrücke: Datumsangaben in drei Formaten mit re.search und Gruppen aus unordentlichem Text ziehen, mit pandas in Daten umwandeln, und eine Verschiebung um einen Tag nach einer Regel im Raum"
+      },
+      "clues": [
+        "collection-card"
+      ],
+      "hints": [
+        {
+          "en": "Look at a few envelopes: there are three kinds of postmark, and the house numbers, postcodes and stamps carry digits too. The card on the red post box by the door says when the post in it gets franked.",
+          "de": "Seht euch ein paar Umschläge an: Es gibt drei Arten von Poststempeln, und Hausnummern, Postleitzahlen und Briefmarken haben auch Ziffern. Die Karte am roten Briefkasten neben der Tür sagt, wann die Post darin gestempelt wird."
+        },
+        {
+          "en": "One `re.search` per kind of stamp, each with groups: `r\"(\\d{2})\\.(\\d{2})\\.(\\d{2})\\b\"` for `11.09.26`, `r\"(\\d{4})-(\\d{2})-(\\d{2})\"` for `2026-10-16`, `r\"(\\d{1,2})/(\\d{1,2})/(\\d{4})\"` for `2/10/2026`. Post is franked the morning after it is posted, so subtract `pd.Timedelta(days=1)`.",
+          "de": "Ein `re.search` pro Stempelart, jeweils mit Gruppen: `r\"(\\d{2})\\.(\\d{2})\\.(\\d{2})\\b\"` für `11.09.26`, `r\"(\\d{4})-(\\d{2})-(\\d{2})\"` für `2026-10-16`, `r\"(\\d{1,2})/(\\d{1,2})/(\\d{4})\"` für `2/10/2026`. Post wird am Morgen nach dem Einwerfen gestempelt, also zieht `pd.Timedelta(days=1)` ab."
+        },
+        {
+          "en": "In `postmark`, try the patterns in turn and build `f\"{year}-{int(month):02d}-{int(day):02d}\"` (the two-digit year is `\"20\" + yy`). Then `franked = pd.to_datetime(envelopes.map(postmark))`, `on = franked - pd.Timedelta(days=1)`, `posted = [str(d.date()) for d in on]` and `weekday = on.dt.day_name().unique()[0]`.",
+          "de": "Probiert in `postmark` die Muster nacheinander und baut `f\"{year}-{int(month):02d}-{int(day):02d}\"` (die zweistellige Jahreszahl ist `\"20\" + yy`). Dann `franked = pd.to_datetime(envelopes.map(postmark))`, `on = franked - pd.Timedelta(days=1)`, `posted = [str(d.date()) for d in on]` und `weekday = on.dt.day_name().unique()[0]`."
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "title": {
+        "en": "The tally sheet",
+        "de": "Die Strichliste"
+      },
+      "text": {
+        "en": "Nora's desk. She began counting the words in the letters on a tally sheet, gave up after two letters and typed the letters into her laptop instead. By its count the writer's favourite words are \"the\", \"you\", \"is\" and \"me,\". Which words does the writer really keep coming back to?\n\n`letters` holds the twelve letters, indexed by letter number: `letters[\"en\"]` in English, `letters[\"de\"]` in German. `stop_words[\"en\"]` and `stop_words[\"de\"]` list the little words every writer uses.\n\n1. Count how often each word appears across all twelve letters. A word is the same word with or without a capital letter or a punctuation mark next to it.\n2. Leave out the stop words.\n3. Store the five most common words, most common first, as a list of lowercase strings, in `top`.",
+        "de": "Noras Schreibtisch. Sie hat angefangen, die Wörter der Briefe auf einer Strichliste zu zählen, nach zwei Briefen aufgegeben und die Briefe stattdessen in ihren Laptop getippt. Nach dessen Zählung sind die Lieblingswörter des Verfassers „Sie“, „die“, „Preisrichter“ und „den“. Auf welche Wörter kommt der Verfasser wirklich immer wieder zurück?\n\n`letters` enthält die zwölf Briefe, indiziert nach Briefnummer: `letters[\"de\"]` auf Deutsch, `letters[\"en\"]` auf Englisch. `stop_words[\"de\"]` und `stop_words[\"en\"]` listen die kleinen Wörter, die jeder benutzt.\n\n1. Zählt, wie oft jedes Wort in allen zwölf Briefen vorkommt. Ein Wort ist dasselbe Wort, ob mit oder ohne Großbuchstaben oder Satzzeichen daneben.\n2. Lasst die Stoppwörter weg.\n3. Speichert die fünf häufigsten Wörter, das häufigste zuerst, als Liste kleingeschriebener Strings in `top`."
+      },
+      "workspace": "python",
+      "data": "letters.py",
+      "starter": {
+        "en": "from collections import Counter\n\nlang = \"en\"   # or \"de\"\n\n# Nora's count\ncounts = Counter()\nfor text in letters[lang]:\n    counts.update(text.split())\nprint(counts.most_common(10))\n\ntop = []   # the five most common words, most common first\n",
+        "de": "from collections import Counter\n\nlang = \"de\"   # oder \"en\"\n\n# Noras Zählung\ncounts = Counter()\nfor text in letters[lang]:\n    counts.update(text.split())\nprint(counts.most_common(10))\n\ntop = []   # die fünf häufigsten Wörter, das häufigste zuerst\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_tally_check(top)",
+        "hash": "c6dc3371d911e873fd19ed19cdc1ee4c4346ace6c63817102e81382a7b08cd46"
+      },
+      "reveal": {
+        "en": "The letters keep coming back to **judges, prize, jam, shame** and **contest**: Saturday's jam contest. Whoever writes them cares a great deal about who wins it.",
+        "de": "Die Briefe kommen immer wieder auf **Preisrichter, Preis, Marmelade, schämen** und **Wettbewerb** zurück: den Marmeladenwettbewerb am Samstag. Wer sie schreibt, dem liegt sehr viel daran, wer ihn gewinnt."
+      },
+      "practises": {
+        "en": "Tokenising: str.split against a regular-expression tokenizer, lowercasing, counting words with Counter, stop words, a bar chart of word counts",
+        "de": "Tokenisieren: str.split gegen einen Tokenizer mit regulärem Ausdruck, Kleinschreibung, Wörter zählen mit Counter, Stoppwörter, ein Balkendiagramm der Wortzahlen"
+      },
+      "hints": [
+        {
+          "en": "`text.split()` cuts only at spaces, so `jam.`, `Jam` and `jam` count as three different words, and the most common words of any text are the little ones.",
+          "de": "`text.split()` schneidet nur an Leerzeichen, also zählen `Preis.`, `Preis,` und `Preis` als drei verschiedene Wörter, und die häufigsten Wörter jedes Texts sind die kleinen."
+        },
+        {
+          "en": "`re.findall(r\"\\w+\", text.lower())` gives the words of a text in lowercase, without punctuation. Keep only those not in `stop_words[lang]`, then `counts.update(...)`.",
+          "de": "`re.findall(r\"\\w+\", text.lower())` gibt die Wörter eines Texts kleingeschrieben und ohne Satzzeichen. Behaltet nur die, die nicht in `stop_words[lang]` stehen, dann `counts.update(...)`."
+        },
+        {
+          "en": "`stop = set(stop_words[lang])`; in the loop `counts.update(w for w in re.findall(r\"\\w+\", text.lower()) if w not in stop)`; then `top = [w for w, n in counts.most_common(5)]`. `show_bars(dict(counts.most_common(10)))` draws them.",
+          "de": "`stop = set(stop_words[lang])`; in der Schleife `counts.update(w for w in re.findall(r\"\\w+\", text.lower()) if w not in stop)`; dann `top = [w for w, n in counts.most_common(5)]`. `show_bars(dict(counts.most_common(10)))` zeichnet sie."
+        }
+      ]
+    },
+    {
+      "id": "phrase",
+      "title": {
+        "en": "The typewriter",
+        "de": "Die Schreibmaschine"
+      },
+      "text": {
+        "en": "The public typewriter in the corner, 20 cents a page, where all twelve letters were typed. Whoever typed them has a turn of phrase, three words long, that slips into one letter after another. Which phrase is it?\n\n1. Find every three-word phrase in the letters with `CountVectorizer`.\n2. Store the phrase that turns up in the most letters in `phrase`, and the number of letters it turns up in in `in_letters`.",
+        "de": "Die öffentliche Schreibmaschine in der Ecke, 20 Cent die Seite, auf der alle zwölf Briefe getippt wurden. Wer sie getippt hat, hat eine Redewendung aus drei Wörtern, die in einen Brief nach dem anderen rutscht. Welche Wendung ist es?\n\n1. Findet jede Wendung aus drei Wörtern in den Briefen mit `CountVectorizer`.\n2. Speichert die Wendung, die in den meisten Briefen vorkommt, in `phrase` und die Zahl der Briefe, in denen sie vorkommt, in `in_letters`."
+      },
+      "workspace": "python",
+      "data": "letters.py",
+      "starter": {
+        "en": "import numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nlang = \"en\"   # or \"de\"\nprint(letters[lang][1])\n\nphrase = None       # the three-word phrase in the most letters\nin_letters = None   # how many letters it turns up in\n",
+        "de": "import numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nlang = \"de\"   # oder \"en\"\nprint(letters[lang][1])\n\nphrase = None       # die Wendung aus drei Wörtern, die in den meisten Briefen steht\nin_letters = None   # in wie vielen Briefen sie vorkommt\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_phrase_check(phrase, in_letters)",
+        "hash": "ce6710c5fee29a806ff8f660452d56c13eb86d46d13ef5864178b5c08cff9493"
+      },
+      "reveal": {
+        "en": "**Believe you me**, in 8 of the 12 letters. Nora reads it out loud twice. \"Somebody in Wendelbach says that,\" she mutters. \"I can almost hear it.\"",
+        "de": "**Glauben Sie mir**, in 8 der 12 Briefe. Nora liest es zweimal laut vor. „Das sagt jemand in Wendelbach“, murmelt sie. „Ich kann es fast hören.“"
+      },
+      "practises": {
+        "en": "CountVectorizer with n-grams: three-word phrases, keeping stop words inside phrases, document frequency with binary=True against total counts, reading the vocabulary with get_feature_names_out",
+        "de": "CountVectorizer mit N-Grammen: Wendungen aus drei Wörtern, Stoppwörter in Wendungen behalten, Dokumenthäufigkeit mit binary=True gegen Gesamtzahlen, das Vokabular mit get_feature_names_out lesen"
+      },
+      "hints": [
+        {
+          "en": "`CountVectorizer(ngram_range=(3, 3))` turns each letter into counts of its three-word phrases. Keep the stop words this time: they are part of a phrase.",
+          "de": "`CountVectorizer(ngram_range=(3, 3))` macht aus jedem Brief Zählungen seiner Wendungen aus drei Wörtern. Behaltet diesmal die Stoppwörter: Sie gehören zur Wendung."
+        },
+        {
+          "en": "A phrase said four times in one angry letter is still in one letter. `binary=True` counts each phrase at most once per letter; then `X.sum(axis=0)` gives the number of letters per phrase.",
+          "de": "Eine Wendung, die in einem wütenden Brief viermal steht, steht trotzdem nur in einem Brief. `binary=True` zählt jede Wendung höchstens einmal pro Brief; dann gibt `X.sum(axis=0)` die Zahl der Briefe pro Wendung."
+        },
+        {
+          "en": "`vec = CountVectorizer(ngram_range=(3, 3), binary=True)`, `X = vec.fit_transform(letters[lang])`, `n = np.asarray(X.sum(axis=0)).ravel()`; then `phrase = vec.get_feature_names_out()[n.argmax()]` and `in_letters = int(n.max())`.",
+          "de": "`vec = CountVectorizer(ngram_range=(3, 3), binary=True)`, `X = vec.fit_transform(letters[lang])`, `n = np.asarray(X.sum(axis=0)).ravel()`; dann `phrase = vec.get_feature_names_out()[n.argmax()]` und `in_letters = int(n.max())`."
+        }
+      ]
+    },
+    {
+      "id": "odd",
+      "title": {
+        "en": "The corkboard",
+        "de": "Die Pinnwand"
+      },
+      "text": {
+        "en": "The corkboard behind the counter. Nora has pinned up all twelve letters and joined the ones that sound alike with red string, until the string ran out. Did they all come from the same pen? Which letter is least like the others, and what gives it away?\n\n1. Turn the letters into TF-IDF vectors with `TfidfVectorizer` and compare every pair with `cosine_similarity`.\n2. Store the number of the letter with the lowest average similarity to the other eleven in `odd`.\n3. Store the word with the highest TF-IDF weight in that letter in `telling`.",
+        "de": "Die Pinnwand hinter dem Schalter. Nora hat alle zwölf Briefe aufgehängt und die, die ähnlich klingen, mit rotem Faden verbunden, bis der Faden aus war. Stammen sie alle aus derselben Feder? Welcher Brief ähnelt den anderen am wenigsten, und was verrät ihn?\n\n1. Macht aus den Briefen TF-IDF-Vektoren mit `TfidfVectorizer` und vergleicht jedes Paar mit `cosine_similarity`.\n2. Speichert die Nummer des Briefs mit der niedrigsten durchschnittlichen Ähnlichkeit zu den anderen elf in `odd`.\n3. Speichert das Wort mit dem höchsten TF-IDF-Gewicht in diesem Brief in `telling`."
+      },
+      "workspace": "python",
+      "data": "letters.py",
+      "starter": {
+        "en": "import numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nlang = \"en\"   # or \"de\"\n\nodd = None       # the number of the letter least like the others\ntelling = None   # the word with the highest TF-IDF weight in that letter\n",
+        "de": "import numpy as np\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nlang = \"de\"   # oder \"en\"\n\nodd = None       # die Nummer des Briefs, der den anderen am wenigsten ähnelt\ntelling = None   # das Wort mit dem höchsten TF-IDF-Gewicht in diesem Brief\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_odd_check(odd, telling)",
+        "hash": "2399267504c3b7aa11cdfa90e6bf36735189cffb4a1b530c497bb5dc715f9e6c"
+      },
+      "reveal": {
+        "en": "Letter **7** stands apart, and its heaviest word is **engine**: it's about the baker's van on someone's bee meadow, not about jam. Same paper, same typewriter, a different grudge. Somebody has hidden behind the poison pen. Nora writes the number on a card and pins it by the evidence cupboard.",
+        "de": "Brief **7** steht abseits, und sein schwerstes Wort ist **Motor**: Es geht um den Lieferwagen des Bäckers auf jemandes Bienenwiese, nicht um Marmelade. Dasselbe Papier, dieselbe Schreibmaschine, ein anderer Groll. Jemand hat sich hinter der Giftfeder versteckt. Nora schreibt die Nummer auf eine Karte und heftet sie an den Asservatenschrank."
+      },
+      "practises": {
+        "en": "TF-IDF: why it weighs down words every text uses, cosine similarity between texts, the average similarity of each text to the others, the heaviest word of one row",
+        "de": "TF-IDF: warum es Wörter herabgewichtet, die jeder Text benutzt, Kosinus-Ähnlichkeit zwischen Texten, die durchschnittliche Ähnlichkeit jedes Texts zu den anderen, das schwerste Wort einer Zeile"
+      },
+      "hints": [
+        {
+          "en": "Plain counts are dominated by \"the\" and \"you\". TF-IDF multiplies each count by a weight that falls the more letters have the word, so the words that make a letter different stand out.",
+          "de": "Einfache Zählungen werden von „Sie“ und „die“ beherrscht. TF-IDF multipliziert jede Zählung mit einem Gewicht, das sinkt, je mehr Briefe das Wort haben, also stechen die Wörter heraus, die einen Brief anders machen."
+        },
+        {
+          "en": "`sim = cosine_similarity(X)` is a 12 × 12 table. Every letter is identical to itself, so set the diagonal to `nan` with `np.fill_diagonal(sim, np.nan)`, then `np.nanmean(sim, axis=1)` is each letter's average similarity to the others.",
+          "de": "`sim = cosine_similarity(X)` ist eine 12 × 12-Tabelle. Jeder Brief ist mit sich selbst identisch, also setzt die Diagonale mit `np.fill_diagonal(sim, np.nan)` auf `nan`; dann ist `np.nanmean(sim, axis=1)` die durchschnittliche Ähnlichkeit jedes Briefs zu den anderen."
+        },
+        {
+          "en": "`vec = TfidfVectorizer()`, `X = vec.fit_transform(letters[lang])`; with `mean_sim` from hint 2, `i = mean_sim.argmin()` and `odd = int(letters.index[i])`; then `telling = vec.get_feature_names_out()[X[i].toarray().ravel().argmax()]`.",
+          "de": "`vec = TfidfVectorizer()`, `X = vec.fit_transform(letters[lang])`; mit `mean_sim` aus Hinweis 2 `i = mean_sim.argmin()` und `odd = int(letters.index[i])`; dann `telling = vec.get_feature_names_out()[X[i].toarray().ravel().argmax()]`."
+        }
+      ]
+    },
+    {
+      "id": "trial",
+      "title": {
+        "en": "Theo's laptop",
+        "de": "Theos Laptop"
+      },
+      "text": {
+        "en": "The parcel counter. Nora's nephew Theo left his laptop here, with a script meant to learn each suspect's way with words from the parish archive and then test itself on texts it hasn't seen. It worked yesterday; today it stops with an error. Repair it: how often does Theo's model name the right writer?\n\n`archive` holds 140 notes, notices and cards from the parish archive, 28 by each of the five suspects: the `author`, and the text in `en` and `de`.\n\n1. Split the archive the way Theo did.\n2. Put Theo's vectorizer and classifier, with his settings, into one `Pipeline` called `model`, and fit it on the training part.\n3. Store its accuracy on the test part, as a share between 0 and 1, in `acc`.",
+        "de": "Der Paketschalter. Noras Neffe Theo hat seinen Laptop hiergelassen, mit einem Skript, das aus dem Gemeindearchiv lernen soll, wie jeder Verdächtige schreibt, und sich dann an Texten testet, die es nicht gesehen hat. Gestern lief es; heute bricht es mit einem Fehler ab. Repariert es: Wie oft nennt Theos Modell den richtigen Verfasser?\n\n`archive` enthält 140 Notizen, Aushänge und Karten aus dem Gemeindearchiv, 28 von jedem der fünf Verdächtigen: den Verfasser (`author`) und den Text in `de` und `en`.\n\n1. Teilt das Archiv so auf, wie Theo es getan hat.\n2. Steckt Theos Vectorizer und Klassifikator mit seinen Einstellungen in eine `Pipeline` namens `model` und trainiert sie auf dem Trainingsteil.\n3. Speichert ihre Accuracy auf dem Testteil, als Anteil zwischen 0 und 1, in `acc`."
+      },
+      "workspace": "python",
+      "data": "letters.py",
+      "starter": {
+        "en": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import Pipeline\n\n# Theo's script\nlang = \"en\"\nX_train, X_test, y_train, y_test = train_test_split(archive[lang], archive[\"author\"])\n\nvec = CountVectorizer()\nnb = MultinomialNB()\nnb.fit(vec.fit_transform(X_train), y_train)\npred = nb.predict(vec.fit_transform(X_test))\nprint((pred == y_test).mean())\n\nmodel = None   # Theo's vectorizer and classifier as one Pipeline, fitted on his training part\nacc = None     # its accuracy on his test part\n",
+        "de": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import Pipeline\n\n# Theos Skript\nlang = \"de\"\nX_train, X_test, y_train, y_test = train_test_split(archive[lang], archive[\"author\"])\n\nvec = CountVectorizer()\nnb = MultinomialNB()\nnb.fit(vec.fit_transform(X_train), y_train)\npred = nb.predict(vec.fit_transform(X_test))\nprint((pred == y_test).mean())\n\nmodel = None   # Theos Vectorizer und Klassifikator als eine Pipeline, trainiert auf seinem Trainingsteil\nacc = None     # ihre Accuracy auf seinem Testteil\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_trial_check(model, acc)",
+        "hash": "fbfd7d6daf014858d8231706a46568c4c64abd3a504bd6b79e762c8a0aca897c"
+      },
+      "reveal": {
+        "en": "Repaired, Theo's model names the right writer for **33 of the 35** archive texts it never saw (0.943). Words alone give a writer away, even on a public typewriter.",
+        "de": "Repariert nennt Theos Modell bei **33 der 35** Archivtexte, die es nie gesehen hat, den richtigen Verfasser (0,943). Wörter allein verraten einen Verfasser, sogar auf einer öffentlichen Schreibmaschine."
+      },
+      "practises": {
+        "en": "A text classifier: why fit_transform on the test texts breaks (a new vocabulary), fitting the vectorizer on the training part only, CountVectorizer and MultinomialNB in one Pipeline, a stratified train/test split, accuracy",
+        "de": "Ein Textklassifikator: warum fit_transform auf den Testtexten scheitert (ein neues Vokabular), den Vectorizer nur auf dem Trainingsteil trainieren, CountVectorizer und MultinomialNB in einer Pipeline, eine stratifizierte Aufteilung, Accuracy"
+      },
+      "clues": [
+        "theo-note"
+      ],
+      "hints": [
+        {
+          "en": "Theo's note on the laptop says how he split the archive. Then read the error: what does it say about the number of features?",
+          "de": "Theos Zettel am Laptop sagt, wie er das Archiv aufgeteilt hat. Dann lest die Fehlermeldung: Was sagt sie über die Zahl der Features?"
+        },
+        {
+          "en": "`vec.fit_transform(X_test)` learns a new vocabulary from the test texts, so the test table has other columns than the model was trained on. The vectorizer must learn its words from the training part and only `transform` the test part; a `Pipeline` does exactly that. Theo's split: `test_size=0.25, stratify=archive[\"author\"], random_state=52`.",
+          "de": "`vec.fit_transform(X_test)` lernt ein neues Vokabular aus den Testtexten, also hat die Testtabelle andere Spalten als die, auf denen das Modell trainiert wurde. Der Vectorizer muss seine Wörter aus dem Trainingsteil lernen und den Testteil nur mit `transform` umwandeln; eine `Pipeline` tut genau das. Theos Aufteilung: `test_size=0.25, stratify=archive[\"author\"], random_state=52`."
+        },
+        {
+          "en": "`model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])`, `model.fit(X_train, y_train)` and `acc = model.score(X_test, y_test)`.",
+          "de": "`model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])`, `model.fit(X_train, y_train)` und `acc = model.score(X_test, y_test)`."
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "title": {
+        "en": "The evidence cupboard",
+        "de": "Der Asservatenschrank"
+      },
+      "text": {
+        "en": "Inside the cupboard: the case file, and the magistrate's form with an empty line for a name. Who wrote the anonymous letters, and who wrote the one that doesn't belong?\n\n1. Fit `model`: a `Pipeline` of a vectorizer and `MultinomialNB` that tells the five suspects apart by their words, trained on the parish archive.\n2. Store the writer your model names for the letters in `writer`, and the writer it names for the letter that doesn't belong in `copycat_by`, both as written in `archive[\"author\"]`.",
+        "de": "Im Schrank: die Fallakte und das Formular der Richterin mit einer leeren Zeile für einen Namen. Wer hat die anonymen Briefe geschrieben, und wer den einen, der nicht dazugehört?\n\n1. Trainiert `model`: eine `Pipeline` aus einem Vectorizer und `MultinomialNB`, die die fünf Verdächtigen an ihren Wörtern unterscheidet, trainiert auf dem Gemeindearchiv.\n2. Speichert den Verfasser, den euer Modell für die Briefe nennt, in `writer` und den, den es für den Brief nennt, der nicht dazugehört, in `copycat_by`, beide so geschrieben wie in `archive[\"author\"]`."
+      },
+      "workspace": "python",
+      "data": "letters.py",
+      "starter": {
+        "en": "from collections import Counter\n\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import Pipeline\n\nlang = \"en\"   # or \"de\"\nprint(archive[\"author\"].value_counts())\n\nmodel = None        # a Pipeline: a vectorizer, then MultinomialNB, fitted\nwriter = None       # who wrote the letters, by your model\ncopycat_by = None   # who wrote the letter that doesn't belong, by your model\n",
+        "de": "from collections import Counter\n\nfrom sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import Pipeline\n\nlang = \"de\"   # oder \"en\"\nprint(archive[\"author\"].value_counts())\n\nmodel = None        # eine Pipeline: ein Vectorizer, dann MultinomialNB, trainiert\nwriter = None       # wer die Briefe geschrieben hat, laut eurem Modell\ncopycat_by = None   # wer den Brief geschrieben hat, der nicht dazugehört, laut eurem Modell\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_verdict_check(model, writer, copycat_by)",
+        "hash": "bdb3da0a9e25b14a99f29f33bc893b5884e5fdedcfee1aef1235c509d614f152"
+      },
+      "lock": {
+        "text": {
+          "en": "The evidence cupboard has a five-digit padlock. On a card beside it, in Nora's handwriting: \"Day and month the first letter was posted, then the number of the letter that doesn't belong.\"",
+          "de": "Der Asservatenschrank hat ein fünfstelliges Vorhängeschloss. Auf einer Karte daneben, in Noras Handschrift: „Tag und Monat, an dem der erste Brief eingeworfen wurde, dann die Nummer des Briefs, der nicht dazugehört.“"
+        },
+        "from": "odd",
+        "mode": "number",
+        "hash": "9f7133aa2fb0ada4284fa4b2e97d24fd06449e9463a56f98ae440eacd958ffae"
+      },
+      "final": true,
+      "uses": [
+        "postmarks",
+        "odd"
+      ],
+      "reveal": {
+        "en": "Your model names **Hollmann** for eleven letters and **Lerch** for letter 7, and on the magistrate's sealed texts it names the right writer at least nine times in ten.\n\nAt midnight Nora knocks at the organist's door. Margit Hollmann opens it in her dressing gown and confesses before Nora has said a word: for eleven years the judges have passed over her quince jelly, believe you me, and something had to be said. Otto Lerch, the beekeeper, admits next morning that he typed one letter about Bruno Falk's van \"while everyone was writing them anyway\". Nora sends them both round the village with apologies. On Saturday Margit plays the organ at the contest, Otto brings honey for the judges, Bruno parks behind the bakery, and Wendelbach has never been so polite.",
+        "de": "Euer Modell nennt **Hollmann** für elf Briefe und **Lerch** für Brief 7, und bei den versiegelten Texten der Richterin nennt es mindestens neunmal von zehn den richtigen Verfasser.\n\nUm Mitternacht klopft Nora an die Tür der Organistin. Margit Hollmann öffnet im Morgenmantel und gesteht, bevor Nora ein Wort gesagt hat: Seit elf Jahren übergehen die Preisrichter ihr Quittengelee, glauben Sie mir, und irgendwer musste ja etwas sagen. Otto Lerch, der Imker, gibt am nächsten Morgen zu, dass er einen Brief über den Lieferwagen von Bruno Falk getippt hat, „wo doch sowieso alle welche geschrieben haben“. Nora schickt beide mit Entschuldigungen durchs Dorf. Am Samstag spielt Margit beim Wettbewerb die Orgel, Otto bringt den Preisrichtern Honig, Bruno parkt hinter der Bäckerei, und Wendelbach war noch nie so höflich."
+      },
+      "practises": {
+        "en": "Putting it together: a MultinomialNB text classifier in a Pipeline fitted on the whole archive, checked on sealed texts, predictions for new texts, the majority verdict and the odd one out",
+        "de": "Alles zusammen: ein Textklassifikator mit MultinomialNB in einer Pipeline, trainiert auf dem ganzen Archiv, geprüft an versiegelten Texten, Vorhersagen für neue Texte, das Mehrheitsurteil und der Ausreißer"
+      },
+      "clues": [
+        "magistrate-letter",
+        "noticeboard"
+      ],
+      "hints": [
+        {
+          "en": "The magistrate's letter on the wall beside the cupboard says what she accepts from a model. Fit on the whole archive this time, not just Theo's training part; the noticeboard says who the five are.",
+          "de": "Der Brief der Richterin an der Wand neben dem Schrank sagt, was sie von einem Modell annimmt. Trainiert diesmal auf dem ganzen Archiv, nicht nur auf Theos Trainingsteil; das Schwarze Brett sagt, wer die fünf sind."
+        },
+        {
+          "en": "`model.predict(letters[lang])` names a writer for each letter. Take the most common name among all letters except the odd one for `writer`, and the name for the odd letter by itself for `copycat_by`.",
+          "de": "`model.predict(letters[lang])` nennt für jeden Brief einen Verfasser. Nehmt für `writer` den häufigsten Namen unter allen Briefen außer dem Ausreißer und für `copycat_by` den Namen für den Ausreißer allein."
+        },
+        {
+          "en": "`model = Pipeline([(\"words\", TfidfVectorizer()), (\"nb\", MultinomialNB())]).fit(archive[lang], archive[\"author\"])`, `pred = model.predict(letters[lang])`, `writer = Counter(p for n, p in zip(letters.index, pred) if n != 7).most_common(1)[0][0]` and `copycat_by = pred[6]`.",
+          "de": "`model = Pipeline([(\"words\", TfidfVectorizer()), (\"nb\", MultinomialNB())]).fit(archive[lang], archive[\"author\"])`, `pred = model.predict(letters[lang])`, `writer = Counter(p for n, p in zip(letters.index, pred) if n != 7).most_common(1)[0][0]` und `copycat_by = pred[6]`."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "collection-card",
+      "title": {
+        "en": "The card on the post box",
+        "de": "Die Karte am Briefkasten"
+      },
+      "text": {
+        "en": "An enamel card on the red post box by the door:\n\n**Box 1 · St. Martin's church**\nEmptied once a day, at 6:00 in the morning, and franked straight away. Whatever you post today is franked tomorrow morning.",
+        "de": "Ein Emailleschild am roten Briefkasten neben der Tür:\n\n**Kasten 1 · Kirche St. Martin**\nLeerung einmal täglich, morgens um 6:00, danach wird sofort gestempelt. Was ihr heute einwerft, wird morgen früh gestempelt."
+      }
+    },
+    {
+      "id": "theo-note",
+      "title": {
+        "en": "Theo's note",
+        "de": "Theos Zettel"
+      },
+      "text": {
+        "en": "A yellow sticky note on the laptop's lid, in Theo's scrawl:\n\n\"Author test! Kept back a quarter of the archive (`test_size=0.25`), same share of each writer (`stratify` by author), `random_state=52`, our house number. Worked yesterday!!\"",
+        "de": "Ein gelber Klebezettel auf dem Laptopdeckel, in Theos Krakelschrift:\n\n„Verfassertest! Ein Viertel des Archivs zurückgehalten (`test_size=0.25`), von jedem Verfasser derselbe Anteil (`stratify` nach Verfasser), `random_state=52`, unsere Hausnummer. Lief gestern!!“"
+      }
+    },
+    {
+      "id": "magistrate-letter",
+      "title": {
+        "en": "The magistrate's letter",
+        "de": "Der Brief der Richterin"
+      },
+      "text": {
+        "en": "Framed on the wall beside the cupboard, on court paper:\n\n\"Constable Quill, a machine's word will do for me if it has earned it. I keep texts by your five suspects in my office, sealed, that nobody in Wendelbach has seen. If your model names the right writer for at least **9 of every 10** of them, bring me its verdict. Magistrate I. Albrecht\"",
+        "de": "Gerahmt an der Wand neben dem Schrank, auf Gerichtspapier:\n\n„Wachtmeisterin Quill, das Wort einer Maschine genügt mir, wenn sie es sich verdient hat. Ich habe in meinem Büro Texte Ihrer fünf Verdächtigen versiegelt, die in Wendelbach niemand gesehen hat. Wenn Ihr Modell bei mindestens **9 von 10** davon den richtigen Verfasser nennt, bringen Sie mir sein Urteil. Richterin I. Albrecht“"
+      }
+    },
+    {
+      "id": "noticeboard",
+      "title": {
+        "en": "The parish noticeboard",
+        "de": "Das Schwarze Brett der Gemeinde"
+      },
+      "text": {
+        "en": "The parish noticeboard by the door. Between a lost cat and the bus timetable, a poster: **Thursday evenings in Wendelbach**\n\n· 19:00 choir practice in St. Martin's, at the organ: **Margit Hollmann**\n· 19:00 reading circle in the old school, led by **Hilde Brandauer**, retired headteacher\n· 20:00 skittles at the Crown: **Otto Lerch**, beekeeper, against **Bruno Falk**, baker\n· The post office stays open until 19:00: **Lene Kranich**, postmistress",
+        "de": "Das Schwarze Brett der Gemeinde an der Tür. Zwischen einer entlaufenen Katze und dem Busfahrplan ein Plakat: **Donnerstagabende in Wendelbach**\n\n· 19:00 Chorprobe in St. Martin, an der Orgel: **Margit Hollmann**\n· 19:00 Lesekreis in der alten Schule, geleitet von **Hilde Brandauer**, Schulleiterin im Ruhestand\n· 20:00 Kegeln in der Krone: **Otto Lerch**, Imker, gegen **Bruno Falk**, Bäcker\n· Die Post hat bis 19:00 geöffnet: **Lene Kranich**, Posthalterin"
+      }
+    }
+  ]
+}
