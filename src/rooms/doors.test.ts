@@ -20,7 +20,7 @@ describe('scenariosAt', () => {
   });
 
   it('lists the machine learning rooms at their door, easiest first', () => {
-    expect(scenariosAt('ml').map((s) => s.roomId ?? s.title.en)).toEqual(['ml-seeds', 'ml-customs', 'ml-auction', 'ml-courier', 'ml-avalanche', 'ml-fraud']);
+    expect(scenariosAt('ml').map((s) => s.roomId ?? s.title.en)).toEqual(['ml-seeds', 'ml-customs', 'ml-auction', 'ml-letters', 'ml-courier', 'ml-avalanche', 'ml-fraud']);
   });
 
   it('only orders rooms that exist at that door', () => {
