@@ -76,7 +76,8 @@
         "ml-letters",
         "ml-courier",
         "ml-avalanche",
-        "ml-fraud"
+        "ml-fraud",
+        "ml-loans"
       ]
     }
   ]

@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 118 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 122 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 118;
+const TILESET_ROWS = 122;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -11072,6 +11072,383 @@ function onWall(index, src, wall, seed = 3) {
   solid(B, B + 1, B + 2, ...range(B + 7, B + 23), B + 25, B + 26, B + 29, B + 31);
 }
 // --- end ml-letters ---
+
+// --- ml-loans restyle (tiles 944-975) ---
+// The Loan Committee: Hallbach Cooperative Bank's old building at night. A terrazzo counter hall with the exit, the
+// panelled boardroom with its long committee table under the founders' portraits, the credit office, the archive
+// with the members' register and rows of filing cabinets, and a modern data corner with screens.
+{
+  const B = blockOf('ml-loans');
+  const PLASTER = [222, 206, 168];
+  const OAK = [150, 104, 60];
+  const OAK_DARK = [104, 70, 40];
+  const GILT = [206, 168, 78];
+  const PAPER = [246, 240, 222];
+  const INK = [60, 58, 80];
+  const GREEN = [56, 112, 84];
+  const SCREEN_BG = [16, 26, 40];
+  const CYAN = [90, 200, 220];
+  /** The wall face: warm cream plaster above oak panelling, a dado rail between them. */
+  const coopWall = (g) => {
+    g.rect(0, 0, T, T, PLASTER);
+    g.noise(0, 0, T, T, 0.06, B);
+    g.rect(0, 0, T, 2, sh(PLASTER, 0.7));
+    g.rect(0, 2, T, 1, sh(PLASTER, 1.08));
+    g.rect(0, 16, T, 2, OAK_DARK);
+    g.rect(0, 16, T, 1, sh(OAK_DARK, 1.3));
+    g.rect(0, 18, T, 14, OAK);
+    for (let x = 1; x < T; x += 10) g.box(x, 20, 8, 9, sh(OAK, 1.08), 1.2, 0.72);
+    g.rect(0, 30, T, 2, sh(OAK_DARK, 0.8));
+  };
+  drawTile(B, coopWall);
+  drawTile(B + 1, turned(coopWall, 'ccw'));
+  drawTile(B + 2, turned(coopWall, 'cw'));
+  // B+3 the counter hall: grey terrazzo with coloured chips, a brass strip at the tile edge
+  drawTile(B + 3, (g) => {
+    const c = [186, 182, 172];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.08, B + 3);
+    const r = rng(B + 33);
+    for (let i = 0; i < 40; i++) {
+      const col = [[120, 116, 110], [220, 216, 206], [150, 96, 80], [96, 120, 110]][Math.floor(r() * 4)];
+      g.rect(Math.floor(r() * 31), Math.floor(r() * 31), 1 + Math.floor(r() * 2), 1, col);
+    }
+    g.rect(0, 0, T, 1, alpha(sh(GILT, 0.85), 110));
+    g.rect(0, 0, 1, T, alpha(sh(GILT, 0.85), 110));
+  });
+  // B+4 the boardroom: oak parquet in a herringbone
+  drawTile(B + 4, (g) => {
+    const a = [146, 98, 56];
+    const b = [126, 84, 48];
+    for (let y = 0; y < T; y++)
+      for (let x = 0; x < T; x++) {
+        const k = Math.floor((x + y) / 8) + Math.floor((x - y + 64) / 8);
+        g.set(x, y, k % 2 ? a : b);
+      }
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if ((x + y) % 8 === 0 || (x - y + 64) % 8 === 0) g.set(x, y, sh(b, 0.8));
+    g.noise(0, 0, T, T, 0.08, B + 4);
+  });
+  // B+5 the credit office: a worn sage linoleum with faint flecks
+  drawTile(B + 5, (g) => {
+    const c = [132, 150, 120];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.1, B + 5);
+    const r = rng(B + 55);
+    for (let i = 0; i < 14; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(c, 1.25));
+    g.rect(0, 0, T, 1, sh(c, 0.85));
+  });
+  // B+6 the archive: dark old floorboards
+  drawTile(B + 6, (g) => {
+    const c = [96, 70, 50];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.14, B + 6);
+    for (let y = 0; y < T; y += 8) {
+      g.rect(0, y, T, 1, sh(c, 0.7));
+      const joint = (y * 3 + 11) % T;
+      g.rect(joint, y, 1, 8, sh(c, 0.75));
+      g.set((joint + 13) % T, y + 4, sh(c, 0.6));
+    }
+  });
+  // B+7 the data corner: modern charcoal carpet tiles
+  drawTile(B + 7, (g) => {
+    const c = [70, 76, 86];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.12, B + 7);
+    for (const o of [0, 16]) {
+      g.rect(o, 0, 1, T, sh(c, 0.82));
+      g.rect(0, o, T, 1, sh(c, 0.82));
+    }
+    for (let y = 2; y < T; y += 4) for (let x = (y % 8 ? 2 : 18); x < T; x += 32) g.rect(x, y, 12, 1, sh(c, 1.1));
+  });
+  // B+8, B+9, B+10 the committee table: left end, middle and right end of one long polished table, with a green
+  // runner down its middle; B+30 is the middle with the committee's folder and a brass bell (puzzle committee)
+  const TABLE = [94, 52, 30];
+  const tablePiece = (index, left, right, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 16, 2);
+      obj((o) => {
+        const x0 = left ? 2 : 0;
+        const x1 = right ? 30 : 32;
+        o.rect(x0, 6, x1 - x0, 16, TABLE);
+        o.rect(x0, 6, x1 - x0, 1, sh(TABLE, 1.35));
+        o.rect(x0, 21, x1 - x0, 3, sh(TABLE, 0.65));
+        o.rect(x0, 12, x1 - x0, 5, GREEN);
+        o.rect(x0, 12, x1 - x0, 1, sh(GREEN, 1.25));
+        if (left) o.rect(3, 24, 3, 6, sh(TABLE, 0.6));
+        if (right) o.rect(26, 24, 3, 6, sh(TABLE, 0.6));
+        top?.(o);
+      });
+    });
+  tablePiece(B + 8, true, false, (o) => paper(o, 20, 7, 7, 9));
+  tablePiece(B + 9, false, false, (o) => {
+    o.box(6, 8, 5, 4, [230, 236, 240], 1.1);
+    o.rect(7, 9, 3, 1, [120, 170, 210]);
+  });
+  tablePiece(B + 10, false, true, (o) => paper(o, 5, 15, 8, 6));
+  tablePiece(B + 30, false, false, (o) => {
+    o.box(7, 7, 14, 11, [40, 70, 120], 1.25);
+    o.rect(9, 9, 10, 1, GILT);
+    o.rect(9, 11, 7, 1, PAPER);
+    o.rect(9, 13, 8, 1, PAPER);
+    o.ellipse(25, 11, 3, 3, GILT);
+    o.rect(25, 7, 1, 2, sh(GILT, 0.7));
+  });
+  // B+11 a boardroom chair seen from the front, its high back at the top (a seat, not solid)
+  drawTile(B + 11, (g, { obj, shadow }) => {
+    shadow(16, 28, 10, 2);
+    obj((o) => {
+      o.box(9, 2, 14, 13, [120, 36, 40], 1.2, 0.7);
+      for (let x = 10; x < 22; x += 3) o.set(x, 4, GILT);
+      o.box(8, 15, 16, 8, [140, 46, 50], 1.2, 0.75);
+      o.rect(9, 23, 2, 5, OAK_DARK);
+      o.rect(21, 23, 2, 5, OAK_DARK);
+    });
+  });
+  // B+12 a chair seen from behind (a seat, not solid)
+  drawTile(B + 12, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.rect(9, 22, 2, 6, OAK_DARK);
+      o.rect(21, 22, 2, 6, OAK_DARK);
+      o.box(8, 14, 16, 8, [140, 46, 50], 1.15, 0.75);
+      o.box(9, 4, 14, 12, [110, 34, 38], 1.2, 0.7);
+      o.rect(11, 6, 10, 1, sh([110, 34, 38], 1.3));
+    });
+  });
+  /** A tile of the bank's wall with something hung on it: `draw` paints the layer, which gets an outline. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      coopWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  // B+13 a founder's portrait in oils, in a gilt frame
+  hung(B + 13, (o) => {
+    o.box(7, 1, 18, 19, GILT, 1.25, 0.65);
+    o.rect(9, 3, 14, 15, [64, 54, 44]);
+    o.ellipse(16, 9, 4, 4.5, [214, 170, 136]);
+    o.rect(12, 4, 8, 3, [70, 52, 40]);
+    o.rect(10, 14, 12, 4, [44, 48, 62]);
+    o.rect(15, 14, 2, 3, PAPER);
+  });
+  // B+14 the founders' photograph of 1979: a black-and-white group in two rows (clue founders-photo)
+  hung(B + 14, (o) => {
+    o.box(3, 2, 26, 16, OAK_DARK, 1.3, 0.7);
+    o.rect(5, 4, 22, 12, [210, 206, 196]);
+    for (let i = 0; i < 6; i++) {
+      o.ellipse(7 + i * 3.6, 7, 1.3, 1.5, [90, 88, 84]);
+      o.rect(6 + i * 3.6, 9, 3, 2, [60, 58, 56]);
+    }
+    for (let i = 0; i < 7; i++) {
+      o.ellipse(6 + i * 3.3, 11, 1.3, 1.5, [110, 108, 104]);
+      o.rect(5 + i * 3.3, 13, 3, 3, [70, 68, 66]);
+    }
+    o.rect(5, 15, 22, 1, [170, 166, 156]);
+  });
+  // B+15 the cooperative's statute, framed: a page with a heading and numbered paragraphs (clue statute)
+  hung(B + 15, (o) => {
+    o.box(6, 1, 20, 18, GILT, 1.25, 0.65);
+    o.rect(8, 3, 16, 14, PAPER);
+    o.rect(10, 4, 12, 2, INK);
+    for (const y of [8, 10, 12, 14]) {
+      o.set(10, y, [150, 40, 40]);
+      o.rect(12, y, 9 - (y % 3), 1, [120, 116, 130]);
+    }
+  });
+  // B+16 a yellowed newspaper page pinned up, a big headline over a photo of a steelworks chimney (clue newspaper)
+  hung(B + 16, (o) => {
+    o.box(4, 1, 24, 18, [232, 222, 188], 1.05, 0.8);
+    o.rect(6, 3, 20, 3, [40, 38, 44]);
+    o.rect(6, 8, 9, 8, [150, 146, 136]);
+    o.rect(9, 9, 2, 6, [80, 76, 72]);
+    o.rect(8, 7, 2, 2, [190, 186, 180]);
+    for (const y of [8, 10, 12, 14]) o.rect(17, y, 8 - (y % 3), 1, [120, 116, 110]);
+    o.set(16, 1, [200, 40, 40]);
+  });
+  // B+17 a tall grey filing cabinet with four drawers and brass label holders
+  drawTile(B + 17, (g, { obj, shadow }) => {
+    shadow(16, 29, 11, 2);
+    obj((o) => {
+      o.box(6, 1, 20, 28, [128, 132, 124], 1.2, 0.7);
+      for (let k = 0; k < 4; k++) {
+        const y = 3 + k * 6.5;
+        o.box(8, Math.round(y), 16, 5, [146, 150, 142], 1.15, 0.8);
+        o.rect(13, Math.round(y) + 1, 6, 2, GILT);
+        o.rect(14, Math.round(y) + 1, 4, 1, PAPER);
+      }
+    });
+  });
+  // B+18 the members' register: a huge leather-bound book open on a reading stand (puzzle register)
+  drawTile(B + 18, (g, { obj, shadow }) => {
+    shadow(16, 29, 11, 2);
+    obj((o) => {
+      o.rect(14, 15, 4, 12, OAK_DARK);
+      o.rect(8, 26, 16, 3, OAK_DARK);
+      o.box(3, 9, 26, 8, OAK, 1.2);
+      o.box(2, 3, 28, 11, [110, 40, 34], 1.2, 0.7);
+      o.rect(4, 4, 11, 9, PAPER);
+      o.rect(17, 4, 11, 9, PAPER);
+      o.rect(15, 4, 2, 9, sh(PAPER, 0.8));
+      for (const y of [5, 7, 9, 11]) {
+        o.rect(5, y, 8, 1, [120, 112, 130]);
+        o.rect(18, y, 8 - (y % 4), 1, [120, 112, 130]);
+      }
+      o.rect(22, 2, 1, 4, [180, 40, 40]);
+    });
+  });
+  /** A desk with something on it, drawn by `top`. */
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  // B+19 the audit desk: an old green-screen terminal on a pile of ledgers, a lamp (puzzle audit)
+  deskWith(B + 19, OAK, (o) => {
+    o.box(3, 1, 16, 13, [200, 194, 172], 1.1, 0.75);
+    o.rect(5, 3, 12, 8, [20, 34, 24]);
+    for (const y of [4, 6, 8]) o.rect(6, y, 9 - (y % 3) * 2, 1, [110, 230, 140]);
+    o.box(21, 9, 9, 5, [120, 40, 34], 1.2);
+    o.box(21, 6, 9, 3, [40, 70, 110], 1.2);
+    o.rect(26, 1, 1, 5, [60, 60, 60]);
+    o.ellipse(26, 2, 3, 2, GREEN);
+  });
+  // B+20 the data desk: two modern screens, a bar chart with two colours of bars, and a curve (puzzle importance)
+  deskWith(B + 20, [60, 64, 74], (o) => {
+    const scr = (x, w, face) => {
+      o.box(x, 0, w, 12, [36, 40, 48], 1.3);
+      o.rect(x + 1, 1, w - 2, 9, SCREEN_BG);
+      face(x + 1, 1);
+      o.rect(x + Math.floor(w / 2) - 1, 12, 2, 2, [80, 84, 94]);
+    };
+    scr(1, 15, (x, y) => [7, 5, 4, 3, 2, 2].forEach((h, i) => {
+      o.rect(x + 1 + i * 2, y + 8 - h, 1, h, [250, 190, 80]);
+    }));
+    scr(16, 15, (x, y) => [7, 3, 3, 2, 1, 0].forEach((h, i) => {
+      if (h) o.rect(x + 1 + i * 2, y + 8 - h, 1, h, CYAN);
+    }));
+    o.rect(9, 15, 14, 2, [200, 204, 214]);
+  });
+  // B+21, B+22 the vendor's dashboard on the data corner's wall: a big screen with a bar chart of feature importances
+  drawPiece([[B + 21, B + 22]], (g) => {
+    const half = canvas(T, T);
+    coopWall(half);
+    g.paste(half, 0, 0);
+    g.paste(half, T, 0);
+    const o = canvas(2 * T, T);
+    o.box(1, 1, 62, 20, [30, 32, 40], 1.3, 0.7);
+    o.rect(3, 3, 58, 16, SCREEN_BG);
+    o.rect(4, 4, 18, 2, [250, 120, 60]);
+    [16, 13, 12, 9, 8, 8, 7, 6].forEach((w, i) => {
+      o.rect(6, 7 + i * 1.5, 1, 1, [150, 160, 180]);
+      o.rect(8, Math.round(7 + i * 1.5), w * 3, 1, i === 3 || i === 4 ? [250, 120, 60] : [120, 170, 220]);
+    });
+    o.outline();
+    g.paste(o);
+  });
+  // B+23 the credit officer's desk with Leyla's open file: a buff folder, a photo clipped to it, a red REJECTED stamp (puzzle leyla)
+  deskWith(B + 23, OAK, (o) => {
+    o.box(4, 4, 18, 11, [222, 196, 130], 1.1, 0.8);
+    o.rect(6, 5, 7, 8, PAPER);
+    o.rect(7, 6, 4, 4, [170, 160, 150]);
+    o.ellipse(9, 7.5, 1.3, 1.5, [110, 90, 80]);
+    for (const y of [6, 8, 10, 12]) o.rect(14, y, 6, 1, [130, 120, 120]);
+    o.rect(13, 11, 8, 3, [210, 50, 50]);
+    o.rect(14, 12, 6, 1, PAPER);
+    o.box(24, 7, 5, 7, [60, 60, 70], 1.2);
+    o.rect(25, 5, 3, 2, [190, 60, 50]);
+  });
+  // B+24 a desk with the vendor's glossy transparency sheet and a coffee cup (puzzle sheet)
+  deskWith(B + 24, OAK, (o) => {
+    o.box(5, 3, 15, 12, [250, 250, 252], 1, 0.85);
+    o.rect(6, 4, 13, 2, [250, 120, 60]);
+    for (let i = 0; i < 5; i++) {
+      const w = [7, -5, -3, -2, 2][i];
+      o.rect(12, 7 + i * 1.5, 1, 1, [150, 150, 160]);
+      if (w > 0) o.rect(13, Math.round(7 + i * 1.5), w, 1, [60, 160, 90]);
+      else o.rect(12 + w, Math.round(7 + i * 1.5), -w, 1, [210, 70, 60]);
+    }
+    o.box(23, 8, 5, 6, PAPER, 1.1);
+    o.rect(24, 9, 3, 1, [90, 60, 40]);
+  });
+  // B+25 Leyla's handwritten letter pinned on a small cork board, with a photo of a house with a patched roof (clue leyla-letter)
+  hung(B + 25, (o) => {
+    o.box(4, 2, 24, 16, [186, 140, 90], 1.15, 0.7);
+    o.box(6, 4, 12, 13, [246, 242, 230], 1.05, 0.85);
+    for (let y = 6; y < 16; y += 2) for (let x = 7; x < 17; x += 1) if ((x * 7 + y * 3) % 5) o.set(x, y, [70, 80, 140]);
+    o.box(19, 5, 8, 8, [240, 240, 236], 1.05, 0.85);
+    o.rect(20, 9, 6, 3, [200, 180, 150]);
+    o.rect(20, 7, 6, 2, [150, 60, 50]);
+    o.rect(22, 7, 2, 1, [90, 90, 96]);
+    o.set(12, 4, [200, 40, 40]);
+  });
+  // B+26 the lending policy, framed: a page with a percentage in a box (clue lending-policy)
+  hung(B + 26, (o) => {
+    o.box(7, 1, 18, 17, OAK_DARK, 1.3, 0.7);
+    o.rect(9, 3, 14, 13, PAPER);
+    o.rect(11, 4, 10, 1, INK);
+    o.box(11, 7, 10, 5, [230, 236, 226], 1, 0.85);
+    o.rect(13, 8, 2, 3, GREEN);
+    o.rect(16, 8, 2, 3, GREEN);
+    o.set(19, 8, GREEN);
+    o.set(19, 10, GREEN);
+    o.rect(11, 13, 8, 1, [140, 136, 150]);
+  });
+  // B+27 a slanted stand by the counters with blank application forms and a pen on a chain (clue application-form)
+  drawTile(B + 27, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.rect(15, 16, 3, 11, OAK_DARK);
+      o.rect(9, 26, 15, 3, OAK_DARK);
+      o.box(4, 8, 25, 9, OAK, 1.2, 0.7);
+      paper(o, 6, 3, 9, 11);
+      paper(o, 17, 4, 9, 10);
+      o.rect(26, 9, 1, 5, [190, 196, 206]);
+      o.rect(25, 14, 3, 1, [40, 40, 60]);
+    });
+  });
+  // B+28 the old bank counter: oak front with panels, a marble top and a brass grille
+  drawTile(B + 28, (g, { obj, shadow }) => {
+    shadow(16, 29, 16, 2);
+    obj((o) => {
+      o.rect(0, 2, T, 2, GILT);
+      for (let x = 1; x < T; x += 4) o.rect(x, 4, 1, 9, GILT);
+      o.box(0, 13, T, 3, [226, 222, 214], 1.1, 0.8);
+      o.box(0, 16, T, 13, OAK, 1.15, 0.7);
+      for (const x of [2, 17]) o.box(x, 18, 13, 9, sh(OAK, 1.08), 1.2, 0.72);
+    });
+  });
+  // B+29 the handbook: a lectern with a thick green cloth-bound binder bearing the cooperative's sheaf emblem
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.rect(14, 14, 4, 13, OAK_DARK);
+      o.rect(9, 26, 14, 3, OAK_DARK);
+      o.box(5, 6, 22, 9, OAK, 1.2);
+      o.box(7, 2, 18, 9, GREEN, 1.3);
+      o.rect(7, 2, 2, 9, GILT);
+      for (let k = -1; k <= 1; k++) o.rect(17 + k * 2, 4, 1, 5, GILT);
+      o.rect(15, 7, 7, 1, GILT);
+      o.rect(10, 9, 13, 1, PAPER);
+    });
+  });
+  // B+31 an office desk with a laptop and a stack of folders
+  deskWith(B + 31, [120, 122, 128], (o) => {
+    o.box(4, 9, 16, 2, [170, 174, 184], 1.1);
+    o.box(6, 1, 12, 9, [60, 64, 74], 1.2);
+    o.rect(7, 2, 10, 6, SCREEN_BG);
+    o.rect(8, 3, 5, 1, CYAN);
+    o.rect(8, 5, 7, 1, [120, 150, 190]);
+    for (let k = 0; k < 3; k++) o.box(22, 9 - k * 2, 8, 2, [[200, 80, 70], [70, 120, 180], [230, 200, 90]][k], 1.15);
+  });
+  solid(B, B + 1, B + 2, B + 8, B + 9, B + 10, B + 13, B + 14, B + 15, B + 16, B + 17, B + 18, B + 19, B + 20, B + 21);
+  solid(B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 28, B + 29, B + 30, B + 31);
+}
+// --- end ml-loans ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

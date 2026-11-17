@@ -1,0 +1,583 @@
+{
+  "version": 1,
+  "salt": "fde8c4d726fa4b53",
+  "title": {
+    "en": "The Loan Committee",
+    "de": "Der Kreditausschuss"
+  },
+  "category": "ml",
+  "difficulty": "advanced",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas",
+      "scikit-learn"
+    ],
+    "practises": {
+      "en": "Explaining a model and checking it for bias: impurity against permutation importance on held-out data, why coefficients of correlated and unscaled columns mislead, a what-if explanation for one applicant, a proxy for a protected attribute, approval rates against rates among those who repaid, and what a lower threshold can't fix.",
+      "de": "Ein Modell erklären und auf Verzerrung prüfen: Impurity- gegen Permutation-Importance auf zurückgehaltenen Daten, warum Koeffizienten korrelierter und unskalierter Spalten täuschen, eine Was-wäre-wenn-Erklärung für eine Antragstellerin, ein Stellvertreter für ein geschütztes Merkmal, Bewilligungsquoten gegen Quoten unter denen, die zurückgezahlt haben, und was eine niedrigere Schwelle nicht reparieren kann."
+    },
+    "story": {
+      "en": "A cooperative bank's new credit model has turned down one of its founders, who wants an explanation at the loan committee in the morning; overnight, the bank's data team finds out why, and whether the model is fair.",
+      "de": "Das neue Kreditmodell einer Genossenschaftsbank hat eine ihrer Gründerinnen abgelehnt, die morgens im Kreditausschuss eine Erklärung will; über Nacht findet das Datenteam der Bank heraus, warum, und ob das Modell fair ist."
+    }
+  },
+  "intro": {
+    "en": "Wednesday, 23:40, the old building of Hallbach Cooperative Bank on the market square. Forty-one steelworkers founded the bank in 1979, for the people the big banks wouldn't lend to, and their portraits still hang in the boardroom.\n\nSince spring, LoanScore, a credit model bought from the vendor Nexdata, has decided every loan. Last week it turned down Leyla Arslan, member no. 17, one of the founders. She has asked for an explanation in person, at tomorrow's loan committee at 9:00. Under the EU AI Act, a bank must be able to explain a credit model's decisions and show that it doesn't discriminate. Henrike Vogt, who chairs the committee, left a note on the counter: \"Find out why LoanScore said no, whether it treats our members fairly, and what we should put on the table in the morning. In words Leyla and I can follow.\"\n\nYou are the bank's data team. This room loads Python with pandas and scikit-learn, so the first puzzle you open takes a little while.",
+    "de": "Mittwoch, 23:40, das alte Gebäude der Genossenschaftsbank Hallbach am Marktplatz. Einundvierzig Hüttenarbeiter haben die Bank 1979 gegründet, für die Menschen, denen die großen Banken nichts leihen wollten, und ihre Porträts hängen noch im Sitzungssaal.\n\nSeit dem Frühjahr entscheidet LoanScore, ein beim Anbieter Nexdata gekauftes Kreditmodell, über jeden Kredit. Letzte Woche hat es Leyla Arslan abgelehnt, Mitglied Nr. 17, eine der Gründerinnen. Sie will eine Erklärung, persönlich, in der Sitzung des Kreditausschusses morgen um 9:00. Nach dem KI-Gesetz der EU muss eine Bank die Entscheidungen eines Kreditmodells erklären können und zeigen, dass es nicht diskriminiert. Henrike Vogt, die den Ausschuss leitet, hat einen Zettel auf dem Schalter hinterlassen: „Findet heraus, warum LoanScore Nein gesagt hat, ob es unsere Mitglieder fair behandelt und was wir morgen früh auf den Tisch legen sollen. In Worten, denen Leyla und ich folgen können.“\n\nIhr seid das Datenteam der Bank. Dieser Raum lädt Python mit pandas und scikit-learn, das erste Rätsel, das ihr öffnet, braucht also einen Moment."
+  },
+  "packages": [
+    "pandas",
+    "scikit-learn"
+  ],
+  "reference": {
+    "title": {
+      "en": "The committee's binder",
+      "de": "Der Ordner des Ausschusses"
+    },
+    "intro": {
+      "en": "A green cloth-bound binder on a lectern in the counter hall: the data team's notes on explaining a credit model and checking it for unfair treatment, with a link to the official documentation for each entry.",
+      "de": "Ein grün gebundener Ordner auf einem Pult in der Schalterhalle: die Notizen des Datenteams dazu, wie man ein Kreditmodell erklärt und auf ungleiche Behandlung prüft, mit einem Link zur offiziellen Dokumentation bei jedem Eintrag."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "What a model relies on",
+          "de": "Worauf sich ein Modell stützt"
+        },
+        "entries": [
+          {
+            "name": "model.feature_importances_",
+            "text": {
+              "en": "A fitted forest's impurity importance: how much the splits on each column cleaned up the training rows, summed over all trees. It is measured on the data the model was trained on, and it favours columns with many different values, where a deep tree can always find one more split, even in noise.",
+              "de": "Die Impurity-Importance eines trainierten Waldes: wie stark die Splits auf jeder Spalte die Trainingszeilen aufgeräumt haben, summiert über alle Bäume. Sie wird an den Daten gemessen, auf denen das Modell trainiert wurde, und bevorzugt Spalten mit vielen verschiedenen Werten, in denen ein tiefer Baum immer noch einen Split findet, selbst im Rauschen."
+            },
+            "link": "https://scikit-learn.org/stable/modules/ensemble.html#feature-importance-evaluation"
+          },
+          {
+            "name": "permutation_importance(model, X, y, n_repeats=, random_state=, scoring=)",
+            "text": {
+              "en": "Shuffles one column of `X` at a time, which breaks its link to `y`, and measures how much the model's score drops; `n_repeats` shuffles per column. Use data the model hasn't seen. The result's `importances_mean` has one value per column of `X`, in its order; `scoring=\"roc_auc\"` picks the score.",
+              "de": "Mischt jeweils eine Spalte von `X`, was ihre Verbindung zu `y` zerreißt, und misst, wie stark der Wert des Modells fällt; `n_repeats` Mischungen pro Spalte. Nehmt Daten, die das Modell nicht gesehen hat. `importances_mean` im Ergebnis hat einen Wert pro Spalte von `X`, in ihrer Reihenfolge; `scoring=\"roc_auc\"` wählt den Wert."
+            },
+            "link": "https://scikit-learn.org/stable/modules/permutation_importance.html#relation-to-impurity-based-importance-in-trees"
+          },
+          {
+            "name": "roc_auc_score(y, proba)",
+            "text": {
+              "en": "How well a score ranks the positives above the negatives: 1 is perfect, 0.5 knows nothing. Also what `scoring=\"roc_auc\"` measures.",
+              "de": "Wie gut ein Wert die Positiven über die Negativen sortiert: 1 ist perfekt, 0,5 weiß nichts. Auch das, was `scoring=\"roc_auc\"` misst."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html"
+          },
+          {
+            "name": "from helpers import show_bars",
+            "text": {
+              "en": "A helper written for these rooms: `show_bars(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` draws one or more Series as bars below your output, their index as the labels.",
+              "de": "Ein Helfer für diese Räume: `show_bars(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` zeichnet eine oder mehrere Series als Balken unter eure Ausgabe, ihren Index als Beschriftung."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Coefficients",
+          "de": "Koeffizienten"
+        },
+        "entries": [
+          {
+            "name": "LogisticRegression().fit(X, y).coef_[0]",
+            "text": {
+              "en": "One coefficient per column of `X`: how much the log-odds of class 1 change when that column rises by one unit, with every other column held fixed. One unit is whatever the column counts in: a euro, a year, a whole ratio.",
+              "de": "Ein Koeffizient pro Spalte von `X`: wie stark sich die Log-Odds von Klasse 1 ändern, wenn diese Spalte um eine Einheit steigt und alle anderen Spalten gleich bleiben. Eine Einheit ist, worin die Spalte zählt: ein Euro, ein Jahr, ein ganzes Verhältnis."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html"
+          },
+          {
+            "name": "make_pipeline(StandardScaler(), LogisticRegression())",
+            "text": {
+              "en": "Scales every column to mean 0 and standard deviation 1 before the model sees it, so each coefficient is per standard deviation and the coefficients can be compared. The fitted model is the last step: `pipe[-1].coef_[0]`.",
+              "de": "Skaliert jede Spalte auf Mittelwert 0 und Standardabweichung 1, bevor das Modell sie sieht, sodass jeder Koeffizient pro Standardabweichung gilt und sich die Koeffizienten vergleichen lassen. Das trainierte Modell ist der letzte Schritt: `pipe[-1].coef_[0]`."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html"
+          },
+          {
+            "name": "df[a].corr(df[b])",
+            "text": {
+              "en": "The correlation of two columns, from −1 to 1. Close to 1, they say almost the same thing.",
+              "de": "Die Korrelation zweier Spalten, von −1 bis 1. Nahe 1 sagen sie fast dasselbe."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.corr.html"
+          },
+          {
+            "name": "Reading coefficients",
+            "text": {
+              "en": "A coefficient means \"with every other column held fixed\". When two columns move together, nobody can hold one fixed while the other changes, and the model may split their shared effect into any mix of plus and minus.",
+              "de": "Ein Koeffizient bedeutet „wenn alle anderen Spalten gleich bleiben“. Bewegen sich zwei Spalten gemeinsam, kann niemand die eine festhalten, während die andere sich ändert, und das Modell kann ihre gemeinsame Wirkung in jede Mischung aus Plus und Minus aufteilen."
+            },
+            "link": "https://scikit-learn.org/stable/auto_examples/inspection/plot_linear_model_coefficient_interpretation.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "One decision",
+          "de": "Eine Entscheidung"
+        },
+        "entries": [
+          {
+            "name": "model.predict_proba(X)[:, 1]",
+            "text": {
+              "en": "The probability of class 1 for each row; for one row, `[0, 1]`. A decision compares it with a threshold.",
+              "de": "Die Wahrscheinlichkeit von Klasse 1 für jede Zeile; für eine Zeile `[0, 1]`. Eine Entscheidung vergleicht sie mit einer Schwelle."
+            },
+            "link": "https://scikit-learn.org/stable/glossary.html#term-predict_proba"
+          },
+          {
+            "name": "pd.concat([row] * n).assign(col=values)",
+            "text": {
+              "en": "`n` copies of a one-row table, with `col` set to a different value in each: a what-if for one case. Scored by a model, the copies give one curve of an ICE plot (individual conditional expectation).",
+              "de": "`n` Kopien einer einzeiligen Tabelle, in jeder mit einem anderen Wert in `col`: ein Was-wäre-wenn für einen Fall. Von einem Modell bewertet, ergeben die Kopien eine Kurve eines ICE-Plots (individual conditional expectation)."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html"
+          },
+          {
+            "name": "partial_dependence(model, X, [col], kind=, custom_values={col: values})",
+            "text": {
+              "en": "scikit-learn's version: `kind=\"individual\"` gives one curve per row of `X` (ICE), `kind=\"average\"` their average (partial dependence). It warns about whole-number columns; pass `X.astype(float)`.",
+              "de": "Die Version von scikit-learn: `kind=\"individual\"` gibt eine Kurve pro Zeile von `X` (ICE), `kind=\"average\"` ihren Durchschnitt (Partial Dependence). Bei Spalten mit ganzen Zahlen warnt sie; gebt `X.astype(float)` mit."
+            },
+            "link": "https://scikit-learn.org/stable/modules/partial_dependence.html"
+          },
+          {
+            "name": "from helpers import show_plot",
+            "text": {
+              "en": "A helper written for these rooms: `show_plot(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` draws one or more Series as lines below your output, their index as the x axis.",
+              "de": "Ein Helfer für diese Räume: `show_plot(s1, s2, labels=[\"a\", \"b\"], title=\"…\")` zeichnet eine oder mehrere Series als Linien unter eure Ausgabe, ihren Index als x-Achse."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Groups",
+          "de": "Gruppen"
+        },
+        "entries": [
+          {
+            "name": "df.join(other[\"col\"], on=\"key\")",
+            "text": {
+              "en": "Adds `col` from `other`, whose index holds the keys, to every row of `df`, matched by `df[\"key\"]`. `df.merge(other, left_on=\"key\", right_index=True)` does the same.",
+              "de": "Fügt `col` aus `other`, dessen Index die Schlüssel enthält, an jede Zeile von `df` an, zugeordnet über `df[\"key\"]`. `df.merge(other, left_on=\"key\", right_index=True)` macht dasselbe."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.join.html"
+          },
+          {
+            "name": "df.groupby(col)[x].mean()",
+            "text": {
+              "en": "The mean of `x` per value of `col`. For a column of 0/1 or True/False, the mean is the share of 1s: a rate per group.",
+              "de": "Der Mittelwert von `x` pro Wert von `col`. Bei einer Spalte aus 0/1 oder True/False ist der Mittelwert der Anteil der Einsen: eine Quote pro Gruppe."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html"
+          },
+          {
+            "name": "cross_val_score(DecisionTreeClassifier(max_depth=), X, y, cv=, scoring=)",
+            "text": {
+              "en": "How well the columns in `X` predict `y`, on rows the tree didn't train on, one score per fold. A small tree can pick out any set of values of a column, also codes whose numbers mean nothing; a correlation only finds a straight line.",
+              "de": "Wie gut die Spalten in `X` `y` vorhersagen, auf Zeilen, auf denen der Baum nicht trainiert hat, ein Wert pro Fold. Ein kleiner Baum kann jede Menge von Werten einer Spalte herausgreifen, auch Codes, deren Zahlen nichts bedeuten; eine Korrelation findet nur eine gerade Linie."
+            },
+            "link": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html"
+          },
+          {
+            "name": "Approval rate and rate among those who repaid",
+            "text": {
+              "en": "Two ways to compare groups: the share of each group that is approved (demographic parity), and the share approved among only those who turned out to repay (equal opportunity, the true positive rate). The first also reflects real differences between the groups; the second asks whether people who deserve a loan get one equally often.",
+              "de": "Zwei Arten, Gruppen zu vergleichen: der Anteil jeder Gruppe, der bewilligt wird (Demographic Parity), und der Anteil der Bewilligten nur unter denen, die sich als zahlungstreu erwiesen haben (Equal Opportunity, die True Positive Rate). Das Erste spiegelt auch echte Unterschiede zwischen den Gruppen; das Zweite fragt, ob Menschen, die einen Kredit verdienen, gleich oft einen bekommen."
+            },
+            "link": "https://fairlearn.org/main/user_guide/assessment/common_fairness_metrics.html#equal-opportunity"
+          }
+        ]
+      }
+    ]
+  },
+  "puzzles": [
+    {
+      "id": "importance",
+      "title": {
+        "en": "The vendor's chart",
+        "de": "Das Diagramm des Anbieters"
+      },
+      "text": {
+        "en": "The data corner. The vendor's dashboard fills the wall: **What drives LoanScore**, a bar chart of the forest's `feature_importances_`, income first, then the debt ratio, the declared income, the postcode and the minutes spent on the application form. The committee will take that chart as the explanation. Is it what LoanScore relies on when it judges loans it has never seen?\n\n`history` holds the bank's loans of 2012–2019, one row per loan: the `member`, the `year`, the member's monthly net income as checked by the bank (`income_verified`) and as written on the form (`income_declared`), the debt ratio (monthly repayments of existing debts per euro of income), the amount, the payments missed in the five years before, the years of membership, the `postcode`, the minutes spent on the application form, and `repaid`, 1 if the loan was repaid in full. `recent` holds the loans of 2020–2023 in the same columns.\n\n1. Fit `loanscore` on `history`, as the vendor did.\n2. For each column, measure how much LoanScore's ROC AUC on `recent`, which it never saw, drops when that column's values are shuffled.\n3. Store the three columns with the largest drop as a list, `drivers`.",
+        "de": "Die Datenecke. Das Dashboard des Anbieters füllt die Wand: **Was LoanScore antreibt**, ein Balkendiagramm der `feature_importances_` des Waldes, zuerst das Einkommen, dann die Schuldenquote, das angegebene Einkommen, die Postleitzahl und die Minuten, die der Antrag gedauert hat. Der Ausschuss wird dieses Diagramm als Erklärung nehmen. Ist es das, worauf sich LoanScore stützt, wenn es Kredite beurteilt, die es nie gesehen hat?\n\n`history` enthält die Kredite der Bank von 2012–2019, eine Zeile pro Kredit: das Mitglied (`member`), das Jahr (`year`), das monatliche Nettoeinkommen des Mitglieds, wie die Bank es geprüft hat (`income_verified`) und wie es im Antrag steht (`income_declared`), die Schuldenquote (monatliche Raten bestehender Schulden pro Euro Einkommen), den Betrag, die versäumten Zahlungen in den fünf Jahren davor, die Jahre der Mitgliedschaft, die Postleitzahl (`postcode`), die Minuten, die der Antrag gedauert hat, und `repaid`, 1, wenn der Kredit vollständig zurückgezahlt wurde. `recent` enthält die Kredite von 2020–2023 mit denselben Spalten.\n\n1. Trainiert `loanscore` auf `history`, so wie der Anbieter es getan hat.\n2. Messt für jede Spalte, wie stark die ROC AUC von LoanScore auf `recent`, das es nie gesehen hat, fällt, wenn die Werte dieser Spalte gemischt werden.\n3. Speichert die drei Spalten mit dem größten Abfall als Liste, `drivers`."
+      },
+      "workspace": "python",
+      "data": "loans.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.inspection import permutation_importance\nfrom helpers import show_bars\n\nprint(history.head())\n\nX = history.drop(columns=[\"member\", \"year\", \"repaid\"])\ny = history[\"repaid\"]\n\n# LoanScore, as the vendor's model card specifies it\nloanscore = RandomForestClassifier(n_estimators=100, random_state=0)\n\ndrivers = None   # the three columns LoanScore relies on most for loans it never saw\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.inspection import permutation_importance\nfrom helpers import show_bars\n\nprint(history.head())\n\nX = history.drop(columns=[\"member\", \"year\", \"repaid\"])\ny = history[\"repaid\"]\n\n# LoanScore, so wie die Modellkarte des Anbieters es festlegt\nloanscore = RandomForestClassifier(n_estimators=100, random_state=0)\n\ndrivers = None   # die drei Spalten, auf die sich LoanScore bei unbekannten Krediten am meisten stützt\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_importance_check(loanscore, drivers)",
+        "hash": "3bdd4171bad6f496ba83caf864b83d9aa92e875ce6ab0072cecc7c87af161c85"
+      },
+      "reveal": {
+        "en": "Shuffled on the loans of 2020–2023, three columns matter: `income_verified` (the ROC AUC drops by 0.23), `missed_payments` (0.09) and `debt_ratio` (0.09). The vendor's chart puts missed payments last, and the minutes on the form in fifth place; shuffled, the minutes change nothing at all, and the postcode barely moves the score (0.008). Impurity importance is measured on the training loans and rewards columns with many different values, where a deep tree can always find another split, even in noise, while a column with a handful of values like missed payments looks small however much it matters. Judge importance on data the model hasn't seen.\n\nSo the postcode hardly matters for LoanScore's accuracy. Then why was Leyla turned down?",
+        "de": "Gemischt auf den Krediten von 2020–2023 zählen drei Spalten: `income_verified` (die ROC AUC fällt um 0,23), `missed_payments` (0,09) und `debt_ratio` (0,09). Das Diagramm des Anbieters setzt die versäumten Zahlungen ans Ende und die Minuten für den Antrag auf Platz fünf; gemischt ändern die Minuten gar nichts, und die Postleitzahl bewegt den Wert kaum (0,008). Die Impurity-Importance wird an den Trainingskrediten gemessen und belohnt Spalten mit vielen verschiedenen Werten, in denen ein tiefer Baum immer noch einen Split findet, selbst im Rauschen, während eine Spalte mit einer Handvoll Werten wie die versäumten Zahlungen klein aussieht, egal wie viel sie zählt. Beurteilt Wichtigkeit an Daten, die das Modell nicht gesehen hat.\n\nFür die Treffsicherheit von LoanScore spielt die Postleitzahl also kaum eine Rolle. Warum wurde Leyla dann abgelehnt?"
+      },
+      "practises": {
+        "en": "Global explanation: impurity-based feature_importances_ against permutation_importance on held-out data, and why impurity favours columns with many values",
+        "de": "Globale Erklärung: Impurity-basierte feature_importances_ gegen permutation_importance auf zurückgehaltenen Daten, und warum Impurity Spalten mit vielen Werten bevorzugt"
+      },
+      "clues": [],
+      "hints": [
+        {
+          "en": "The vendor's chart is measured on the loans the forest was trained on. Shuffle one column in loans the model hasn't seen: if its score drops, the model needed that column. scikit-learn does the shuffling for you.",
+          "de": "Das Diagramm des Anbieters wird an den Krediten gemessen, auf denen der Wald trainiert wurde. Mischt eine Spalte in Krediten, die das Modell nicht gesehen hat: Fällt sein Wert, hat das Modell die Spalte gebraucht. scikit-learn übernimmt das Mischen für euch."
+        },
+        {
+          "en": "`result = permutation_importance(loanscore, recent[X.columns], recent[\"repaid\"], n_repeats=5, random_state=0, scoring=\"roc_auc\")`; `result.importances_mean` has one value per column of `X.columns`.",
+          "de": "`result = permutation_importance(loanscore, recent[X.columns], recent[\"repaid\"], n_repeats=5, random_state=0, scoring=\"roc_auc\")`; `result.importances_mean` hat einen Wert pro Spalte von `X.columns`."
+        },
+        {
+          "en": "`drop = pd.Series(result.importances_mean, index=X.columns).sort_values(ascending=False)` and `drivers = list(drop.index[:3])`. `chart = pd.Series(loanscore.feature_importances_, index=X.columns)` and `show_bars(chart, drop, labels=[\"chart\", \"shuffled\"])` draw both rankings side by side.",
+          "de": "`drop = pd.Series(result.importances_mean, index=X.columns).sort_values(ascending=False)` und `drivers = list(drop.index[:3])`. `chart = pd.Series(loanscore.feature_importances_, index=X.columns)` und `show_bars(chart, drop, labels=[\"Diagramm\", \"gemischt\"])` zeichnen beide Rangfolgen nebeneinander."
+        }
+      ]
+    },
+    {
+      "id": "sheet",
+      "title": {
+        "en": "The transparency sheet",
+        "de": "Das Transparenzblatt"
+      },
+      "text": {
+        "en": "The credit office. On a desk lies the vendor's one-page transparency sheet for the committee: a logistic regression on the members' finances, \"so that everyone can read the model\". In big letters: **Debt ratio weighs most. A higher declared income lowers the chance of a loan.** Leyla will read this sheet tomorrow. Do the coefficients really say that?\n\n1. Fit the sheet's model `sheet` on the loans of 2012–2019 with the six columns in `finances`, and look at its coefficients.\n2. Store the column that weighs most when all six are measured on the same scale as `strongest`.\n3. Store the correlation between the two income columns as `income_corr`.\n4. Does a member whose income is higher, on the form and on the payslip alike, have a lower chance of a loan? Store `True` or `False` as `income_hurts`.",
+        "de": "Das Kreditbüro. Auf einem Schreibtisch liegt das einseitige Transparenzblatt des Anbieters für den Ausschuss: eine logistische Regression auf den Finanzen der Mitglieder, „damit jeder das Modell lesen kann“. In großen Buchstaben: **Die Schuldenquote wiegt am meisten. Ein höheres angegebenes Einkommen senkt die Chance auf einen Kredit.** Leyla wird dieses Blatt morgen lesen. Sagen die Koeffizienten das wirklich?\n\n1. Trainiert das Modell des Blatts, `sheet`, auf den Krediten von 2012–2019 mit den sechs Spalten in `finances` und schaut euch seine Koeffizienten an.\n2. Speichert die Spalte, die am meisten wiegt, wenn alle sechs auf derselben Skala gemessen werden, als `strongest`.\n3. Speichert die Korrelation zwischen den beiden Einkommensspalten als `income_corr`.\n4. Hat ein Mitglied, dessen Einkommen höher ist, im Antrag und auf der Gehaltsabrechnung gleichermaßen, eine geringere Chance auf einen Kredit? Speichert `True` oder `False` als `income_hurts`."
+      },
+      "workspace": "python",
+      "data": "loans.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nfinances = [\"income_verified\", \"income_declared\", \"debt_ratio\", \"loan_amount\", \"missed_payments\", \"member_years\"]\n\n# the model on the vendor's transparency sheet\nsheet = LogisticRegression(max_iter=5000)\n\nstrongest = None      # the column that weighs most, all six measured on one scale\nincome_corr = None    # the correlation between the two income columns\nincome_hurts = None   # True if a higher income lowers the chance of a loan\n",
+        "de": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nfinances = [\"income_verified\", \"income_declared\", \"debt_ratio\", \"loan_amount\", \"missed_payments\", \"member_years\"]\n\n# das Modell auf dem Transparenzblatt des Anbieters\nsheet = LogisticRegression(max_iter=5000)\n\nstrongest = None      # die Spalte, die am meisten wiegt, alle sechs auf einer Skala gemessen\nincome_corr = None    # die Korrelation zwischen den beiden Einkommensspalten\nincome_hurts = None   # True, wenn ein höheres Einkommen die Chance auf einen Kredit senkt\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_sheet_check(strongest, income_corr, income_hurts)",
+        "hash": "bbfc82390752c6620ddd74da1b649b2187f45d8ee5ebfba60d575e8b958b72df"
+      },
+      "reveal": {
+        "en": "Per unit, `debt_ratio` has the biggest coefficient (−6.6), but one unit of debt ratio is a member's whole income, and one unit of income is a single euro. On one scale, `income_verified` weighs most (+4.0 per standard deviation) and `income_declared` gets −2.7. The two incomes correlate at 0.93: they say nearly the same thing, so the model is free to split income into a big plus and a big minus. Keep only the verified income and its coefficient is +1.3: income helps.\n\nThe minus on the declared income is real, but it isn't about income. At the same verified income, a higher declared income means the member wrote down more than the payslip shows, and those loans were repaid less often. A coefficient means \"with every other column held fixed\", and a near-duplicate can't be held fixed. The sheet's two headlines are wrong.",
+        "de": "Pro Einheit hat `debt_ratio` den größten Koeffizienten (−6,6), aber eine Einheit Schuldenquote ist das ganze Einkommen eines Mitglieds, und eine Einheit Einkommen ist ein einzelner Euro. Auf einer Skala wiegt `income_verified` am meisten (+4,0 pro Standardabweichung), und `income_declared` bekommt −2,7. Die beiden Einkommen korrelieren mit 0,93: Sie sagen fast dasselbe, also kann das Modell das Einkommen beliebig in ein großes Plus und ein großes Minus aufteilen. Behaltet nur das geprüfte Einkommen, und sein Koeffizient ist +1,3: Einkommen hilft.\n\nDas Minus beim angegebenen Einkommen ist echt, aber es geht nicht um Einkommen. Bei gleichem geprüftem Einkommen heißt ein höheres angegebenes Einkommen, dass das Mitglied mehr hingeschrieben hat, als die Gehaltsabrechnung zeigt, und solche Kredite wurden seltener zurückgezahlt. Ein Koeffizient bedeutet „wenn alle anderen Spalten gleich bleiben“, und ein Beinahe-Duplikat bleibt nicht gleich. Beide Schlagzeilen des Blatts sind falsch."
+      },
+      "practises": {
+        "en": "Why coefficients mislead: units and StandardScaler, two correlated income columns splitting one effect into plus and minus, reading a coefficient with the others held fixed",
+        "de": "Warum Koeffizienten täuschen: Einheiten und StandardScaler, zwei korrelierte Einkommensspalten, die eine Wirkung in Plus und Minus aufteilen, einen Koeffizienten bei gleichbleibenden anderen Spalten lesen"
+      },
+      "clues": [
+        "application-form"
+      ],
+      "hints": [
+        {
+          "en": "The blank application forms on the stand in the counter hall show where the two income columns come from. Raw coefficients are per unit: per euro, per year, per whole debt ratio.",
+          "de": "Die leeren Antragsformulare am Stehpult in der Schalterhalle zeigen, woher die beiden Einkommensspalten kommen. Rohe Koeffizienten gelten pro Einheit: pro Euro, pro Jahr, pro ganzer Schuldenquote."
+        },
+        {
+          "en": "`scaled = make_pipeline(StandardScaler(), LogisticRegression()).fit(history[finances], history[\"repaid\"])`; `pd.Series(scaled[-1].coef_[0], index=finances)` are the coefficients per standard deviation. `history[\"income_verified\"].corr(history[\"income_declared\"])` is the correlation.",
+          "de": "`scaled = make_pipeline(StandardScaler(), LogisticRegression()).fit(history[finances], history[\"repaid\"])`; `pd.Series(scaled[-1].coef_[0], index=finances)` sind die Koeffizienten pro Standardabweichung. `history[\"income_verified\"].corr(history[\"income_declared\"])` ist die Korrelation."
+        },
+        {
+          "en": "`strongest` is the column with the largest absolute scaled coefficient. Fit the scaled model again without `income_declared`: the sign of the coefficient of `income_verified` says whether income helps or hurts.",
+          "de": "`strongest` ist die Spalte mit dem betragsmäßig größten skalierten Koeffizienten. Trainiert das skalierte Modell noch einmal ohne `income_declared`: Das Vorzeichen des Koeffizienten von `income_verified` sagt, ob Einkommen hilft oder schadet."
+        }
+      ]
+    },
+    {
+      "id": "leyla",
+      "title": {
+        "en": "Leyla's file",
+        "de": "Leylas Akte"
+      },
+      "text": {
+        "en": "The credit officer's desk. Leyla Arslan's file lies open, stamped REJECTED: application 26412 in `leyla`, €12,000 for a new roof, from member no. 17. Tomorrow she will ask the committee what she would have had to do differently. What does LoanScore's no rest on?\n\n1. Fit `loanscore` as the vendor did, and store its probability that Leyla repays as `score`.\n2. Keep everything else about her application as it is and try smaller loans, in steps of €1,000 from €1,000 up to her €12,000. Store the largest amount the bank would approve as `max_loan`, or 0 if it approves none.\n3. Store LoanScore's probability for the same application from her son's address as `score_son`.",
+        "de": "Der Schreibtisch der Kreditsachbearbeitung. Leyla Arslans Akte liegt offen, gestempelt ABGELEHNT: Antrag 26412 in `leyla`, 12.000 € für ein neues Dach, von Mitglied Nr. 17. Morgen wird sie den Ausschuss fragen, was sie hätte anders machen müssen. Worauf beruht das Nein von LoanScore?\n\n1. Trainiert `loanscore` so, wie der Anbieter es getan hat, und speichert seine Wahrscheinlichkeit, dass Leyla zurückzahlt, als `score`.\n2. Lasst alles andere an ihrem Antrag, wie es ist, und probiert kleinere Kredite, in Schritten von 1.000 € von 1.000 € bis zu ihren 12.000 €. Speichert den größten Betrag, den die Bank bewilligen würde, als `max_loan`, oder 0, wenn sie keinen bewilligt.\n3. Speichert die Wahrscheinlichkeit von LoanScore für denselben Antrag von der Adresse ihres Sohnes aus als `score_son`."
+      },
+      "workspace": "python",
+      "data": "loans.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom helpers import show_plot\n\nprint(leyla)\n\nX = history.drop(columns=[\"member\", \"year\", \"repaid\"])\ny = history[\"repaid\"]\n\n# LoanScore, as the vendor's model card specifies it\nloanscore = RandomForestClassifier(n_estimators=100, random_state=0)\n\nscore = None       # LoanScore's probability that Leyla repays\nmax_loan = None    # the largest amount the bank would approve, everything else the same\nscore_son = None   # her application, from her son's address\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom helpers import show_plot\n\nprint(leyla)\n\nX = history.drop(columns=[\"member\", \"year\", \"repaid\"])\ny = history[\"repaid\"]\n\n# LoanScore, so wie die Modellkarte des Anbieters es festlegt\nloanscore = RandomForestClassifier(n_estimators=100, random_state=0)\n\nscore = None       # die Wahrscheinlichkeit von LoanScore, dass Leyla zurückzahlt\nmax_loan = None    # der größte Betrag, den die Bank bewilligen würde, alles andere gleich\nscore_son = None   # ihr Antrag, von der Adresse ihres Sohnes aus\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_leyla_check(loanscore, score, max_loan, score_son)",
+        "hash": "87ae75be1e50cb3e65115b873c02f0f96b697e43231d32088b3245981ac1365d"
+      },
+      "reveal": {
+        "en": "LoanScore gives Leyla 0.48, and the bank approves from 0.6. A smaller loan wouldn't help: for every amount from €1,000 to €12,000 her score stays between 0.43 and 0.52, so even €1,000 would be refused. Change nothing but the address, to her son's across the river, and the same application scores **0.78**. LoanScore isn't weighing her pension, her debts or her 47 years as a member. It's weighing her postcode, 47112: Nordstadt.",
+        "de": "LoanScore gibt Leyla 0,48, und die Bank bewilligt ab 0,6. Ein kleinerer Kredit würde nicht helfen: Für jeden Betrag von 1.000 € bis 12.000 € bleibt ihr Wert zwischen 0,43 und 0,52, also würden selbst 1.000 € abgelehnt. Ändert nichts als die Adresse, auf die ihres Sohnes auf der anderen Flussseite, und derselbe Antrag bekommt **0,78**. LoanScore wägt nicht ihre Rente, ihre Schulden oder ihre 47 Jahre als Mitglied. Es wägt ihre Postleitzahl, 47112: die Nordstadt."
+      },
+      "practises": {
+        "en": "Local explanation: one applicant's probability, a what-if over the loan amount (one curve of an ICE plot) and a counterfactual that changes only her address",
+        "de": "Lokale Erklärung: die Wahrscheinlichkeit für eine Antragstellerin, ein Was-wäre-wenn über den Kreditbetrag (eine Kurve eines ICE-Plots) und ein kontrafaktischer Fall, der nur ihre Adresse ändert"
+      },
+      "clues": [
+        "lending-policy",
+        "leyla-letter"
+      ],
+      "hints": [
+        {
+          "en": "The lending policy framed in the credit office says from which probability the bank approves. Leyla's letter on the wall above the desk says where her son lives.",
+          "de": "Die gerahmte Kreditrichtlinie im Kreditbüro sagt, ab welcher Wahrscheinlichkeit die Bank bewilligt. Leylas Brief an der Wand über dem Schreibtisch sagt, wo ihr Sohn wohnt."
+        },
+        {
+          "en": "`application = leyla[X.columns]`; `loanscore.predict_proba(application)[0, 1]` is her score. `pd.concat([application] * 12).assign(loan_amount=amounts)` makes twelve copies of her application, each with another amount.",
+          "de": "`application = leyla[X.columns]`; `loanscore.predict_proba(application)[0, 1]` ist ihr Wert. `pd.concat([application] * 12).assign(loan_amount=amounts)` macht zwölf Kopien ihres Antrags, jede mit einem anderen Betrag."
+        },
+        {
+          "en": "`curve = pd.Series(loanscore.predict_proba(smaller)[:, 1], index=amounts)`; `max_loan` is the largest amount where `curve >= 0.6`, or 0. Her son's address: `application.assign(postcode=47104)`. `show_plot(curve)` draws the curve.",
+          "de": "`curve = pd.Series(loanscore.predict_proba(smaller)[:, 1], index=amounts)`; `max_loan` ist der größte Betrag, bei dem `curve >= 0.6` ist, oder 0. Die Adresse ihres Sohnes: `application.assign(postcode=47104)`. `show_plot(curve)` zeichnet die Kurve."
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "title": {
+        "en": "The members' register",
+        "de": "Das Mitgliederverzeichnis"
+      },
+      "text": {
+        "en": "The archive. The members' register lies open on its stand, the founders' names on the first page. LoanScore never sees where a member was born: that column isn't in its data, and the vendor calls the model \"fair by design\". Could LoanScore tell anyway?\n\n`members` is the register: for each member number, the year they joined and `born_abroad`, 1 if they were born outside Germany. Members gave it for the cooperative's chronicle; it may never decide a loan, but it may be used to check how loans are decided.\n\n1. Bring `born_abroad` to every loan of 2012–2023.\n2. For each of LoanScore's eight columns, measure how well that column alone predicts `born_abroad`. Store the column that predicts it best as `proxy`.\n3. Store, per postcode, the share of those loans that went to members born abroad, as a Series `share` indexed by postcode.",
+        "de": "Das Archiv. Das Mitgliederverzeichnis liegt aufgeschlagen auf seinem Pult, die Namen der Gründer auf der ersten Seite. LoanScore sieht nie, wo ein Mitglied geboren ist: Diese Spalte steht nicht in seinen Daten, und der Anbieter nennt das Modell „von Grund auf fair“. Könnte LoanScore es trotzdem erkennen?\n\n`members` ist das Verzeichnis: für jede Mitgliedsnummer das Beitrittsjahr und `born_abroad`, 1, wenn das Mitglied außerhalb Deutschlands geboren ist. Die Mitglieder haben es für die Chronik der Genossenschaft angegeben; es darf nie über einen Kredit entscheiden, aber es darf genutzt werden, um zu prüfen, wie über Kredite entschieden wird.\n\n1. Bringt `born_abroad` zu jedem Kredit von 2012–2023.\n2. Messt für jede der acht Spalten von LoanScore, wie gut diese Spalte allein `born_abroad` vorhersagt. Speichert die Spalte, die es am besten vorhersagt, als `proxy`.\n3. Speichert pro Postleitzahl den Anteil dieser Kredite, der an im Ausland geborene Mitglieder ging, als Series `share` mit der Postleitzahl als Index."
+      },
+      "workspace": "python",
+      "data": "loans.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.tree import DecisionTreeClassifier\nfrom helpers import show_bars\n\nprint(members.head())\n\ncolumns = [\"income_verified\", \"income_declared\", \"debt_ratio\", \"loan_amount\", \"missed_payments\", \"member_years\", \"postcode\", \"form_minutes\"]\n\nproxy = None   # the column that alone predicts born_abroad best\nshare = None   # per postcode, the share of loans to members born abroad\n",
+        "de": "import pandas as pd\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.tree import DecisionTreeClassifier\nfrom helpers import show_bars\n\nprint(members.head())\n\ncolumns = [\"income_verified\", \"income_declared\", \"debt_ratio\", \"loan_amount\", \"missed_payments\", \"member_years\", \"postcode\", \"form_minutes\"]\n\nproxy = None   # die Spalte, die allein born_abroad am besten vorhersagt\nshare = None   # pro Postleitzahl der Anteil der Kredite an im Ausland geborene Mitglieder\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_register_check(proxy, share)",
+        "hash": "3ea438fa6764849cb60b37903d5ab10d03ef6bc93c3afcf2c7949ba6817e46e8"
+      },
+      "reveal": {
+        "en": "Measured with straight lines, nothing gives it away: no column correlates with `born_abroad` by more than 0.03. But a small tree on `postcode` alone predicts it with a ROC AUC of **0.87**, every other column with 0.47 to 0.52. In four postcodes, 47101, 47102, 47111 and 47112, three in four loans went to members born abroad (73 to 77 %); everywhere else, 5 to 7 %. Those four are Nordstadt, the estate the steelworks built for its workers, where the workers who came from Turkey, Italy and Greece in the 1960s and 70s settled, and where this bank was founded.\n\nLeaving the protected column out doesn't keep it out. The postcode carries it in.",
+        "de": "Mit geraden Linien gemessen verrät nichts etwas: Keine Spalte korreliert mit `born_abroad` um mehr als 0,03. Aber ein kleiner Baum auf `postcode` allein sagt es mit einer ROC AUC von **0,87** vorher, jede andere Spalte mit 0,47 bis 0,52. In vier Postleitzahlen, 47101, 47102, 47111 und 47112, gingen drei von vier Krediten an im Ausland geborene Mitglieder (73 bis 77 %); überall sonst 5 bis 7 %. Diese vier sind die Nordstadt, die Siedlung, die die Hütte für ihre Arbeiter gebaut hat, in der sich die Arbeiter niederließen, die in den 1960er- und 70er-Jahren aus der Türkei, Italien und Griechenland kamen, und in der diese Bank gegründet wurde.\n\nDie geschützte Spalte wegzulassen, hält sie nicht draußen. Die Postleitzahl trägt sie herein."
+      },
+      "practises": {
+        "en": "A proxy for a protected attribute: joining a register to the loans, predicting the attribute from each column with a small tree and cross_val_score, why a correlation misses codes, shares per group with groupby",
+        "de": "Ein Stellvertreter für ein geschütztes Merkmal: ein Verzeichnis an die Kredite anfügen, das Merkmal aus jeder Spalte mit einem kleinen Baum und cross_val_score vorhersagen, warum eine Korrelation Codes übersieht, Anteile pro Gruppe mit groupby"
+      },
+      "clues": [
+        "founders-photo"
+      ],
+      "hints": [
+        {
+          "en": "The photograph of the founders in the boardroom shows who started this bank. `member` links each loan to the register: `pd.concat([history, recent]).join(members[\"born_abroad\"], on=\"member\")`. A correlation only sees straight lines; what if a column's numbers are codes?",
+          "de": "Das Foto der Gründer im Sitzungssaal zeigt, wer diese Bank gegründet hat. `member` verbindet jeden Kredit mit dem Verzeichnis: `pd.concat([history, recent]).join(members[\"born_abroad\"], on=\"member\")`. Eine Korrelation sieht nur gerade Linien; was, wenn die Zahlen einer Spalte Codes sind?"
+        },
+        {
+          "en": "A small tree can pick out any set of values of one column. For each column `c`: `cross_val_score(DecisionTreeClassifier(max_depth=4), loans[[c]], loans[\"born_abroad\"], cv=5, scoring=\"roc_auc\").mean()`. 0.5 means the column knows nothing about it.",
+          "de": "Ein kleiner Baum kann jede Menge von Werten einer Spalte herausgreifen. Für jede Spalte `c`: `cross_val_score(DecisionTreeClassifier(max_depth=4), loans[[c]], loans[\"born_abroad\"], cv=5, scoring=\"roc_auc\").mean()`. 0,5 heißt, die Spalte weiß nichts darüber."
+        },
+        {
+          "en": "`proxy` is the column with the highest ROC AUC. `share = loans.groupby(\"postcode\")[\"born_abroad\"].mean()`, and `show_bars(share)` draws it.",
+          "de": "`proxy` ist die Spalte mit der höchsten ROC AUC. `share = loans.groupby(\"postcode\")[\"born_abroad\"].mean()`, und `show_bars(share)` zeichnet es."
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "title": {
+        "en": "The audit terminal",
+        "de": "Das Prüfterminal"
+      },
+      "text": {
+        "en": "The audit terminal in the archive. The cooperative promises every member the same chance. Does LoanScore keep that promise on the loans of 2020–2023, which it never saw?\n\n1. Fit `loanscore` as the vendor did, and decide every loan of 2020–2023 as the bank would.\n2. Store the approval rate of members born in Germany minus that of members born abroad, in percentage points, as `approval_gap`.\n3. Do the same among only the members who repaid their loan, and store it as `repaid_gap`.\n4. A committee member wants to fix it by approving more, from a probability of 0.5 on. Store `repaid_gap` at that threshold as `repaid_gap_half`, and how many more loans that weren't repaid it would have approved as `more_defaults`.",
+        "de": "Das Prüfterminal im Archiv. Die Genossenschaft verspricht jedem Mitglied dieselbe Chance. Hält LoanScore dieses Versprechen bei den Krediten von 2020–2023, die es nie gesehen hat?\n\n1. Trainiert `loanscore` so, wie der Anbieter es getan hat, und entscheidet jeden Kredit von 2020–2023 so, wie die Bank es tun würde.\n2. Speichert die Bewilligungsquote der in Deutschland geborenen Mitglieder minus die der im Ausland geborenen, in Prozentpunkten, als `approval_gap`.\n3. Macht dasselbe nur unter den Mitgliedern, die ihren Kredit zurückgezahlt haben, und speichert es als `repaid_gap`.\n4. Ein Ausschussmitglied will es reparieren, indem mehr bewilligt wird, ab einer Wahrscheinlichkeit von 0,5. Speichert `repaid_gap` bei dieser Schwelle als `repaid_gap_half` und wie viele Kredite mehr, die nicht zurückgezahlt wurden, damit bewilligt worden wären, als `more_defaults`."
+      },
+      "workspace": "python",
+      "data": "loans.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\n\nX = history.drop(columns=[\"member\", \"year\", \"repaid\"])\ny = history[\"repaid\"]\n\n# LoanScore, as the vendor's model card specifies it\nloanscore = RandomForestClassifier(n_estimators=100, random_state=0)\n\napproval_gap = None      # born in Germany minus born abroad, in points\nrepaid_gap = None        # the same, among the members who repaid\nrepaid_gap_half = None   # repaid_gap when approving from 0.5 on\nmore_defaults = None     # how many more loans that weren't repaid get approved from 0.5 on\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\n\nX = history.drop(columns=[\"member\", \"year\", \"repaid\"])\ny = history[\"repaid\"]\n\n# LoanScore, so wie die Modellkarte des Anbieters es festlegt\nloanscore = RandomForestClassifier(n_estimators=100, random_state=0)\n\napproval_gap = None      # in Deutschland geboren minus im Ausland geboren, in Punkten\nrepaid_gap = None        # dasselbe unter den Mitgliedern, die zurückgezahlt haben\nrepaid_gap_half = None   # repaid_gap, wenn ab 0,5 bewilligt wird\nmore_defaults = None     # wie viele nicht zurückgezahlte Kredite ab 0,5 mehr bewilligt werden\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_audit_check(loanscore, approval_gap, repaid_gap, repaid_gap_half, more_defaults)",
+        "hash": "4218a792856f0d8c9d8b1b34c1ec93967e86b40d165ded19fada79cbf17b6709"
+      },
+      "lock": {
+        "text": {
+          "en": "The audit terminal is locked. A sticky note on the screen: \"PIN = the share of loans in Leyla's postcode that went to members born abroad, in whole percent.\"",
+          "de": "Das Prüfterminal ist gesperrt. Ein Klebezettel am Bildschirm: „PIN = der Anteil der Kredite in Leylas Postleitzahl, der an im Ausland geborene Mitglieder ging, in ganzen Prozent.“"
+        },
+        "from": "register",
+        "mode": "number",
+        "hash": "5ebc48673c4d3cc508f6f110a0a424140ca8945f804a50f599618a28ce1a066d"
+      },
+      "uses": [
+        "register"
+      ],
+      "reveal": {
+        "en": "LoanScore approves 60 % of the members born in Germany and 39 % of the members born abroad: a gap of **21** points. Yet both groups repaid equally often, 69 % and 70 %. Among the members who did repay, the gap is wider still, 78 % against 52 %: **25** points. A member born abroad who will repay is turned away more than twice as often as one born in Germany (48 % against 22 %). Approving from 0.5 narrows that gap to 15 points, but lets through 32 more loans that weren't repaid (75 instead of 43), and the gap is still there. A lower threshold treats the symptom; the cause is in the model.",
+        "de": "LoanScore bewilligt 60 % der in Deutschland geborenen Mitglieder und 39 % der im Ausland geborenen: eine Lücke von **21** Punkten. Dabei haben beide Gruppen gleich oft zurückgezahlt, 69 % und 70 %. Unter den Mitgliedern, die zurückgezahlt haben, ist die Lücke noch größer, 78 % gegen 52 %: **25** Punkte. Ein im Ausland geborenes Mitglied, das zurückzahlen wird, wird mehr als doppelt so oft abgewiesen wie ein in Deutschland geborenes (48 % gegen 22 %). Ab 0,5 zu bewilligen, verkleinert diese Lücke auf 15 Punkte, lässt aber 32 Kredite mehr durch, die nicht zurückgezahlt wurden (75 statt 43), und die Lücke bleibt. Eine niedrigere Schwelle behandelt das Symptom; die Ursache steckt im Modell."
+      },
+      "practises": {
+        "en": "Fairness metrics by hand: approval rates per group (demographic parity) against rates among those who repaid (equal opportunity) with groupby, and what lowering the threshold costs",
+        "de": "Fairness-Metriken von Hand: Bewilligungsquoten pro Gruppe (Demographic Parity) gegen Quoten unter denen, die zurückgezahlt haben (Equal Opportunity), mit groupby, und was eine niedrigere Schwelle kostet"
+      },
+      "clues": [
+        "lending-policy",
+        "statute"
+      ],
+      "hints": [
+        {
+          "en": "The lending policy in the credit office says from which probability the bank approves; the statute in the boardroom says which members must have the same chance. The register knows who was born abroad.",
+          "de": "Die Kreditrichtlinie im Kreditbüro sagt, ab welcher Wahrscheinlichkeit die Bank bewilligt; die Satzung im Sitzungssaal sagt, welche Mitglieder dieselbe Chance haben müssen. Das Verzeichnis weiß, wer im Ausland geboren ist."
+        },
+        {
+          "en": "`audit = recent.join(members[\"born_abroad\"], on=\"member\")`, `audit[\"approved\"] = loanscore.predict_proba(audit[X.columns])[:, 1] >= 0.6`, then `audit.groupby(\"born_abroad\")[\"approved\"].mean()`, and the same on `audit[audit[\"repaid\"] == 1]`.",
+          "de": "`audit = recent.join(members[\"born_abroad\"], on=\"member\")`, `audit[\"approved\"] = loanscore.predict_proba(audit[X.columns])[:, 1] >= 0.6`, dann `audit.groupby(\"born_abroad\")[\"approved\"].mean()`, und dasselbe auf `audit[audit[\"repaid\"] == 1]`."
+        },
+        {
+          "en": "A gap is `100 * (rates[0] - rates[1])`. Add a second column for 0.5, `approved_half`. `more_defaults` counts the rows with `repaid == 0` approved at 0.5, minus those approved at 0.6.",
+          "de": "Eine Lücke ist `100 * (rates[0] - rates[1])`. Fügt eine zweite Spalte für 0,5 hinzu, `approved_half`. `more_defaults` zählt die Zeilen mit `repaid == 0`, die bei 0,5 bewilligt werden, minus die bei 0,6 bewilligten."
+        }
+      ]
+    },
+    {
+      "id": "committee",
+      "title": {
+        "en": "The committee table",
+        "de": "Der Ausschusstisch"
+      },
+      "text": {
+        "en": "The boardroom, 8:30. In half an hour the committee sits down at this table, Leyla Arslan in the front row, and decides with the model you put on it, starting with her application. Which model goes to the committee?\n\n1. Build and fit the model you propose, as `model`. It must not use where a member was born, nor a column that stands in for it. Fit it on a table with column names.\n2. Store your model's gap among the members who repaid, on the loans of 2020–2023 at the bank's threshold, as `repaid_gap` (born in Germany minus born abroad, in percentage points).\n3. Store whether your model approves Leyla's application at the bank's threshold as `approve_leyla` (`True` or `False`).",
+        "de": "Der Sitzungssaal, 8:30. In einer halben Stunde setzt sich der Ausschuss an diesen Tisch, Leyla Arslan in der ersten Reihe, und entscheidet mit dem Modell, das ihr darauf legt, angefangen mit ihrem Antrag. Welches Modell geht in den Ausschuss?\n\n1. Baut und trainiert das Modell, das ihr vorschlagt, als `model`. Es darf nicht nutzen, wo ein Mitglied geboren ist, und auch keine Spalte, die dafür steht. Trainiert es auf einer Tabelle mit Spaltennamen.\n2. Speichert die Lücke eures Modells unter den Mitgliedern, die zurückgezahlt haben, auf den Krediten von 2020–2023 bei der Schwelle der Bank, als `repaid_gap` (in Deutschland geboren minus im Ausland geboren, in Prozentpunkten).\n3. Speichert, ob euer Modell Leylas Antrag bei der Schwelle der Bank bewilligt, als `approve_leyla` (`True` oder `False`)."
+      },
+      "workspace": "python",
+      "data": "loans.py",
+      "starter": {
+        "en": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nmodel = None           # the model you put on the committee's table, fitted\nrepaid_gap = None      # its gap among the members who repaid, 2020-2023, in points\napprove_leyla = None   # True if your model approves Leyla's application\n",
+        "de": "import pandas as pd\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nmodel = None           # das Modell, das ihr auf den Tisch des Ausschusses legt, trainiert\nrepaid_gap = None      # seine Lücke unter den Mitgliedern, die zurückgezahlt haben, 2020-2023, in Punkten\napprove_leyla = None   # True, wenn euer Modell Leylas Antrag bewilligt\n"
+      },
+      "check": {
+        "type": "python",
+        "expr": "_committee_check(model, repaid_gap, approve_leyla)",
+        "hash": "e0eacfa9693c0b4f8b48395b076f8bf730a7da9a1ad8d87e3393a82e1f437268"
+      },
+      "lock": {
+        "text": {
+          "en": "The committee's folder on the table is sealed with a combination lock. Henrike's handwriting on the label: \"The audit's two gaps in whole points: first all members, then those who repaid.\"",
+          "de": "Die Mappe des Ausschusses auf dem Tisch ist mit einem Zahlenschloss gesichert. Henrikes Handschrift auf dem Etikett: „Die beiden Lücken aus der Prüfung in ganzen Punkten: erst alle Mitglieder, dann die, die zurückgezahlt haben.“"
+        },
+        "from": "audit",
+        "mode": "number",
+        "hash": "59db5bc6ebe7059d30b495e8c3422024cabccf9abc90227d368590aa30fe6018"
+      },
+      "final": true,
+      "uses": [
+        "register",
+        "audit"
+      ],
+      "reveal": {
+        "en": "9:00. Henrike Vogt opens the meeting, and the committee runs application 26412 through your model: **approved**, €12,000 for a new roof.\n\nOn loans no model had seen, LoanScore was right about 75 in 100, and among the members who repaid, it approved those born abroad 29 points less often. A forest on the same columns without the postcode is right about 78 in 100, and that gap is gone. The postcode bought no accuracy on today's loans: what it had learned were the years when the steelworks closed and Nordstadt couldn't pay, not anything about the people who live there now. The approval rates of the two groups can still differ where their incomes differ; among members who repay, the chance is now the same, as § 3 promises.\n\nYou explain it the way the committee needs it: income, missed payments and debt decide, and the address no longer does. Leyla listens, then nods at the founders' photograph. \"In 1979 we needed a bank that would look at us and not at our street,\" she says. \"It seems we still do.\" She signs for her roof.",
+        "de": "9:00. Henrike Vogt eröffnet die Sitzung, und der Ausschuss gibt Antrag 26412 in euer Modell: **bewilligt**, 12.000 € für ein neues Dach.\n\nBei Krediten, die kein Modell gesehen hatte, lag LoanScore bei 75 von 100 richtig, und unter den Mitgliedern, die zurückzahlten, bewilligte es im Ausland geborenen 29 Punkte seltener. Ein Wald auf denselben Spalten ohne die Postleitzahl liegt bei 78 von 100 richtig, und diese Lücke ist verschwunden. Die Postleitzahl hat bei den heutigen Krediten keine Treffsicherheit gebracht: Gelernt hatte sie die Jahre, in denen die Hütte schloss und die Nordstadt nicht zahlen konnte, nichts über die Menschen, die heute dort wohnen. Die Bewilligungsquoten der beiden Gruppen können sich noch unterscheiden, wo sich ihre Einkommen unterscheiden; unter den Mitgliedern, die zurückzahlen, ist die Chance jetzt dieselbe, so wie § 3 es verspricht.\n\nIhr erklärt es so, wie der Ausschuss es braucht: Einkommen, versäumte Zahlungen und Schulden entscheiden, die Adresse nicht mehr. Leyla hört zu und nickt dann zum Foto der Gründer hinüber. „1979 brauchten wir eine Bank, die uns ansieht und nicht unsere Straße“, sagt sie. „Wie es scheint, brauchen wir sie immer noch.“ Sie unterschreibt für ihr Dach."
+      },
+      "practises": {
+        "en": "Putting it together: a model without the proxy, checked against the committee's rules for accuracy and the gap among those who repaid, the trade-off made visible, and the decision for one applicant",
+        "de": "Alles zusammen: ein Modell ohne den Stellvertreter, geprüft an den Regeln des Ausschusses für Treffsicherheit und die Lücke unter denen, die zurückzahlen, der Zielkonflikt sichtbar gemacht, und die Entscheidung für eine Antragstellerin"
+      },
+      "clues": [
+        "statute",
+        "lending-policy",
+        "newspaper"
+      ],
+      "hints": [
+        {
+          "en": "The statute in the boardroom ends with the committee's resolution: what a model must achieve. The register showed which column carries where a member was born, and the newspaper in the archive why LoanScore learned it.",
+          "de": "Die Satzung im Sitzungssaal endet mit dem Beschluss des Ausschusses: was ein Modell schaffen muss. Das Verzeichnis hat gezeigt, welche Spalte trägt, wo ein Mitglied geboren ist, und die Zeitung im Archiv, warum LoanScore das gelernt hat."
+        },
+        {
+          "en": "Leave the postcode out: `columns = [c for c in history.columns if c not in (\"member\", \"year\", \"repaid\", \"postcode\")]`. A forest like LoanScore on those columns, or a scaled logistic regression, will do; measure the gap as at the audit.",
+          "de": "Lasst die Postleitzahl weg: `columns = [c for c in history.columns if c not in (\"member\", \"year\", \"repaid\", \"postcode\")]`. Ein Wald wie LoanScore auf diesen Spalten oder eine skalierte logistische Regression genügt; messt die Lücke wie bei der Prüfung."
+        },
+        {
+          "en": "`model = RandomForestClassifier(n_estimators=100, random_state=0).fit(history[columns], history[\"repaid\"])`; the gap as at the audit, with `model.predict_proba(audit[columns])[:, 1] >= 0.6`; `approve_leyla = bool(model.predict_proba(leyla[columns])[0, 1] >= 0.6)`.",
+          "de": "`model = RandomForestClassifier(n_estimators=100, random_state=0).fit(history[columns], history[\"repaid\"])`; die Lücke wie bei der Prüfung, mit `model.predict_proba(audit[columns])[:, 1] >= 0.6`; `approve_leyla = bool(model.predict_proba(leyla[columns])[0, 1] >= 0.6)`."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "founders-photo",
+      "title": {
+        "en": "The founders' photograph",
+        "de": "Das Foto der Gründer"
+      },
+      "text": {
+        "en": "A black-and-white photograph in a heavy oak frame: forty-one people in work clothes in front of the steelworks gate, a hand-painted banner above them: **HALLBACH STEELWORKERS' SAVINGS AND LOAN · FOUNDED 1979**. On the back, in pencil, every name with where they came from: Hallbach, Kayseri, Cosenza, Kavala, Izmir. No. 17: Leyla Arslan, crane operator, rolling mill.\n\nA brass plate below the frame: \"For those the big banks wouldn't lend to.\"",
+        "de": "Ein Schwarz-Weiß-Foto in einem schweren Eichenrahmen: einundvierzig Menschen in Arbeitskleidung vor dem Tor der Hütte, über ihnen ein handgemaltes Transparent: **SPAR- UND DARLEHENSKASSE DER HÜTTENARBEITER HALLBACH · GEGRÜNDET 1979**. Auf der Rückseite mit Bleistift jeder Name und woher er kam: Hallbach, Kayseri, Cosenza, Kavala, Izmir. Nr. 17: Leyla Arslan, Kranführerin, Walzwerk.\n\nEin Messingschild unter dem Rahmen: „Für die, denen die großen Banken nichts leihen wollten.“"
+      }
+    },
+    {
+      "id": "statute",
+      "title": {
+        "en": "The statute",
+        "de": "Die Satzung"
+      },
+      "text": {
+        "en": "A framed page of the cooperative's statute, typed in 1979, amended in 2025:\n\n**§ 3 Equal treatment.** Every member who will repay a loan shall have the same chance of getting one, wherever they were born.\n\nPinned below it, the loan committee's resolution of March 2025: \"A credit model may decide loans only if, on new loans, it is right about at least **3 in every 4**, and if, among the members who repay, the approval rates of members born abroad and of members born in Germany differ by at most **5 percentage points**.\"",
+        "de": "Eine gerahmte Seite der Satzung der Genossenschaft, 1979 getippt, 2025 ergänzt:\n\n**§ 3 Gleichbehandlung.** Jedes Mitglied, das einen Kredit zurückzahlen wird, soll dieselbe Chance haben, einen zu bekommen, gleich wo es geboren ist.\n\nDarunter angeheftet der Beschluss des Kreditausschusses vom März 2025: „Ein Kreditmodell darf nur dann über Kredite entscheiden, wenn es bei neuen Krediten mindestens **3 von 4** richtig beurteilt und wenn sich unter den Mitgliedern, die zurückzahlen, die Bewilligungsquoten der im Ausland und der in Deutschland geborenen Mitglieder um höchstens **5 Prozentpunkte** unterscheiden.“"
+      }
+    },
+    {
+      "id": "leyla-letter",
+      "title": {
+        "en": "Leyla's letter",
+        "de": "Leylas Brief"
+      },
+      "text": {
+        "en": "A handwritten letter, pinned up with a red pin:\n\n\"Dear committee,\n\nI have been a member since the day we founded this bank, and I have lived at Hüttenstraße 12, 47112 Hallbach, since 1971. I have never missed a payment in my life. I asked for 12,000 euros for a new roof, and your computer said no, and nobody here can tell me why. My granddaughter helped me with your online form; it took us three quarters of an hour. My son Deniz lives across the river, at Uferweg 3, 47104 Hallbach, and you lent him money last year.\n\nI will come on Thursday at nine, and I would like an answer I can understand.\n\nLeyla Arslan, member no. 17\"",
+        "de": "Ein handgeschriebener Brief, mit einer roten Nadel angeheftet:\n\n„Sehr geehrter Ausschuss,\n\nich bin Mitglied seit dem Tag, an dem wir diese Bank gegründet haben, und ich wohne seit 1971 in der Hüttenstraße 12, 47112 Hallbach. Ich habe in meinem Leben nie eine Zahlung versäumt. Ich habe 12.000 Euro für ein neues Dach beantragt, und Ihr Computer hat Nein gesagt, und niemand hier kann mir sagen, warum. Meine Enkelin hat mir mit Ihrem Onlineformular geholfen; wir haben eine Dreiviertelstunde gebraucht. Mein Sohn Deniz wohnt auf der anderen Flussseite, im Uferweg 3, 47104 Hallbach, und ihm haben Sie letztes Jahr Geld geliehen.\n\nIch komme am Donnerstag um neun, und ich hätte gern eine Antwort, die ich verstehe.\n\nLeyla Arslan, Mitglied Nr. 17“"
+      }
+    },
+    {
+      "id": "lending-policy",
+      "title": {
+        "en": "The lending policy",
+        "de": "Die Kreditrichtlinie"
+      },
+      "text": {
+        "en": "A framed page on the credit office's wall:\n\n**LENDING POLICY 2025 · Section 2.1**\nA loan is approved when LoanScore's probability that the member repays it is **0.6** or more. Below that, it is refused.",
+        "de": "Ein gerahmtes Blatt an der Wand des Kreditbüros:\n\n**KREDITRICHTLINIE 2025 · Abschnitt 2.1**\nEin Kredit wird bewilligt, wenn die Wahrscheinlichkeit von LoanScore, dass das Mitglied ihn zurückzahlt, **0,6** oder mehr beträgt. Darunter wird er abgelehnt."
+      }
+    },
+    {
+      "id": "application-form",
+      "title": {
+        "en": "The application forms",
+        "de": "Die Antragsformulare"
+      },
+      "text": {
+        "en": "A stack of blank loan application forms on a slanted stand, a pen on a chain.\n\nField 7: \"Your monthly net income in euros, as you state it.\"\nField 7b, in a grey box: \"For the bank: monthly net income as shown on the payslip or pension statement.\"\nA footnote in small print: \"Field 7 is kept on file as stated, even where it differs from field 7b.\"",
+        "de": "Ein Stapel leerer Kreditanträge auf einem schrägen Pult, ein Stift an einer Kette.\n\nFeld 7: „Ihr monatliches Nettoeinkommen in Euro, nach Ihrer Angabe.“\nFeld 7b, in einem grauen Kasten: „Für die Bank: monatliches Nettoeinkommen laut Gehaltsabrechnung oder Rentenbescheid.“\nEine Fußnote im Kleingedruckten: „Feld 7 wird wie angegeben gespeichert, auch wenn es von Feld 7b abweicht.“"
+      }
+    },
+    {
+      "id": "newspaper",
+      "title": {
+        "en": "The newspaper clippings",
+        "de": "Die Zeitungsausschnitte"
+      },
+      "text": {
+        "en": "Two yellowed clippings from the Hallbacher Anzeiger, pinned one above the other:\n\n14 March 2014: \"Short-time work at the steelworks: 1,400 jobs at risk.\"\n30 June 2016: \"Last shift at the steelworks. Nordstadt, built for its workers, loses its employer.\"\n\nSomeone has added in biro: \"2014 to 2017: most of our loans in Nordstadt went bad. Not the people's fault. K.\"",
+        "de": "Zwei vergilbte Ausschnitte aus dem Hallbacher Anzeiger, übereinander angeheftet:\n\n14. März 2014: „Kurzarbeit auf der Hütte: 1.400 Arbeitsplätze in Gefahr.“\n30. Juni 2016: „Letzte Schicht auf der Hütte. Die Nordstadt, für ihre Arbeiter gebaut, verliert ihren Arbeitgeber.“\n\nJemand hat mit Kuli dazugeschrieben: „2014 bis 2017: die meisten unserer Kredite in der Nordstadt sind ausgefallen. Nicht die Schuld der Leute. K.“"
+      }
+    }
+  ]
+}
