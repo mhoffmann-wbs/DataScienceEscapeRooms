@@ -138,10 +138,10 @@ function png({ w, h, px }) {
   ]);
 }
 
-// --- Tileset: 8 columns x 110 rows of 32px tiles ---------------------------------
+// --- Tileset: 8 columns x 118 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 110;
+const TILESET_ROWS = 118;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -10305,6 +10305,415 @@ function onWall(index, src, wall, seed = 3) {
   solid(B + 21, B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 29, B + 30, B + 31);
 }
 // --- end ml-fraud ---
+
+// --- stats-spa restyle (tiles 880-911) ---
+// The Miracle Spa: the Kurhaus of Bad Brunnfeld at night, a 19th-century spa. A pump room with the Elisa
+// spring's marble fountain, wicker chairs and potted palms; the foyer with its wall of framed letters of
+// thanks and the night porter's telephone; a small laboratory; the tiled bath hall with its pool and copper
+// tubs; and the spa administration's parquet office.
+{
+  const B = blockOf('stats-spa');
+  const SAGE = [178, 198, 172];
+  const CREAM = [242, 232, 208];
+  const MARBLE = [226, 222, 212];
+  const GILT = [208, 170, 88];
+  const MAHOGANY = [112, 62, 40];
+  const WICKER = [204, 164, 104];
+  const LEAF = [66, 132, 72];
+  const COPPER = [196, 120, 70];
+  const WATER = [86, 168, 204];
+  const INK = [70, 60, 60];
+  const PAPER = [246, 240, 222];
+  /** The wall face: sage stucco panels with cream pilasters, above a white marble wainscot with a gilt rail. */
+  const spaWall = (g) => {
+    g.rect(0, 0, T, T, SAGE);
+    g.noise(0, 0, T, T, 0.06, B);
+    g.rect(0, 0, T, 3, sh(SAGE, 0.62));
+    g.rect(0, 3, T, 1, CREAM);
+    for (const x of [0, 16]) {
+      g.rect(x + 6, 6, 5, 11, sh(SAGE, 0.9));
+      g.rect(x + 6, 6, 5, 1, sh(SAGE, 0.75));
+      g.rect(x + 6, 16, 5, 1, sh(SAGE, 1.1));
+    }
+    g.rect(0, 4, 3, 15, CREAM);
+    g.rect(2, 4, 1, 15, sh(CREAM, 0.85));
+    g.rect(16, 4, 3, 15, CREAM);
+    g.rect(18, 4, 1, 15, sh(CREAM, 0.85));
+    g.rect(0, 19, T, 2, GILT);
+    g.rect(0, 19, T, 1, sh(GILT, 1.2));
+    g.rect(0, 21, T, 11, MARBLE);
+    g.noise(0, 21, T, 11, 0.05, B + 100);
+    for (let x = 0; x < T; x++) g.set(x, 25 + Math.round(Math.sin(x / 3) * 1.5), sh(MARBLE, 0.88));
+    g.rect(0, 30, T, 2, sh(MARBLE, 0.65));
+  };
+  drawTile(B, spaWall);
+  drawTile(B + 1, turned(spaWall, 'ccw'));
+  drawTile(B + 2, turned(spaWall, 'cw'));
+  // B+3 foyer: black and white marble checker with grey veins
+  drawTile(B + 3, (g) => {
+    for (const [x, y] of [[0, 0], [16, 0], [0, 16], [16, 16]]) {
+      const c = (x + y) % 32 ? [52, 52, 58] : [232, 230, 222];
+      g.rect(x, y, 16, 16, c);
+    }
+    g.noise(0, 0, T, T, 0.06, B + 3);
+    for (let i = 0; i < 14; i++) g.set(2 + i, 4 + Math.round(i / 3), [150, 150, 156]);
+    for (let i = 0; i < 12; i++) g.set(18 + i, 26 - Math.round(i / 4), [110, 110, 118]);
+  });
+  // B+4 pump room: warm terrazzo with a mosaic border dot
+  drawTile(B + 4, (g) => {
+    const c = [214, 196, 168];
+    g.rect(0, 0, T, T, c);
+    const r = rng(B + 4);
+    for (let i = 0; i < 70; i++) g.set(Math.floor(r() * T), Math.floor(r() * T), [[170, 120, 90], [120, 140, 120], [240, 230, 210]][i % 3]);
+    g.rect(0, 0, T, 1, sh(c, 0.85));
+    g.rect(0, 0, 1, T, sh(c, 0.85));
+  });
+  // B+5 bath hall: small white and pale blue tiles with grout
+  drawTile(B + 5, (g) => {
+    for (let y = 0; y < T; y += 8)
+      for (let x = 0; x < T; x += 8) {
+        const blue = ((x + y) / 8) % 5 === 0;
+        g.rect(x, y, 8, 8, [170, 190, 196]);
+        g.rect(x, y, 7, 7, blue ? [150, 196, 222] : [238, 244, 244]);
+        g.set(x + 1, y + 1, [255, 255, 255]);
+      }
+  });
+  // B+6 spa administration: herringbone parquet
+  drawTile(B + 6, (g) => {
+    const a = [150, 98, 58];
+    const b = [126, 80, 46];
+    for (let y = 0; y < T; y++)
+      for (let x = 0; x < T; x++) {
+        const k = Math.floor((x + y) / 8) % 2;
+        const s = Math.floor((x - y + 64) / 8) % 2;
+        g.set(x, y, k ^ s ? a : b);
+      }
+    g.noise(0, 0, T, T, 0.08, B + 6);
+  });
+  // B+7 the pool: blue water with light ripples
+  drawTile(B + 7, (g) => {
+    g.rect(0, 0, T, T, WATER);
+    g.noise(0, 0, T, T, 0.06, B + 7);
+    for (const [x, y] of [[3, 5], [17, 11], [8, 21], [22, 26], [26, 3]]) {
+      g.rect(x, y, 5, 1, sh(WATER, 1.35));
+      g.rect(x + 1, y + 1, 3, 1, sh(WATER, 1.2));
+    }
+  });
+  // B+8 laboratory: pale green linoleum squares
+  drawTile(B + 8, (g) => {
+    const c = [190, 210, 188];
+    g.rect(0, 0, T, T, c);
+    g.noise(0, 0, T, T, 0.05, B + 8);
+    g.rect(0, 0, T, 1, sh(c, 0.8));
+    g.rect(0, 0, 1, T, sh(c, 0.8));
+    g.rect(0, 16, T, 1, sh(c, 0.9));
+    g.rect(16, 0, 1, T, sh(c, 0.9));
+  });
+  // B+9, B+10 the Elisa fountain: a round marble basin with a brass spout and a stream of water, two tiles wide
+  drawPiece([[B + 9, B + 10]], (g, { obj, shadow }) => {
+    shadow(32, 29, 28, 3);
+    obj((o) => {
+      o.ellipse(32, 21, 28, 8, sh(MARBLE, 0.85));
+      o.ellipse(32, 19, 27, 7, MARBLE);
+      o.ellipse(32, 19, 23, 5, WATER);
+      o.ellipse(28, 18, 6, 1.5, sh(WATER, 1.35));
+      o.rect(28, 3, 8, 16, MARBLE);
+      o.rect(28, 3, 2, 16, sh(MARBLE, 1.1));
+      o.rect(34, 3, 2, 16, sh(MARBLE, 0.85));
+      o.ellipse(32, 3, 6, 2.5, GILT);
+      o.rect(36, 7, 6, 2, GILT);
+      o.rect(41, 8, 2, 10, [150, 210, 236]);
+      o.ellipse(42, 19, 3, 1, [220, 240, 250]);
+      o.rect(10, 22, 44, 1, sh(MARBLE, 0.7));
+    });
+  });
+  // B+11 the poster on a brass easel: "40 %" in big red letters over a glass of water (puzzle poster)
+  drawTile(B + 11, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      for (const [x0, x1] of [[9, 7], [23, 25]]) for (let k = 0; k < 14; k++) o.set(x0 + Math.round(((x1 - x0) * k) / 13), 16 + k, GILT);
+      o.rect(15, 18, 2, 11, sh(GILT, 0.8));
+      o.box(6, 1, 20, 18, CREAM, 1.05, 0.85);
+      o.rect(8, 3, 16, 2, [40, 90, 150]);
+      // "40"
+      o.rect(9, 7, 1, 4, [190, 40, 40]);
+      o.rect(9, 10, 4, 1, [190, 40, 40]);
+      o.rect(12, 7, 1, 6, [190, 40, 40]);
+      o.box(14, 7, 4, 6, [190, 40, 40], 1, 1);
+      o.rect(15, 8, 2, 4, CREAM);
+      o.set(20, 7, [190, 40, 40]);
+      o.set(22, 12, [190, 40, 40]);
+      for (let k = 0; k < 5; k++) o.set(22 - k, 8 + k, [190, 40, 40]);
+      o.box(11, 14, 4, 4, [200, 230, 240], 1.1);
+      o.rect(17, 15, 6, 1, INK);
+    });
+  });
+  /** A tile of the spa's wall with something hung on it: `draw` paints the layer, which gets an outline. */
+  const hung = (index, draw) =>
+    drawTile(index, (g) => {
+      spaWall(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  /** A gilt frame with a letter of thanks inside: a few lines of ink and a signature. */
+  const letter = (o, x, y, w, h, seed) => {
+    o.box(x, y, w, h, GILT, 1.25, 0.7);
+    o.rect(x + 2, y + 2, w - 4, h - 4, PAPER);
+    const r = rng(seed);
+    for (let ly = y + 4; ly < y + h - 4; ly += 2) o.rect(x + 3, ly, Math.max(2, w - 7 - Math.floor(r() * 4)), 1, [130, 120, 120]);
+    o.rect(x + w - 8, y + h - 4, 4, 1, [40, 60, 140]);
+  };
+  // B+12, B+13 the wall of thanks: framed letters in two arrangements (puzzle wall), with a brass plaque on the first
+  hung(B + 12, (o) => {
+    letter(o, 2, 1, 13, 15, B + 12);
+    letter(o, 17, 3, 12, 13, B + 112);
+    o.box(9, 17, 14, 4, [180, 140, 70], 1.3, 0.7);
+    o.rect(11, 18, 10, 1, [90, 60, 30]);
+  });
+  hung(B + 13, (o) => {
+    letter(o, 1, 4, 11, 13, B + 13);
+    letter(o, 14, 1, 16, 17, B + 113);
+  });
+  // B+14 a marble bust of the spa's founder on a pedestal
+  drawTile(B + 14, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.box(9, 17, 14, 12, sh(MARBLE, 0.92), 1.1, 0.75);
+      o.rect(8, 16, 16, 2, MARBLE);
+      o.ellipse(16, 14, 7, 3, MARBLE);
+      o.ellipse(16, 8, 4.5, 5.5, MARBLE);
+      o.ellipse(15, 7, 2, 2, sh(MARBLE, 1.08));
+      o.rect(14, 11, 4, 2, sh(MARBLE, 0.85));
+      o.rect(11, 22, 10, 1, GILT);
+    });
+  });
+  // B+15 a wicker chair (a seat, not solid)
+  drawTile(B + 15, (g, { obj, shadow }) => {
+    shadow(16, 29, 11, 2);
+    obj((o) => {
+      o.ellipse(16, 10, 11, 9, WICKER);
+      o.ellipse(16, 11, 8, 6, sh(WICKER, 0.85));
+      for (let y = 3; y < 18; y += 2) for (let x = 6; x < 27; x += 3) o.set(x + (y % 4 ? 1 : 0), y, sh(WICKER, 0.75));
+      o.box(7, 16, 18, 7, WICKER, 1.15, 0.75);
+      o.rect(9, 17, 14, 2, [230, 220, 200]);
+      o.rect(8, 23, 2, 6, sh(WICKER, 0.7));
+      o.rect(22, 23, 2, 6, sh(WICKER, 0.7));
+    });
+  });
+  // B+16 a potted palm in a glazed blue pot
+  drawTile(B + 16, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      for (const [dx, dy] of [[-12, -4], [12, -4], [-9, -10], [9, -10], [0, -13], [-13, 3], [13, 3]]) {
+        for (let k = 0; k <= 10; k++) {
+          const x = 16 + Math.round((dx * k) / 10);
+          const y = 18 + Math.round((dy * k) / 10 + (k * k) / 25);
+          o.rect(x, y - 1, 2, 2, k % 2 ? LEAF : sh(LEAF, 1.2));
+        }
+      }
+      o.rect(15, 14, 2, 8, [110, 80, 50]);
+      o.box(10, 21, 12, 8, [60, 90, 150], 1.25, 0.7);
+      o.rect(9, 21, 14, 2, [80, 116, 176]);
+    });
+  });
+  // B+17 the front desk: a mahogany counter with the guest book and a brass bell
+  drawTile(B + 17, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.box(1, 11, 30, 18, MAHOGANY, 1.2, 0.65);
+      o.rect(1, 11, 30, 3, sh(MAHOGANY, 1.35));
+      for (const x of [5, 17]) o.box(x, 17, 10, 9, sh(MAHOGANY, 1.1), 1.15, 0.75);
+      o.box(4, 5, 13, 7, PAPER, 1, 0.8);
+      o.rect(10, 5, 1, 7, sh(PAPER, 0.75));
+      for (const y of [7, 9]) {
+        o.rect(5, y, 4, 1, [130, 120, 120]);
+        o.rect(12, y, 4, 1, [130, 120, 120]);
+      }
+      o.ellipse(24, 9, 3.5, 2.5, GILT);
+      o.rect(24, 5, 1, 2, sh(GILT, 0.8));
+      o.rect(20, 11, 8, 1, sh(GILT, 0.7));
+    });
+  });
+  // B+18 the night porter's desk with a black candlestick telephone and a lamp (puzzle press)
+  drawTile(B + 18, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, MAHOGANY);
+      o.rect(9, 3, 2, 10, [30, 30, 34]);
+      o.ellipse(10, 3, 3, 2, [30, 30, 34]);
+      o.rect(8, 12, 6, 2, [30, 30, 34]);
+      o.rect(13, 6, 4, 2, [30, 30, 34]);
+      o.rect(16, 5, 1, 5, [40, 40, 44]);
+      o.ellipse(24, 4, 5, 3, [80, 150, 90]);
+      o.rect(23, 6, 2, 7, GILT);
+      o.box(18, 9, 6, 4, PAPER, 1, 0.85);
+    });
+  });
+  // B+19 the spa doctor's intake chart: a figure with three coloured age bands (clue doctor-chart)
+  hung(B + 19, (o) => {
+    o.box(4, 1, 24, 18, GILT, 1.25, 0.7);
+    o.rect(6, 3, 20, 14, [236, 226, 196]);
+    o.ellipse(11, 6, 2, 2, INK);
+    o.rect(10, 8, 3, 6, INK);
+    o.rect(8, 9, 7, 1, INK);
+    for (const [y, col] of [[5, [90, 150, 200]], [9, [220, 180, 80]], [13, [190, 90, 80]]]) {
+      o.rect(16, y, 8, 2, col);
+    }
+  });
+  // B+20 Dr. Albrecht's cabinet: a tall oak cabinet with glass doors, bottles and a brass dial lock (puzzle diaries)
+  drawTile(B + 20, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(4, 1, 24, 28, [150, 104, 60], 1.2, 0.65);
+      o.rect(6, 3, 9, 13, [190, 220, 220]);
+      o.rect(17, 3, 9, 13, [190, 220, 220]);
+      for (const [x, c] of [[7, [120, 60, 40]], [10, [60, 110, 70]], [18, [70, 90, 150]], [22, [200, 180, 120]]]) o.box(x, 9, 3, 6, c, 1.3);
+      o.rect(6, 9, 20, 1, [120, 84, 50]);
+      for (const y of [18, 23]) o.box(6, y, 20, 4, sh([150, 104, 60], 1.1), 1.15, 0.75);
+      o.ellipse(16, 20, 2.5, 2.5, GILT);
+      o.set(16, 19, INK);
+    });
+  });
+  // B+21 the bath hall notice behind glass: a typed sheet with a red heading (clue bath-notice)
+  hung(B + 21, (o) => {
+    o.box(7, 1, 18, 19, MAHOGANY, 1.25, 0.7);
+    o.rect(9, 3, 14, 15, PAPER);
+    o.rect(11, 4, 10, 2, [180, 40, 40]);
+    for (const y of [8, 10, 12, 14]) o.rect(10, y, 12 - (y % 3), 1, [90, 90, 100]);
+    o.rect(9, 3, 14, 1, [255, 255, 255, 120]);
+  });
+  // B+22 a lab bench with glassware: flasks, a rack of test tubes and a bottle of spring water (puzzle lab)
+  drawTile(B + 22, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      benchBase(o);
+      o.ellipse(7, 10, 4, 3, [200, 230, 240]);
+      o.rect(6, 3, 2, 6, [200, 230, 240]);
+      o.ellipse(7, 11, 3, 1.5, WATER);
+      o.rect(12, 6, 9, 2, [150, 110, 70]);
+      for (const [x, c] of [[13, WATER], [15, [220, 190, 90]], [17, [190, 90, 80]], [19, WATER]]) o.rect(x, 3, 1, 8, c);
+      o.box(24, 2, 5, 11, [120, 170, 140], 1.3);
+      o.rect(25, 6, 3, 3, PAPER);
+    });
+  });
+  // B+23 the framed study registration with a red wax seal (clue registration)
+  hung(B + 23, (o) => {
+    o.box(5, 1, 22, 18, [70, 50, 40], 1.25, 0.7);
+    o.rect(7, 3, 18, 14, PAPER);
+    o.rect(10, 4, 12, 1, INK);
+    for (const y of [7, 9, 11]) o.rect(9, y, 14 - (y % 4), 1, [120, 120, 130]);
+    o.ellipse(21, 14, 2.5, 2.5, [170, 30, 40]);
+    o.rect(9, 14, 7, 1, [40, 60, 140]);
+  });
+  // B+24 the director's filing cabinet: dark oak drawers with brass handles and a combination lock (puzzle survey)
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 29, 12, 2);
+    obj((o) => {
+      o.box(5, 2, 22, 27, [90, 60, 40], 1.25, 0.65);
+      for (let y = 4; y < 27; y += 6) {
+        o.box(7, y, 18, 5, [112, 76, 50], 1.2, 0.75);
+        o.rect(14, y + 2, 4, 1, GILT);
+        o.rect(9, y + 1, 3, 2, PAPER);
+      }
+      o.box(20, 9, 4, 4, [60, 60, 66], 1.4);
+      o.rect(21, 10, 2, 2, GILT);
+    });
+  });
+  // B+25 the administration desk: ledgers, a chart with two falling lines and an inkwell (puzzle towns)
+  drawTile(B + 25, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, MAHOGANY);
+      o.box(3, 5, 16, 9, PAPER, 1, 0.8);
+      for (let i = 0; i < 14; i++) {
+        o.set(4 + i, 7 + Math.round(i / 3), [40, 90, 160]);
+        o.set(4 + i, 8 + Math.round(i / 3), [190, 70, 50]);
+      }
+      o.box(21, 6, 8, 3, [60, 90, 70], 1.2);
+      o.box(21, 9, 8, 3, [130, 50, 40], 1.2);
+      o.ellipse(25, 4, 2, 1.5, [30, 30, 40]);
+      o.rect(26, 1, 1, 3, [240, 240, 240]);
+    });
+  });
+  // B+26 a yellowed newspaper clipping pinned to the wall (clue clipping)
+  hung(B + 26, (o) => {
+    o.box(8, 3, 16, 16, [228, 214, 170], 1.03, 0.85);
+    o.rect(10, 5, 12, 2, INK);
+    o.box(10, 9, 5, 5, [170, 160, 140], 1, 1);
+    for (const y of [9, 11, 13, 15]) o.rect(16, y, 6, 1, [120, 110, 100]);
+    o.rect(10, 16, 11, 1, [120, 110, 100]);
+    o.set(16, 3, [200, 40, 40]);
+  });
+  // B+27 the writing desk with a typewriter and Mira's draft of the fact box (clue fact-box)
+  drawTile(B + 27, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      deskBase(o, [130, 86, 52]);
+      o.box(4, 6, 14, 8, [40, 44, 50], 1.3, 0.7);
+      o.rect(6, 2, 10, 5, PAPER);
+      o.rect(7, 3, 6, 1, INK);
+      for (let x = 6; x < 16; x += 2) o.set(x, 10, [200, 200, 200]);
+      o.box(20, 4, 9, 10, PAPER, 1, 0.85);
+      o.rect(21, 6, 6, 1, [40, 60, 140]);
+      for (const y of [8, 10, 12]) {
+        o.rect(21, y, 3, 1, [120, 120, 130]);
+        o.rect(25, y, 2, 1, [200, 60, 60]);
+      }
+    });
+  });
+  // B+28 the handbook: a mahogany lectern with Klartext's grey binder
+  drawTile(B + 28, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.rect(14, 14, 4, 13, MAHOGANY);
+      o.rect(9, 26, 14, 3, MAHOGANY);
+      o.box(5, 6, 22, 9, sh(MAHOGANY, 1.2), 1.2);
+      o.box(7, 2, 18, 9, [110, 116, 124], 1.3);
+      o.rect(7, 2, 2, 9, [60, 64, 70]);
+      o.rect(12, 5, 9, 2, [200, 40, 40]);
+      o.rect(10, 9, 13, 1, PAPER);
+    });
+  });
+  // B+29 a copper bathtub on clawed feet
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 29, 14, 2);
+    obj((o) => {
+      o.ellipse(16, 16, 15, 10, COPPER);
+      o.ellipse(16, 15, 12, 7, sh(COPPER, 0.7));
+      o.ellipse(16, 16, 11, 5, WATER);
+      o.ellipse(13, 15, 4, 1, sh(WATER, 1.35));
+      o.rect(4, 13, 2, 3, sh(COPPER, 1.35));
+      for (const x of [5, 25]) o.rect(x, 24, 3, 5, GILT);
+      o.rect(26, 7, 2, 4, GILT);
+    });
+  });
+  // B+30 the cure card in a small gilt frame: gold script on cream (clue cure-card)
+  hung(B + 30, (o) => {
+    o.box(8, 2, 16, 18, GILT, 1.3, 0.7);
+    o.rect(10, 4, 12, 14, CREAM);
+    o.rect(12, 6, 8, 2, sh(GILT, 0.85));
+    o.ellipse(16, 11, 2.5, 2.5, WATER);
+    for (const y of [14, 16]) o.rect(11, y, 10, 1, [150, 130, 100]);
+  });
+  // B+31 a tall arched window onto the moonlit spa park
+  hung(B + 31, (o) => {
+    o.rect(6, 6, 20, 15, CREAM);
+    o.ellipse(16, 7, 10, 6, CREAM);
+    o.rect(8, 7, 16, 13, [26, 34, 70]);
+    o.ellipse(16, 8, 8, 5, [26, 34, 70]);
+    for (let j = 0; j < 13; j++) o.rect(8, 7 + j, 16, 1, [40, 70, 110, j * 6]);
+    o.ellipse(12, 15, 4, 3, [40, 80, 60]);
+    o.ellipse(21, 14, 3, 4, [40, 80, 60]);
+    o.ellipse(20, 6, 1.5, 1.5, [250, 246, 210]);
+    o.rect(15, 4, 2, 16, CREAM);
+    o.rect(8, 12, 16, 1, CREAM);
+  });
+  solid(B, B + 1, B + 2, B + 7, B + 9, B + 10, B + 11, B + 12, B + 13, B + 14, B + 16, B + 17, B + 18, B + 19, B + 20);
+  solid(B + 21, B + 22, B + 23, B + 24, B + 25, B + 26, B + 27, B + 28, B + 29, B + 30, B + 31);
+}
+// --- end stats-spa ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

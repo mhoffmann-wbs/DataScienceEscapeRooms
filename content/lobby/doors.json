@@ -46,7 +46,8 @@
       },
       "order": [
         "stats-fair",
-        "stats-ab"
+        "stats-ab",
+        "stats-spa"
       ]
     },
     {

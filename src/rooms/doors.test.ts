@@ -15,6 +15,10 @@ describe('scenariosAt', () => {
     expect(scenariosAt('neural').map((s) => s.roomId)).toEqual(['nn-post', 'nn-tablets']);
   });
 
+  it('lists the rooms at the statistics door easiest first: The Rigged Fair, The Chocolate Experiment, The Miracle Spa', () => {
+    expect(scenariosAt('statistics').map((s) => s.roomId)).toEqual(['stats-fair', 'stats-ab', 'stats-spa']);
+  });
+
   it('lists the machine learning rooms at their door, easiest first', () => {
     expect(scenariosAt('ml').map((s) => s.roomId ?? s.title.en)).toEqual(['ml-seeds', 'ml-customs', 'ml-auction', 'ml-courier', 'ml-avalanche', 'ml-fraud']);
   });

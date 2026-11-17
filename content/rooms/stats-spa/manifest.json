@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "salt": "b7e3a19c52d84f06",
+  "title": {
+    "en": "The Miracle Spa",
+    "de": "Die Wunderquelle"
+  },
+  "category": "statistics",
+  "difficulty": "advanced",
+  "about": {
+    "tools": [
+      "Python",
+      "pandas",
+      "scipy.stats"
+    ],
+    "practises": {
+      "en": "Knowing when not to believe a correlation: confounding and stratifying, survivorship bias, selection bias and reweighting, regression to the mean and control groups, multiple testing with Bonferroni, difference-in-differences.",
+      "de": "Erkennen, wann man einer Korrelation nicht glauben darf: Confounding und Schichten, Survivorship Bias, Selection Bias und Zurückgewichten, Regression zur Mitte und Kontrollgruppen, multiples Testen mit Bonferroni, Differenz-von-Differenzen."
+    },
+    "story": {
+      "en": "A spa claims its mineral water cures headaches, with studies and letters of thanks on every wall; a consumer magazine's fact-checkers have one night to check every claim before the article goes to print.",
+      "de": "Ein Kurhaus behauptet, sein Mineralwasser heile Kopfschmerzen, mit Studien und Dankesbriefen an jeder Wand; die Faktenprüfer eines Verbrauchermagazins haben eine Nacht, um jede Behauptung zu prüfen, bevor der Artikel in Druck geht."
+    }
+  },
+  "intro": {
+    "en": "Bad Brunnfeld, a spa town in the hills, 10 p.m. For a hundred years the Kurhaus has sold its Elisa spring as a cure for headaches, and its walls are full of proof: a poster in the pump room, letters of thanks in the foyer, a doctor's study, a lab report and the town's own figures.\n\nThe consumer magazine Klartext has written an article, \"Miracle water?\", and it goes to print at 6:00. Editor Mira Sander sends you, her fact-checkers, in for the night: check every claim on these walls against the spa's own records and fill in the fact box. The night porter let you in and locked the door behind you. He'll open it once the fact box has been phoned through to the print shop.\n\nThis room loads Python with pandas and scipy: the first puzzle you open takes a little while.",
+    "de": "Bad Brunnfeld, ein Kurort in den Hügeln, 22 Uhr. Seit hundert Jahren verkauft das Kurhaus seine Elisenquelle als Mittel gegen Kopfschmerzen, und seine Wände hängen voller Beweise: ein Plakat in der Trinkhalle, Dankesbriefe im Foyer, eine Studie des Kurarztes, ein Laborbericht und die Zahlen der Stadt selbst.\n\nDas Verbrauchermagazin Klartext hat einen Artikel geschrieben, „Wunderwasser?“, und um 6:00 geht er in Druck. Redakteurin Mira Sander schickt euch, ihre Faktenprüfer, für die Nacht hinein: Prüft jede Behauptung an diesen Wänden an den eigenen Unterlagen des Kurhauses und füllt den Faktenkasten aus. Der Nachtportier hat euch eingelassen und hinter euch abgeschlossen. Er öffnet erst, wenn der Faktenkasten an die Druckerei durchtelefoniert ist.\n\nDieser Raum lädt Python mit pandas und scipy: Das erste Rätsel, das ihr öffnet, braucht einen Moment."
+  },
+  "packages": [
+    "pandas",
+    "scipy"
+  ],
+  "puzzles": [
+    {
+      "id": "poster",
+      "title": {
+        "en": "The pump room poster",
+        "de": "Das Plakat in der Trinkhalle"
+      },
+      "text": {
+        "en": "A poster on a brass easel beside the fountain: **Drink a litre of Elisa water a day: 40 % fewer headache days!** The pump room counts every cup with tokens, and every guest keeps a headache diary. Is it the water?\n\n`guests` holds every guest of the 2025 season: age, sex, the litres of Elisa water drunk a day, and the headache days during the three-week stay.\n\n1. Do the heavy drinkers (at least 1 litre a day) and the others differ in more than the water? Store the share of guests aged 60 or older among the heavy drinkers as `old_heavy`, and among the others as `old_light`.\n2. Store the difference in mean headache days over all guests, heavy drinkers minus the others, as `pooled_diff`.\n3. Compare like with like: the same difference within each of the spa doctor's age bands, youngest band first, as a list `band_diffs`. Then average them, each band weighted by its number of guests, as `adjusted_diff`.\n4. Is the poster's difference due to something other than the water? `confounded` (`True` or `False`).",
+        "de": "Ein Plakat auf einer Messingstaffelei neben dem Brunnen: **Trinkt einen Liter Elisenwasser am Tag: 40 % weniger Kopfschmerztage!** Die Trinkhalle zählt jeden Becher mit Wertmarken, und jeder Gast führt ein Kopfschmerztagebuch. Liegt es am Wasser?\n\n`guests` enthält jeden Gast der Saison 2025: Alter, Geschlecht, die Liter Elisenwasser pro Tag und die Kopfschmerztage während des dreiwöchigen Aufenthalts.\n\n1. Unterscheiden sich die Viel-Trinker (mindestens 1 Liter am Tag) und die anderen in mehr als dem Wasser? Speichert den Anteil der Gäste ab 60 unter den Viel-Trinkern als `old_heavy` und unter den anderen als `old_light`.\n2. Speichert den Unterschied der mittleren Kopfschmerztage über alle Gäste, Viel-Trinker minus die anderen, als `pooled_diff`.\n3. Vergleicht Gleiches mit Gleichem: denselben Unterschied innerhalb jeder Altersgruppe des Kurarztes, die jüngste zuerst, als Liste `band_diffs`. Mittelt sie dann, jede Gruppe gewichtet mit der Zahl ihrer Gäste, als `adjusted_diff`.\n4. Liegt der Unterschied auf dem Plakat an etwas anderem als dem Wasser? `confounded` (`True` oder `False`)."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import show_scatter\n\nprint(guests.head())\n\nheavy = guests.litres >= 1   # True for guests who drink at least a litre a day\n\nold_heavy = None       # share of guests aged 60+ among the heavy drinkers\nold_light = None       # ... among the others\npooled_diff = None     # mean headache days: heavy drinkers minus the others, all guests\nband_diffs = None      # the same difference within each age band, youngest first\nadjusted_diff = None   # band_diffs averaged, each band weighted by its number of guests\nconfounded = None      # True or False\n\n# show_scatter(guests.age, guests.litres, xlabel=\"age\", ylabel=\"litres a day\")",
+        "de": "import pandas as pd\nfrom helpers import show_scatter\n\nprint(guests.head())\n\nheavy = guests.litres >= 1   # True für Gäste, die mindestens einen Liter am Tag trinken\n\nold_heavy = None       # Anteil der Gäste ab 60 unter den Viel-Trinkern\nold_light = None       # ... unter den anderen\npooled_diff = None     # mittlere Kopfschmerztage: Viel-Trinker minus die anderen, alle Gäste\nband_diffs = None      # derselbe Unterschied in jeder Altersgruppe, die jüngste zuerst\nadjusted_diff = None   # band_diffs gemittelt, jede Gruppe gewichtet mit der Zahl ihrer Gäste\nconfounded = None      # True oder False\n\n# show_scatter(guests.age, guests.litres, xlabel=\"Alter\", ylabel=\"Liter am Tag\")"
+      },
+      "data": "pump_room.py",
+      "check": {
+        "type": "python",
+        "expr": "_poster_check(old_heavy, old_light, pooled_diff, band_diffs, adjusted_diff, confounded)",
+        "hash": "4c69b4363e7aff5f496e0f066febba6d10064dd0f153270bd2c79a6738fc96bb"
+      },
+      "practises": {
+        "en": "Confounding: a third variable behind both the treatment and the outcome, stratifying with pd.cut and groupby, a weighted average of the differences within groups",
+        "de": "Confounding: eine dritte Größe hinter Behandlung und Ergebnis, Schichten mit pd.cut und groupby, ein gewichteter Mittelwert der Unterschiede innerhalb der Gruppen"
+      },
+      "clues": [
+        "doctor-chart"
+      ],
+      "hints": [
+        {
+          "en": "The spa doctor's intake chart hangs on the pump room wall, near the fountain: it has the age bands. `guests[heavy]` and `guests[~heavy]` split the guests, and `(guests.age >= 60)[heavy].mean()` is a share.",
+          "de": "Die Aufnahmetafel des Kurarztes hängt an der Wand der Trinkhalle, nahe beim Brunnen: Auf ihr stehen die Altersgruppen. `guests[heavy]` und `guests[~heavy]` teilen die Gäste auf, und `(guests.age >= 60)[heavy].mean()` ist ein Anteil."
+        },
+        {
+          "en": "`bands = pd.cut(guests.age, [0, 39, 59, 120])` sorts the ages into bands (each band includes its right edge). `guests.groupby([bands, heavy], observed=True).headache_days.mean().unstack()` gives one row per band and one column per group; subtract the columns.",
+          "de": "`bands = pd.cut(guests.age, [0, 39, 59, 120])` sortiert die Alter in Gruppen (jede Gruppe schließt ihren rechten Rand ein). `guests.groupby([bands, heavy], observed=True).headache_days.mean().unstack()` gibt eine Zeile pro Gruppe und eine Spalte pro Trinkgruppe; zieht die Spalten voneinander ab."
+        },
+        {
+          "en": "`d = table[True] - table[False]`, `band_diffs = list(d)`, `sizes = bands.value_counts().sort_index()`, `adjusted_diff = (d * sizes).sum() / sizes.sum()`: about −0.09 days instead of −2.17. So `confounded = True`.",
+          "de": "`d = table[True] - table[False]`, `band_diffs = list(d)`, `sizes = bands.value_counts().sort_index()`, `adjusted_diff = (d * sizes).sum() / sizes.sum()`: etwa −0,09 Tage statt −2,17. Also `confounded = True`."
+        }
+      ],
+      "reveal": {
+        "en": "**71** in 100 heavy drinkers are 60 or older, against 9 in 100 of the others. Over all guests the heavy drinkers had 3.3 headache days and the others 5.4: the poster's 40 %. But within each age band the difference shrinks to between 0.04 and 0.15 days, 0.09 on average, far less than a day in three weeks. Older guests drink more because the doctor prescribes it, and they have fewer headaches because migraines fade with age. Age is the confounder, and the water gets the credit.",
+        "de": "**71** von 100 Viel-Trinkern sind 60 oder älter, gegenüber 9 von 100 bei den anderen. Über alle Gäste hatten die Viel-Trinker 3,3 Kopfschmerztage und die anderen 5,4: die 40 % des Plakats. Aber innerhalb jeder Altersgruppe schrumpft der Unterschied auf 0,04 bis 0,15 Tage, im Mittel 0,09, weit weniger als ein Tag in drei Wochen. Ältere Gäste trinken mehr, weil der Arzt es verordnet, und sie haben weniger Kopfschmerzen, weil Migräne mit dem Alter nachlässt. Das Alter ist der Confounder, und das Wasser bekommt den Ruhm."
+      }
+    },
+    {
+      "id": "wall",
+      "title": {
+        "en": "The wall of thanks",
+        "de": "Die Dankeswand"
+      },
+      "text": {
+        "en": "The foyer's long wall is covered in framed letters of thanks (\"I came with migraines and left a new person!\"), and below them hangs a brass plaque: **92 % of our guests leave us feeling better.** At the front desk every departing guest ticks a box on a card: \"I feel better than when I arrived.\" Who made it onto this wall, and who didn't?\n\n`stays` holds every guest who checked in during the 2025 season: the check-in and check-out dates and what they ticked on the departure card.\n\n1. Reproduce the plaque: find the guests among whom exactly the plaque's share felt better, and store that share as `plaque_share`.\n2. Store the share among everyone who checked in as `true_share`.\n3. Store how many guests left before a full cure was over as `left_early`.",
+        "de": "Die lange Wand im Foyer hängt voller gerahmter Dankesbriefe („Ich kam mit Migräne und ging als neuer Mensch!“), und darunter hängt eine Messingtafel: **92 % unserer Gäste verlassen uns mit besserem Befinden.** An der Rezeption kreuzt jeder abreisende Gast auf einer Karte an: „Ich fühle mich besser als bei meiner Ankunft.“ Wer hat es an diese Wand geschafft, und wer nicht?\n\n`stays` enthält jeden Gast, der in der Saison 2025 eingecheckt hat: An- und Abreisedatum und was er auf der Abreisekarte angekreuzt hat.\n\n1. Bildet die Tafel nach: Findet die Gäste, unter denen sich genau der Anteil der Tafel besser fühlte, und speichert diesen Anteil als `plaque_share`.\n2. Speichert den Anteil unter allen, die eingecheckt haben, als `true_share`.\n3. Speichert, wie viele Gäste abgereist sind, bevor eine volle Kur vorbei war, als `left_early`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nprint(stays.head())\n\nplaque_share = None   # the plaque's 92 %, reproduced\ntrue_share = None     # the share among everyone who checked in\nleft_early = None     # guests who left before a full cure was over",
+        "de": "import pandas as pd\n\nprint(stays.head())\n\nplaque_share = None   # die 92 % der Tafel, nachgerechnet\ntrue_share = None     # der Anteil unter allen, die eingecheckt haben\nleft_early = None     # Gäste, die vor dem Ende einer vollen Kur abgereist sind"
+      },
+      "data": "guestbook.py",
+      "check": {
+        "type": "python",
+        "expr": "_wall_check(plaque_share, true_share, left_early)",
+        "hash": "a0c8b2982fbdd89bb4aa4c949c3240f928dd84f0f962e8f7164a86c83252ae46"
+      },
+      "practises": {
+        "en": "Survivorship bias: a share counted only among those who stayed to the end, durations from dates with pd.to_datetime and .dt.days",
+        "de": "Survivorship Bias: ein Anteil, der nur unter denen gezählt wird, die bis zum Ende geblieben sind, Dauern aus Datumsangaben mit pd.to_datetime und .dt.days"
+      },
+      "clues": [
+        "cure-card"
+      ],
+      "hints": [
+        {
+          "en": "The cure card framed in the foyer says how long a full cure is. The dates are text: `pd.to_datetime(stays.check_in)` turns them into dates, subtracting two date columns gives durations, and `.dt.days` turns those into nights.",
+          "de": "Die gerahmte Kurkarte im Foyer sagt, wie lang eine volle Kur ist. Die Daten sind Text: `pd.to_datetime(stays.check_in)` macht Datumswerte daraus, die Differenz zweier Datumsspalten gibt Dauern, und `.dt.days` macht Nächte daraus."
+        },
+        {
+          "en": "`nights = (pd.to_datetime(stays.check_out) - pd.to_datetime(stays.check_in)).dt.days`, `full = nights >= 21`, `better = stays.better == \"yes\"`. The `.mean()` of a True/False mask is a share.",
+          "de": "`nights = (pd.to_datetime(stays.check_out) - pd.to_datetime(stays.check_in)).dt.days`, `full = nights >= 21`, `better = stays.better == \"yes\"`. Der `.mean()` einer True/False-Maske ist ein Anteil."
+        },
+        {
+          "en": "`plaque_share = better[full].mean()` (0.92), `true_share = better.mean()` (0.64), `left_early = int((~full).sum())` (179).",
+          "de": "`plaque_share = better[full].mean()` (0,92), `true_share = better.mean()` (0,64), `left_early = int((~full).sum())` (179)."
+        }
+      ],
+      "reveal": {
+        "en": "The plaque only counts the guests who stayed the full 21 nights, and 92 % of them felt better. But **179** of the 520 guests left early, and only 1 in 10 of them felt better: most left because the cure wasn't helping. None of them wrote a letter for the wall. Of everyone who checked in, **64** in 100 left feeling better. That's survivorship bias: the wall only shows those who made it to the end.",
+        "de": "Die Tafel zählt nur die Gäste, die die vollen 21 Nächte geblieben sind, und 92 % von ihnen fühlten sich besser. Aber **179** der 520 Gäste sind früher abgereist, und nur 1 von 10 von ihnen fühlte sich besser: Die meisten gingen, weil die Kur nicht half. Keiner von ihnen hat einen Brief für die Wand geschrieben. Von allen, die eingecheckt haben, fühlten sich **64** von 100 bei der Abreise besser. Das ist Survivorship Bias: Die Wand zeigt nur die, die bis zum Ende durchgehalten haben."
+      }
+    },
+    {
+      "id": "survey",
+      "title": {
+        "en": "The director's filing cabinet",
+        "de": "Der Aktenschrank des Direktors"
+      },
+      "text": {
+        "en": "Director Wendel's filing cabinet holds the spa's follow-up survey and the brochure built on it: **Six months later, 3 in 4 of our guests have fewer headaches.** Six months after their stay, the spa mailed the survey to every guest of 2025. Does the brochure speak for every guest?\n\n`stays` is the front desk's list of every guest, with their departure card; `replies` holds one row per guest who sent the survey back.\n\n1. Reproduce the brochure's share as `brochure_share`.\n2. Who answered? Store the share of guests who sent the survey back among those who ticked \"better\" on their departure card as `rate_better`, and among those who didn't as `rate_not_better`.\n3. Assume that within each group of the departure card, the guests who answered are like those who didn't. Estimate the share of all guests with fewer headaches as `corrected_share`.",
+        "de": "Im Aktenschrank von Direktor Wendel liegen die Nachbefragung des Kurhauses und die Broschüre, die darauf aufbaut: **Sechs Monate später haben 3 von 4 unserer Gäste weniger Kopfschmerzen.** Sechs Monate nach ihrem Aufenthalt hat das Kurhaus jedem Gast von 2025 den Fragebogen geschickt. Spricht die Broschüre für alle Gäste?\n\n`stays` ist die Gästeliste der Rezeption, mit der Abreisekarte jedes Gastes; `replies` enthält eine Zeile pro Gast, der den Fragebogen zurückgeschickt hat.\n\n1. Rechnet den Anteil der Broschüre nach: `brochure_share`.\n2. Wer hat geantwortet? Speichert den Anteil der Gäste, die den Fragebogen zurückgeschickt haben, unter denen, die auf der Abreisekarte „besser“ angekreuzt haben, als `rate_better`, und unter den anderen als `rate_not_better`.\n3. Nehmt an, dass innerhalb jeder Gruppe der Abreisekarte die Gäste, die geantwortet haben, so sind wie die, die es nicht taten. Schätzt den Anteil aller Gäste mit weniger Kopfschmerzen als `corrected_share`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\n\nprint(replies.head())\n\nbrochure_share = None    # the brochure's 3 in 4\nrate_better = None       # share who answered, among guests who felt better at departure\nrate_not_better = None   # ... among those who didn't\ncorrected_share = None   # estimated share of all guests with fewer headaches",
+        "de": "import pandas as pd\n\nprint(replies.head())\n\nbrochure_share = None    # die 3 von 4 der Broschüre\nrate_better = None       # Anteil, der geantwortet hat, unter Gästen, die sich bei der Abreise besser fühlten\nrate_not_better = None   # ... unter den anderen\ncorrected_share = None   # geschätzter Anteil aller Gäste mit weniger Kopfschmerzen"
+      },
+      "data": "guestbook.py",
+      "check": {
+        "type": "python",
+        "expr": "_survey_check(brochure_share, rate_better, rate_not_better, corrected_share)",
+        "hash": "637377689785f88b4d7294e4e8afc0e5b1eb4b8df540d7e97cd4cfe63638f804"
+      },
+      "practises": {
+        "en": "Selection bias in a survey: response rates that depend on the answer, a left merge with notna, reweighting the replies to the whole population",
+        "de": "Selection Bias in einer Umfrage: Rücklaufquoten, die von der Antwort abhängen, ein Left-Merge mit notna, die Antworten auf die ganze Gästeschaft zurückgewichten"
+      },
+      "clues": [],
+      "uses": [
+        "wall"
+      ],
+      "lock": {
+        "text": {
+          "en": "The filing cabinet has a three-digit combination lock. Taped inside the drawer handle, a note in the secretary's hand: \"Code = how many guests left before their cure was over.\"",
+          "de": "Der Aktenschrank hat ein dreistelliges Zahlenschloss. Innen am Griff klebt ein Zettel in der Handschrift der Sekretärin: „Code = wie viele Gäste abgereist sind, bevor ihre Kur vorbei war.“"
+        },
+        "from": "wall",
+        "mode": "number",
+        "hash": "7fde11d380ddf240091b01203c7841848d6663758c3703ea5d642c90d77e9dec"
+      },
+      "hints": [
+        {
+          "en": "Join the replies to the guest list: `stays.merge(replies, on=\"guest\", how=\"left\")` keeps every guest, and those who didn't answer get NaN in `fewer_headaches`; `.notna()` marks who answered.",
+          "de": "Verbindet die Antworten mit der Gästeliste: `stays.merge(replies, on=\"guest\", how=\"left\")` behält jeden Gast, und wer nicht geantwortet hat, bekommt NaN in `fewer_headaches`; `.notna()` markiert, wer geantwortet hat."
+        },
+        {
+          "en": "`answered = merged.fewer_headaches.notna()`, then `answered[merged.better == \"yes\"].mean()`. For the estimate, take the share of `\"yes\"` among the replies in each departure card group, weighted by that group's share of all guests: `merged.better.value_counts(normalize=True)`.",
+          "de": "`answered = merged.fewer_headaches.notna()`, dann `answered[merged.better == \"yes\"].mean()`. Für die Schätzung nehmt den Anteil von `\"yes\"` unter den Antworten jeder Gruppe der Abreisekarte, gewichtet mit dem Anteil der Gruppe an allen Gästen: `merged.better.value_counts(normalize=True)`."
+        },
+        {
+          "en": "`share = merged[answered].groupby(\"better\").fewer_headaches.apply(lambda s: (s == \"yes\").mean())`, then `corrected_share = (share * merged.better.value_counts(normalize=True)).sum()`: about 0.62 instead of 0.75.",
+          "de": "`share = merged[answered].groupby(\"better\").fewer_headaches.apply(lambda s: (s == \"yes\").mean())`, dann `corrected_share = (share * merged.better.value_counts(normalize=True)).sum()`: etwa 0,62 statt 0,75."
+        }
+      ],
+      "reveal": {
+        "en": "64 in 100 guests who left feeling better sent the survey back, but only 13 in 100 of the others: the happy guests answered, the disappointed ones threw the letter away. Within the two groups, 80 % and 29 % of the replies report fewer headaches. Weighted back to all 520 guests, about **62** in 100 have fewer headaches six months on, not 3 in 4. That's selection bias: whether someone answers depends on the answer. (And without a comparison group, even 62 % says nothing about the water.)",
+        "de": "64 von 100 Gästen, die sich bei der Abreise besser fühlten, haben den Fragebogen zurückgeschickt, aber nur 13 von 100 der anderen: Die Zufriedenen haben geantwortet, die Enttäuschten haben den Brief weggeworfen. Innerhalb der beiden Gruppen melden 80 % und 29 % der Antworten weniger Kopfschmerzen. Auf alle 520 Gäste zurückgewichtet haben sechs Monate später etwa **62** von 100 weniger Kopfschmerzen, nicht 3 von 4. Das ist Selection Bias: Ob jemand antwortet, hängt von der Antwort ab. (Und ohne Vergleichsgruppe sagen auch 62 % nichts über das Wasser.)"
+      }
+    },
+    {
+      "id": "diaries",
+      "title": {
+        "en": "Dr. Albrecht's study",
+        "de": "Dr. Albrechts Studie"
+      },
+      "text": {
+        "en": "A framed study hangs above Dr. Albrecht's cabinet in the bath hall: **Clinically observed: after a cure at Bad Brunnfeld, headache days fall from 8.6 to 5.1 a month (−41 %).** Inside the cabinet are the diaries it was built on. Did the cure do that?\n\n`diaries` holds every guest who booked a cure in 2025: the day the cure was booked to start, then the headache days in a usual month of the year before, in the month they booked, and in the third month after the cure's start.\n\n1. Store the mean of `usual` over the guests who had their cure as `usual`.\n2. Not every booked cure took place. Store the mean drop (booked minus after) of the guests who had their cure as `cure_drop`, and of the guests whose cure was cancelled as `cancelled_drop`.\n3. Store `effect = cure_drop - cancelled_drop`, and as `p_value` the p-value of a two-sample t-test comparing the drops of the two groups.\n4. Does the cure lower headache days? `water_works` (`True` or `False`).",
+        "de": "Über Dr. Albrechts Schrank in der Badehalle hängt eine gerahmte Studie: **Klinisch beobachtet: Nach einer Kur in Bad Brunnfeld fallen die Kopfschmerztage von 8,6 auf 5,1 im Monat (−41 %).** Im Schrank liegen die Tagebücher, auf denen sie beruht. Hat die Kur das bewirkt?\n\n`diaries` enthält jeden Gast, der 2025 eine Kur gebucht hat: den Tag, an dem die Kur beginnen sollte, dann die Kopfschmerztage in einem gewöhnlichen Monat des Vorjahres, im Monat der Buchung und im dritten Monat nach Kurbeginn.\n\n1. Speichert den Mittelwert von `usual` über die Gäste, die ihre Kur hatten, als `usual`.\n2. Nicht jede gebuchte Kur hat stattgefunden. Speichert den mittleren Rückgang (booked minus after) der Gäste, die ihre Kur hatten, als `cure_drop`, und den der Gäste, deren Kur ausfiel, als `cancelled_drop`.\n3. Speichert `effect = cure_drop - cancelled_drop` und als `p_value` den p-Wert eines Zweistichproben-t-Tests, der die Rückgänge der beiden Gruppen vergleicht.\n4. Senkt die Kur die Kopfschmerztage? `water_works` (`True` oder `False`)."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom scipy import stats\n\nprint(diaries.head())\n\nusual = None            # a usual month, for the guests who had their cure\ncure_drop = None        # mean of booked - after, guests who had their cure\ncancelled_drop = None   # the same, guests whose cure was cancelled\neffect = None           # cure_drop - cancelled_drop\np_value = None          # t-test: the drops of the two groups\nwater_works = None      # True or False",
+        "de": "import pandas as pd\nfrom scipy import stats\n\nprint(diaries.head())\n\nusual = None            # ein gewöhnlicher Monat, für die Gäste, die ihre Kur hatten\ncure_drop = None        # Mittelwert von booked - after, Gäste mit Kur\ncancelled_drop = None   # dasselbe, Gäste, deren Kur ausfiel\neffect = None           # cure_drop - cancelled_drop\np_value = None          # t-Test: die Rückgänge der beiden Gruppen\nwater_works = None      # True oder False"
+      },
+      "data": "diaries.py",
+      "check": {
+        "type": "python",
+        "expr": "_diaries_check(usual, cure_drop, cancelled_drop, effect, p_value, water_works)",
+        "hash": "420d695eca34db5a6659e3d5481823129eeb4afb90e6d6a48e533d81a2cf437f"
+      },
+      "practises": {
+        "en": "Regression to the mean: patients enrolled in their worst month, a before/after comparison against a control group that got no treatment, a Welch t-test on the changes",
+        "de": "Regression zur Mitte: Patienten, die in ihrem schlimmsten Monat aufgenommen werden, ein Vorher-nachher-Vergleich gegen eine Kontrollgruppe ohne Behandlung, ein Welch-t-Test auf die Veränderungen"
+      },
+      "clues": [
+        "bath-notice"
+      ],
+      "uses": [
+        "poster"
+      ],
+      "lock": {
+        "text": {
+          "en": "The cabinet has a two-digit dial. Dr. Albrecht's card is tucked into its frame: \"Code = how many in 100 of the poster's heavy drinkers are 60 or older.\"",
+          "de": "Der Schrank hat ein zweistelliges Drehschloss. In seinem Rahmen steckt Dr. Albrechts Karte: „Code = wie viele von 100 Viel-Trinkern des Plakats 60 oder älter sind.“"
+        },
+        "from": "poster",
+        "mode": "number",
+        "hash": "97ce6098e936d94ad77355b0de40954ae123c7f0e560efd972d8c8fdfd0721d8"
+      },
+      "hints": [
+        {
+          "en": "A notice by the bath hall door says which cures never took place. `pd.to_datetime(diaries.cure_start).between(first, last)` marks the dates in a range, both ends included.",
+          "de": "Ein Aushang an der Tür der Badehalle sagt, welche Kuren nie stattgefunden haben. `pd.to_datetime(diaries.cure_start).between(erster, letzter)` markiert die Daten in einem Zeitraum, beide Enden eingeschlossen."
+        },
+        {
+          "en": "Compare the booking month with `usual`: guests book when their headaches are at their worst. The drops are `cure.booked - cure.after`, and `stats.ttest_ind(drops_a, drops_b, equal_var=False).pvalue` compares them.",
+          "de": "Vergleicht den Buchungsmonat mit `usual`: Gäste buchen, wenn ihre Kopfschmerzen am schlimmsten sind. Die Rückgänge sind `cure.booked - cure.after`, und `stats.ttest_ind(drops_a, drops_b, equal_var=False).pvalue` vergleicht sie."
+        },
+        {
+          "en": "`cancelled = pd.to_datetime(diaries.cure_start).between(\"2025-02-03\", \"2025-03-30\")`. Then `cure_drop` ≈ 3.56, `cancelled_drop` ≈ 3.53, `effect` ≈ 0.03, p ≈ 0.94, and `water_works = False`.",
+          "de": "`cancelled = pd.to_datetime(diaries.cure_start).between(\"2025-02-03\", \"2025-03-30\")`. Dann `cure_drop` ≈ 3,56, `cancelled_drop` ≈ 3,53, `effect` ≈ 0,03, p ≈ 0,94 und `water_works = False`."
+        }
+      ],
+      "reveal": {
+        "en": "Guests book a cure in their worst month: 8.6 headache days, where a usual month brings them 4.6. Three months later they're back near their usual level, cure or no cure. The 64 guests whose cure was cancelled by the burst pipe went from 8.4 to 4.9 headache days, down **42 %**, without a single glass of Elisa water. The two groups' drops differ by 0.03 days (p = 0.94). That's regression to the mean: an extreme month is followed by a more ordinary one, whatever you do in between, and only a control group shows it.",
+        "de": "Gäste buchen eine Kur in ihrem schlimmsten Monat: 8,6 Kopfschmerztage, wo ein gewöhnlicher Monat ihnen 4,6 bringt. Drei Monate später sind sie wieder nahe bei ihrem gewöhnlichen Wert, mit oder ohne Kur. Die 64 Gäste, deren Kur wegen des Rohrbruchs ausfiel, gingen von 8,4 auf 4,9 Kopfschmerztage zurück, um **42 %**, ohne ein einziges Glas Elisenwasser. Die Rückgänge der beiden Gruppen unterscheiden sich um 0,03 Tage (p = 0,94). Das ist Regression zur Mitte: Auf einen extremen Monat folgt ein gewöhnlicherer, egal was man dazwischen tut, und nur eine Kontrollgruppe zeigt das."
+      }
+    },
+    {
+      "id": "lab",
+      "title": {
+        "en": "The spa's laboratory",
+        "de": "Das Labor des Kurhauses"
+      },
+      "text": {
+        "en": "On the lab bench lies a glossy leaflet: **Clinically proven: Elisa water relieves headaches (p = 0.037)!** The study behind it was done properly: 120 guests drew lots to drink Elisa water or plain tap water for three weeks, from identical bottles, and rated 20 complaints at the end. Headache is one of the 20. Could the leaflet's result be luck?\n\n`study` holds one row per guest: the water they drank, then a rating from 0 (none) to 10 (very bad) for each complaint.\n\n1. For each complaint, compare the Elisa group with the tap water group, and store the 20 p-values in `p_values`, keyed by complaint (a dict or a Series).\n2. Store how many of them look significant at the study's registered level as `n_raw`.\n3. Correct for running 20 tests (Bonferroni): store the level each single test must beat as `alpha_corrected`, and how many p-values are below it as `n_corrected`.\n4. Store the headache p-value after the correction (multiplied by the number of tests, at most 1) as `headache_adjusted`.",
+        "de": "Auf der Laborbank liegt ein Hochglanz-Faltblatt: **Klinisch bewiesen: Elisenwasser lindert Kopfschmerzen (p = 0,037)!** Die Studie dahinter war sauber gemacht: 120 Gäste haben gelost, ob sie drei Wochen lang Elisenwasser oder einfaches Leitungswasser trinken, aus identischen Flaschen, und am Ende 20 Beschwerden bewertet. Kopfschmerz ist eine der 20. Kann das Ergebnis des Faltblatts Zufall sein?\n\n`study` enthält eine Zeile pro Gast: das Wasser, das er getrunken hat, dann eine Bewertung von 0 (keine) bis 10 (sehr schlimm) für jede Beschwerde.\n\n1. Vergleicht für jede Beschwerde die Elisen-Gruppe mit der Leitungswasser-Gruppe und speichert die 20 p-Werte in `p_values`, mit der Beschwerde als Schlüssel (ein dict oder eine Series).\n2. Speichert, wie viele davon beim registrierten Niveau der Studie signifikant aussehen, als `n_raw`.\n3. Korrigiert dafür, dass 20 Tests gelaufen sind (Bonferroni): Speichert das Niveau, das jeder einzelne Test unterbieten muss, als `alpha_corrected` und wie viele p-Werte darunter liegen als `n_corrected`.\n4. Speichert den p-Wert für Kopfschmerz nach der Korrektur (mal die Zahl der Tests, höchstens 1) als `headache_adjusted`."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "from scipy import stats\n\nprint(study.head())\ncomplaints = list(study.columns[2:])   # the 20 complaints\n\np_values = None           # one p-value per complaint\nn_raw = None              # how many look significant at the registered level\nalpha_corrected = None    # the level each single test must beat after the correction\nn_corrected = None        # how many p-values are below it\nheadache_adjusted = None  # the headache p-value, corrected",
+        "de": "from scipy import stats\n\nprint(study.head())\ncomplaints = list(study.columns[2:])   # die 20 Beschwerden\n\np_values = None           # ein p-Wert pro Beschwerde\nn_raw = None              # wie viele beim registrierten Niveau signifikant aussehen\nalpha_corrected = None    # das Niveau, das jeder einzelne Test nach der Korrektur unterbieten muss\nn_corrected = None        # wie viele p-Werte darunter liegen\nheadache_adjusted = None  # der p-Wert für Kopfschmerz, korrigiert"
+      },
+      "data": "lab.py",
+      "check": {
+        "type": "python",
+        "expr": "_lab_check(p_values, n_raw, alpha_corrected, n_corrected, headache_adjusted)",
+        "hash": "cf3b6d4e8b7614c0b001957a9c7e043a0fe93d61a86e9b00ee69e672a6d10015"
+      },
+      "practises": {
+        "en": "Multiple testing and p-hacking: twenty t-tests in a loop, how many false alarms to expect, the Bonferroni correction and adjusted p-values",
+        "de": "Multiples Testen und p-Hacking: zwanzig t-Tests in einer Schleife, wie viele Fehlalarme zu erwarten sind, die Bonferroni-Korrektur und adjustierte p-Werte"
+      },
+      "clues": [
+        "registration"
+      ],
+      "hints": [
+        {
+          "en": "The study's registration is framed on the lab wall: it sets the significance level for the study as a whole and the test. A loop or a dict comprehension runs one t-test per column: `stats.ttest_ind(elisa[c], tap[c], equal_var=False).pvalue`.",
+          "de": "Die Registrierung der Studie hängt gerahmt an der Laborwand: Sie legt das Signifikanzniveau für die ganze Studie und den Test fest. Eine Schleife oder eine dict-Comprehension macht einen t-Test pro Spalte: `stats.ttest_ind(elisa[c], tap[c], equal_var=False).pvalue`."
+        },
+        {
+          "en": "With 20 tests at 0.05 each, about one of them looks significant by chance even when nothing works. Bonferroni tests each one at α divided by the number of tests.",
+          "de": "Bei 20 Tests zu je 0,05 sieht etwa einer zufällig signifikant aus, auch wenn nichts wirkt. Bonferroni testet jeden einzelnen bei α geteilt durch die Zahl der Tests."
+        },
+        {
+          "en": "`p_values = {c: stats.ttest_ind(elisa[c], tap[c], equal_var=False).pvalue for c in complaints}`, `n_raw = sum(p < 0.05 for p in p_values.values())` (3), `alpha_corrected = 0.05 / 20`, `n_corrected` is 0, and `headache_adjusted = min(1, p_values[\"headache\"] * 20)` (0.73).",
+          "de": "`p_values = {c: stats.ttest_ind(elisa[c], tap[c], equal_var=False).pvalue for c in complaints}`, `n_raw = sum(p < 0.05 for p in p_values.values())` (3), `alpha_corrected = 0.05 / 20`, `n_corrected` ist 0, und `headache_adjusted = min(1, p_values[\"headache\"] * 20)` (0,73)."
+        }
+      ],
+      "reveal": {
+        "en": "Three complaints look significant at 0.05: muscle cramps (p = 0.019), headache (0.037) and fatigue (0.047). With 20 tests, one or two such results are expected by chance alone. The question the study registered, back pain, got p = 0.40. After the correction every single test must beat 0.0025, and none does: the headache result's corrected p-value is **0.73**. The leaflet picked the best-looking of twenty draws.",
+        "de": "Drei Beschwerden sehen bei 0,05 signifikant aus: Muskelkrämpfe (p = 0,019), Kopfschmerz (0,037) und Müdigkeit (0,047). Bei 20 Tests sind ein oder zwei solche Ergebnisse allein durch Zufall zu erwarten. Die Frage, die die Studie registriert hatte, Rückenschmerzen, bekam p = 0,40. Nach der Korrektur muss jeder einzelne Test 0,0025 unterbieten, und keiner schafft es: Der korrigierte p-Wert für Kopfschmerz ist **0,73**. Das Faltblatt hat die schönste von zwanzig Ziehungen ausgesucht."
+      }
+    },
+    {
+      "id": "towns",
+      "title": {
+        "en": "The spa administration",
+        "de": "Die Kurverwaltung"
+      },
+      "text": {
+        "en": "The spa administration's office. On the wall hangs the director's proudest chart: **Since Elisa water flows from Brunnfeld's taps, the town buys 30 % fewer headache tablets!** The file below it holds the pharmacies' monthly sales for Brunnfeld and for Talheim, the next town down the valley. Was it the water?\n\n`sales` holds the packs of headache tablets sold per month per 1,000 residents, by town, from July 2022 to June 2025.\n\n1. For each town, store the change of the mean monthly packs from the twelve months before the switch to the twelve months from it, in percent: `brunnfeld_change` and `talheim_change`.\n2. Store the difference in differences, Brunnfeld's change minus Talheim's change in packs per 1,000 residents a month, as `did`.\n3. Did the water lower Brunnfeld's sales? `water_works` (`True` or `False`).",
+        "de": "Das Büro der Kurverwaltung. An der Wand hängt das Diagramm, auf das der Direktor am stolzesten ist: **Seit Elisenwasser aus Brunnfelds Hähnen fließt, kauft die Stadt 30 % weniger Kopfschmerztabletten!** In der Akte darunter stehen die monatlichen Verkäufe der Apotheken von Brunnfeld und von Talheim, dem nächsten Ort talabwärts. War es das Wasser?\n\n`sales` enthält die verkauften Packungen Kopfschmerztabletten pro Monat und 1.000 Einwohner, nach Ort, von Juli 2022 bis Juni 2025.\n\n1. Speichert für jeden Ort die Änderung der mittleren Packungen pro Monat von den zwölf Monaten vor der Umstellung zu den zwölf Monaten ab ihr, in Prozent: `brunnfeld_change` und `talheim_change`.\n2. Speichert die Differenz der Differenzen, Brunnfelds Änderung minus die Änderung in Talheim in Packungen pro 1.000 Einwohner und Monat, als `did`.\n3. Hat das Wasser Brunnfelds Verkäufe gesenkt? `water_works` (`True` oder `False`)."
+      },
+      "workspace": "python",
+      "starter": {
+        "en": "import pandas as pd\nfrom helpers import show_plot\n\nprint(sales.head())\n\nbrunnfeld_change = None   # percent change of the monthly mean, Brunnfeld\ntalheim_change = None     # the same for Talheim\ndid = None                # difference in differences, packs per 1,000 a month\nwater_works = None        # True or False\n\n# by_town = sales.pivot(index=\"month\", columns=\"town\", values=\"packs\")\n# show_plot(by_town[\"Brunnfeld\"], by_town[\"Talheim\"], labels=[\"Brunnfeld\", \"Talheim\"])",
+        "de": "import pandas as pd\nfrom helpers import show_plot\n\nprint(sales.head())\n\nbrunnfeld_change = None   # prozentuale Änderung des Monatsmittels, Brunnfeld\ntalheim_change = None     # dasselbe für Talheim\ndid = None                # Differenz der Differenzen, Packungen pro 1.000 und Monat\nwater_works = None        # True oder False\n\n# by_town = sales.pivot(index=\"month\", columns=\"town\", values=\"packs\")\n# show_plot(by_town[\"Brunnfeld\"], by_town[\"Talheim\"], labels=[\"Brunnfeld\", \"Talheim\"])"
+      },
+      "data": "pharmacies.py",
+      "check": {
+        "type": "python",
+        "expr": "_towns_check(brunnfeld_change, talheim_change, did, water_works)",
+        "hash": "ff3b097c22f1b64e89d04031b486913784be63ba5d820c775edc5751f5d98947"
+      },
+      "practises": {
+        "en": "Difference-in-differences: a before/after change measured against a comparison town without the treatment, parallel trends checked on a chart, groupby and unstack",
+        "de": "Differenz-von-Differenzen: eine Vorher-nachher-Änderung gemessen an einem Vergleichsort ohne Behandlung, parallele Trends im Diagramm geprüft, groupby und unstack"
+      },
+      "clues": [
+        "clipping"
+      ],
+      "uses": [
+        "lab"
+      ],
+      "lock": {
+        "text": {
+          "en": "The file is in a cabinet with a two-digit lock. Pencilled on its frame: \"Code = the lab's headache p-value once corrected for all its tests, in hundredths.\"",
+          "de": "Die Akte liegt in einem Schrank mit zweistelligem Schloss. Mit Bleistift auf den Rahmen geschrieben: „Code = der p-Wert des Labors für Kopfschmerz, korrigiert für alle seine Tests, in Hundertsteln.“"
+        },
+        "from": "lab",
+        "mode": "number",
+        "hash": "bf9b8829ebbd719caebfadde51cc5721f25fb7b12f93bdea2278a9e27b43fae1"
+      },
+      "hints": [
+        {
+          "en": "A newspaper clipping on the office wall says when the water was switched. The months are text like `\"2024-07\"`, and such strings compare in date order: `sales.month >= \"2024-07\"`.",
+          "de": "Ein Zeitungsausschnitt an der Bürowand sagt, wann das Wasser umgestellt wurde. Die Monate sind Text wie `\"2024-07\"`, und solche Texte vergleichen sich in Datumsreihenfolge: `sales.month >= \"2024-07\"`."
+        },
+        {
+          "en": "Keep the 24 months around the switch, mark each one as before or after, and `groupby([\"town\", \"period\"]).packs.mean().unstack()`. The percent change is `(after / before - 1) * 100`; the difference in differences subtracts Talheim's change in packs from Brunnfeld's.",
+          "de": "Behaltet die 24 Monate um die Umstellung, markiert jeden als vorher oder nachher und rechnet `groupby([\"town\", \"period\"]).packs.mean().unstack()`. Die prozentuale Änderung ist `(after / before - 1) * 100`; die Differenz der Differenzen zieht Talheims Änderung in Packungen von der Brunnfelds ab."
+        },
+        {
+          "en": "Brunnfeld −30.0 %, Talheim −31.1 %, and `did` ≈ +0.2 packs. Both towns fell together, so `water_works = False`.",
+          "de": "Brunnfeld −30,0 %, Talheim −31,1 % und `did` ≈ +0,2 Packungen. Beide Orte sind gemeinsam gefallen, also `water_works = False`."
+        }
+      ],
+      "reveal": {
+        "en": "Brunnfeld's sales fell from 102.7 to 71.9 packs a month, by 30 %, just as the chart says. But Talheim, which never got a drop of Elisa water, fell from 99.9 to 68.8, by **31 %**. Something changed in the whole valley that summer. The difference in differences is +0.2 packs a month: the water made no difference. Before the switch both towns rose and fell together month by month, so Talheim is a fair stand-in for what Brunnfeld would have done without the water.",
+        "de": "Brunnfelds Verkäufe fielen von 102,7 auf 71,9 Packungen im Monat, um 30 %, genau wie das Diagramm sagt. Aber Talheim, das nie einen Tropfen Elisenwasser bekam, fiel von 99,9 auf 68,8, um **31 %**. In jenem Sommer hat sich im ganzen Tal etwas geändert. Die Differenz der Differenzen ist +0,2 Packungen im Monat: Das Wasser hat keinen Unterschied gemacht. Vor der Umstellung stiegen und fielen beide Orte Monat für Monat gemeinsam, Talheim ist also ein fairer Ersatz dafür, was Brunnfeld ohne das Wasser getan hätte."
+      }
+    },
+    {
+      "id": "press",
+      "title": {
+        "en": "The night porter's telephone",
+        "de": "Das Telefon des Nachtportiers"
+      },
+      "text": {
+        "en": "The night porter's desk by the exit, with a black telephone that rings straight through to the print shop. The typesetter is waiting for the fact box: four numbers, in the fact box's order, separated by spaces. Once they're through, the porter unlocks the door.",
+        "de": "Der Tisch des Nachtportiers am Ausgang, mit einem schwarzen Telefon, das direkt in der Druckerei klingelt. Der Setzer wartet auf den Faktenkasten: vier Zahlen, in der Reihenfolge des Faktenkastens, durch Leerzeichen getrennt. Sobald sie durch sind, schließt der Portier die Tür auf."
+      },
+      "workspace": "none",
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "58a29ccbfd79b40549a0244bf7abd742710fe2cf62bb1be79d4454da5ba81691"
+      },
+      "practises": {
+        "en": "Putting the night's checks together: the honest numbers behind four of the spa's claims",
+        "de": "Die Prüfungen der Nacht zusammenführen: die ehrlichen Zahlen hinter vier Behauptungen des Kurhauses"
+      },
+      "clues": [
+        "fact-box"
+      ],
+      "uses": [
+        "wall",
+        "survey",
+        "diaries",
+        "towns"
+      ],
+      "final": true,
+      "hints": [
+        {
+          "en": "Mira's draft of the fact box lies on the writing desk in the spa administration's office. Each line's number is in bold in the result of one of your checks.",
+          "de": "Miras Entwurf des Faktenkastens liegt auf dem Schreibtisch im Büro der Kurverwaltung. Die Zahl jeder Zeile steht fett im Ergebnis einer eurer Prüfungen."
+        },
+        {
+          "en": "Line 1 comes from the wall of thanks, line 2 from the director's filing cabinet, line 3 from Dr. Albrecht's study and line 4 from the spa administration.",
+          "de": "Zeile 1 kommt von der Dankeswand, Zeile 2 aus dem Aktenschrank des Direktors, Zeile 3 aus Dr. Albrechts Studie und Zeile 4 aus der Kurverwaltung."
+        },
+        {
+          "en": "`64 62 42 31`",
+          "de": "`64 62 42 31`"
+        }
+      ],
+      "reveal": {
+        "en": "The typesetter reads the numbers back, and the porter's keys rattle in the door. At 6:00 the presses roll: **Miracle water? Not one claim on the Kurhaus walls survives a fair comparison.** The poster compared old guests with young ones, the wall of thanks left out everyone who gave up, the brochure listened only to the happy, the doctor measured guests at their worst, the lab picked one test out of twenty, and the town forgot to look next door. The water is pleasant to drink. It's just water.",
+        "de": "Der Setzer liest die Zahlen zurück, und die Schlüssel des Portiers klappern in der Tür. Um 6:00 laufen die Druckmaschinen: **Wunderwasser? Keine Behauptung an den Wänden des Kurhauses übersteht einen fairen Vergleich.** Das Plakat hat alte mit jungen Gästen verglichen, die Dankeswand hat alle weggelassen, die aufgegeben haben, die Broschüre hat nur den Zufriedenen zugehört, der Arzt hat Gäste in ihrem schlimmsten Monat gemessen, das Labor hat einen Test aus zwanzig ausgesucht, und die Stadt hat vergessen, zum Nachbarn zu schauen. Das Wasser schmeckt angenehm. Es ist einfach Wasser."
+      }
+    }
+  ],
+  "clues": [
+    {
+      "id": "doctor-chart",
+      "title": {
+        "en": "The spa doctor's intake chart",
+        "de": "Die Aufnahmetafel des Kurarztes"
+      },
+      "text": {
+        "en": "A yellowed chart in a gilt frame, signed **Dr. H. Albrecht, spa physician**:\n\n**INTAKE · Every guest is assigned an age band**\nunder 40 · 40 to 59 · 60 and over\n\nDrinking cure: from 60 on, 1.5 litres of Elisa water a day, prescribed with every cure.",
+        "de": "Eine vergilbte Tafel in einem Goldrahmen, unterschrieben **Dr. H. Albrecht, Kurarzt**:\n\n**AUFNAHME · Jeder Gast wird einer Altersgruppe zugeordnet**\nunter 40 · 40 bis 59 · 60 und älter\n\nTrinkkur: ab 60 täglich 1,5 Liter Elisenwasser, verordnet mit jeder Kur."
+      }
+    },
+    {
+      "id": "cure-card",
+      "title": {
+        "en": "The cure card",
+        "de": "Die Kurkarte"
+      },
+      "text": {
+        "en": "A card in gold script, framed beside the front desk:\n\n**THE ELISA CURE**\n21 nights of rest, baths and the drinking cure. Only the full cure brings the full effect.\n\nEvery guest who completes the cure receives the Brunnfeld diploma.",
+        "de": "Eine Karte in goldener Schrift, gerahmt neben der Rezeption:\n\n**DIE ELISEN-KUR**\n21 Nächte Ruhe, Bäder und Trinkkur. Nur die volle Kur bringt die volle Wirkung.\n\nJeder Gast, der die Kur vollendet, erhält das Brunnfelder Diplom."
+      }
+    },
+    {
+      "id": "bath-notice",
+      "title": {
+        "en": "The notice by the bath hall door",
+        "de": "Der Aushang an der Badehallentür"
+      },
+      "text": {
+        "en": "A typed notice behind glass:\n\n**NOTICE**\nAfter a burst pipe, the bath hall and the treatment rooms stay closed from **3 February to 30 March 2025**. All cures booked to start in that time are cancelled and moved to the autumn. Guests are kindly asked to keep their headache diaries as usual.\n\n— The management",
+        "de": "Ein getippter Aushang hinter Glas:\n\n**BEKANNTMACHUNG**\nNach einem Rohrbruch bleiben die Badehalle und die Behandlungsräume vom **3. Februar bis zum 30. März 2025** geschlossen. Alle Kuren, die in dieser Zeit beginnen sollten, fallen aus und werden in den Herbst verschoben. Die Gäste werden gebeten, ihre Kopfschmerztagebücher wie gewohnt weiterzuführen.\n\n— Die Kurverwaltung"
+      }
+    },
+    {
+      "id": "registration",
+      "title": {
+        "en": "The study registration",
+        "de": "Die Studienregistrierung"
+      },
+      "text": {
+        "en": "A certificate of the regional medical board, framed on the lab wall:\n\n**STUDY REGISTRATION No. 2025-114 · Kurhaus Bad Brunnfeld**\nQuestion: does Elisa water relieve complaints? Main outcome: back pain. Also rated: 19 further complaints.\nAnalysis: every complaint compared between the two groups with Welch's t-test, two-sided.\nSignificance level for the study as a whole: **α = 0.05**.",
+        "de": "Eine Urkunde der Landesärztekammer, gerahmt an der Laborwand:\n\n**STUDIENREGISTRIERUNG Nr. 2025-114 · Kurhaus Bad Brunnfeld**\nFrage: Lindert Elisenwasser Beschwerden? Hauptzielgröße: Rückenschmerzen. Außerdem bewertet: 19 weitere Beschwerden.\nAuswertung: jede Beschwerde zwischen den beiden Gruppen mit dem Welch-t-Test verglichen, zweiseitig.\nSignifikanzniveau für die Studie als Ganzes: **α = 0,05**."
+      }
+    },
+    {
+      "id": "clipping",
+      "title": {
+        "en": "The newspaper clipping",
+        "de": "Der Zeitungsausschnitt"
+      },
+      "text": {
+        "en": "A yellowed clipping from the *Brunnfelder Bote*, pinned to the office wall:\n\n**Elisa water for everyone!** From **1 July 2024** the Elisa spring feeds every tap in Brunnfeld. \"Ours will be the healthiest town in the valley,\" says Director Wendel. Talheim, four kilometres downstream, stays on its reservoir.",
+        "de": "Ein vergilbter Ausschnitt aus dem *Brunnfelder Boten*, an die Bürowand gepinnt:\n\n**Elisenwasser für alle!** Ab dem **1. Juli 2024** speist die Elisenquelle jeden Wasserhahn in Brunnfeld. „Wir werden der gesündeste Ort im Tal“, sagt Direktor Wendel. Talheim, vier Kilometer flussabwärts, bleibt bei seinem Stausee."
+      }
+    },
+    {
+      "id": "fact-box",
+      "title": {
+        "en": "Mira's fact box",
+        "de": "Miras Faktenkasten"
+      },
+      "text": {
+        "en": "Mira Sander's draft on the writing desk, with pencil notes in the margin:\n\n**KLARTEXT · Miracle water? · Fact box**\n1. Of every 100 guests who checked in, __ left feeling better.\n2. Six months on, about __ in 100 of all guests had fewer headaches.\n3. Guests whose cure was cancelled: headache days fell by __ % all the same.\n4. Talheim, without Elisa water: headache tablet sales down __ % as well.\n\n\"Fill in before print! — M.\"",
+        "de": "Mira Sanders Entwurf auf dem Schreibtisch, mit Bleistiftnotizen am Rand:\n\n**KLARTEXT · Wunderwasser? · Faktenkasten**\n1. Von 100 Gästen, die eingecheckt haben, reisten __ mit besserem Befinden ab.\n2. Sechs Monate später hatten etwa __ von 100 aller Gäste weniger Kopfschmerzen.\n3. Gäste, deren Kur ausfiel: Kopfschmerztage trotzdem um __ % gesunken.\n4. Talheim, ohne Elisenwasser: Verkauf von Kopfschmerztabletten ebenfalls um __ % gesunken.\n\n„Vor dem Druck ausfüllen! — M.“"
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "The fact-checker's binder",
+      "de": "Der Ordner der Faktenprüfer"
+    },
+    "intro": {
+      "en": "Klartext's grey binder on a lectern in the foyer: how the magazine checks a claim before it believes it, and the Python for it, with a link to the official documentation for each function.",
+      "de": "Der graue Ordner von Klartext auf einem Pult im Foyer: wie das Magazin eine Behauptung prüft, bevor es ihr glaubt, und das Python dazu, mit einem Link zur offiziellen Dokumentation bei jeder Funktion."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Before you believe a difference",
+          "de": "Bevor ihr einem Unterschied glaubt"
+        },
+        "entries": [
+          {
+            "name": "Confounding",
+            "text": {
+              "en": "A **confounder** is a third variable that drives both the treatment and the outcome, so the two move together without one causing the other. Compare like with like: split the data into groups (strata) in which the confounder is about the same, compare within each group, then average the differences, each group weighted by its size. If the difference shrinks, the confounder did the work.",
+              "de": "Ein **Confounder** (Störgröße) ist eine dritte Größe, die sowohl die Behandlung als auch das Ergebnis beeinflusst, sodass beide sich gemeinsam bewegen, ohne dass das eine das andere verursacht. Vergleicht Gleiches mit Gleichem: Teilt die Daten in Gruppen (Schichten), in denen der Confounder etwa gleich ist, vergleicht innerhalb jeder Gruppe und mittelt dann die Unterschiede, jede Gruppe gewichtet mit ihrer Größe. Schrumpft der Unterschied, hat der Confounder die Arbeit gemacht."
+            }
+          },
+          {
+            "name": "Survivorship bias",
+            "text": {
+              "en": "Counting only those who stayed to the end (the survivors) hides everyone who dropped out, and dropping out is rarely random. Before reading a share, ask who was counted, and who was left out.",
+              "de": "Wer nur die zählt, die bis zum Ende geblieben sind (die Überlebenden), versteckt alle, die ausgestiegen sind, und Aussteigen ist selten zufällig. Bevor ihr einen Anteil lest, fragt, wer gezählt wurde und wer nicht."
+            }
+          },
+          {
+            "name": "Selection bias and reweighting",
+            "text": {
+              "en": "If whether someone answers depends on their answer, the replies don't speak for everyone. When something is known about everyone (not only those who answered), you can reweight: take the share within each group of it, and average the groups with their share of the whole population, assuming that within a group those who answered are like those who didn't.",
+              "de": "Hängt es von der Antwort ab, ob jemand antwortet, sprechen die Antworten nicht für alle. Ist über alle etwas bekannt (nicht nur über die, die geantwortet haben), könnt ihr zurückgewichten: Nehmt den Anteil innerhalb jeder Gruppe und mittelt die Gruppen mit ihrem Anteil an der ganzen Gesamtheit, unter der Annahme, dass in einer Gruppe die Antwortenden wie die anderen sind."
+            }
+          },
+          {
+            "name": "Regression to the mean",
+            "text": {
+              "en": "A value picked because it was extreme (people who sign up when things are at their worst) is usually followed by a more ordinary one, whatever happens in between. A before/after comparison then shows an improvement that would have come anyway. Only a **control group**, chosen the same way but untreated, shows how much of the change is real.",
+              "de": "Ein Wert, der ausgewählt wurde, weil er extrem war (Menschen, die sich melden, wenn es am schlimmsten ist), wird meist von einem gewöhnlicheren gefolgt, egal was dazwischen passiert. Ein Vorher-nachher-Vergleich zeigt dann eine Besserung, die sowieso gekommen wäre. Nur eine **Kontrollgruppe**, auf dieselbe Weise ausgewählt, aber unbehandelt, zeigt, wie viel der Änderung echt ist."
+            }
+          },
+          {
+            "name": "Multiple testing and Bonferroni",
+            "text": {
+              "en": "Every test at α = 0.05 has a 5 % chance of a false alarm, so among 20 tests of things that do nothing, about one looks significant. Picking that one is **p-hacking**. The Bonferroni correction keeps the false alarm rate of the whole family at α: test each of m tests at α / m, or multiply each p-value by m (at most 1) and compare it with α.",
+              "de": "Jeder Test bei α = 0,05 hat eine Fehlalarm-Wahrscheinlichkeit von 5 %, unter 20 Tests von Dingen, die nichts bewirken, sieht also etwa einer signifikant aus. Genau diesen auszusuchen ist **p-Hacking**. Die Bonferroni-Korrektur hält die Fehlalarmrate der ganzen Familie bei α: Testet jeden von m Tests bei α / m, oder multipliziert jeden p-Wert mit m (höchstens 1) und vergleicht ihn mit α."
+            }
+          },
+          {
+            "name": "Difference in differences",
+            "text": {
+              "en": "To judge a change that happened in one place, measure the same before/after change in a comparable place without it. Treated change minus comparison change is the **difference in differences**: what's left after taking out everything that changed in both. It assumes both would have moved in parallel without the treatment; check that on the months before.",
+              "de": "Um eine Änderung an einem Ort zu beurteilen, messt dieselbe Vorher-nachher-Änderung an einem vergleichbaren Ort ohne sie. Änderung am behandelten Ort minus Änderung am Vergleichsort ist die **Differenz der Differenzen**: was übrig bleibt, wenn man alles herausnimmt, was sich an beiden geändert hat. Sie setzt voraus, dass sich beide ohne die Behandlung parallel bewegt hätten; prüft das an den Monaten davor."
+            }
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "pandas",
+          "de": "pandas"
+        },
+        "entries": [
+          {
+            "name": "pd.cut(s, bins, labels=)",
+            "text": {
+              "en": "Sorts numbers into bands between the edges in `bins`. Each band includes its right edge, so `pd.cut(ages, [0, 17, 64, 120])` gives 0–17, 18–64 and 65–120. `labels=` names the bands.",
+              "de": "Sortiert Zahlen in Gruppen zwischen den Grenzen in `bins`. Jede Gruppe schließt ihre rechte Grenze ein, `pd.cut(ages, [0, 17, 64, 120])` gibt also 0–17, 18–64 und 65–120. `labels=` benennt die Gruppen."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.cut.html"
+          },
+          {
+            "name": "df.groupby([a, b]).col.mean().unstack()",
+            "text": {
+              "en": "Groups by two keys at once (columns or Series of the same length, like a True/False mask) and averages `col` in every combination; `.unstack()` turns the second key into columns, giving a table. With bands from `pd.cut`, pass `observed=True`.",
+              "de": "Gruppiert nach zwei Schlüsseln zugleich (Spalten oder gleich lange Series, etwa eine True/False-Maske) und mittelt `col` in jeder Kombination; `.unstack()` macht aus dem zweiten Schlüssel Spalten, sodass eine Tabelle entsteht. Bei Gruppen aus `pd.cut` gebt `observed=True` an."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html"
+          },
+          {
+            "name": "s.value_counts(normalize=True)",
+            "text": {
+              "en": "Counts each value; with `normalize=True` as shares that add up to 1. `.sort_index()` orders the result by value instead of by count.",
+              "de": "Zählt jeden Wert; mit `normalize=True` als Anteile, die zusammen 1 ergeben. `.sort_index()` ordnet das Ergebnis nach Wert statt nach Häufigkeit."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.value_counts.html"
+          },
+          {
+            "name": "pd.to_datetime(s)  s.dt.days",
+            "text": {
+              "en": "Turns text such as `\"2025-03-04\"` into dates. Subtracting two date columns gives durations, and `.dt.days` turns those into whole days.",
+              "de": "Macht aus Text wie `\"2025-03-04\"` Datumswerte. Die Differenz zweier Datumsspalten gibt Dauern, und `.dt.days` macht ganze Tage daraus."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html"
+          },
+          {
+            "name": "s.between(left, right)",
+            "text": {
+              "en": "True where a value lies between `left` and `right`, both included. Works for dates too: `dates.between(\"2025-01-01\", \"2025-01-31\")`.",
+              "de": "True, wo ein Wert zwischen `left` und `right` liegt, beide eingeschlossen. Funktioniert auch mit Datumswerten: `dates.between(\"2025-01-01\", \"2025-01-31\")`."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.between.html"
+          },
+          {
+            "name": "df.merge(other, on=, how=\"left\")",
+            "text": {
+              "en": "Joins two tables on a shared key column. `how=\"left\"` keeps every row of `df`; rows without a match in `other` get NaN in its columns.",
+              "de": "Verbindet zwei Tabellen über eine gemeinsame Schlüsselspalte. `how=\"left\"` behält jede Zeile von `df`; Zeilen ohne Treffer in `other` bekommen NaN in dessen Spalten."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+          },
+          {
+            "name": "s.notna()",
+            "text": {
+              "en": "True where a value is present, False where it is missing (NaN). Its `.mean()` is the share of values present.",
+              "de": "True, wo ein Wert vorhanden ist, False, wo er fehlt (NaN). Ihr `.mean()` ist der Anteil vorhandener Werte."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.Series.notna.html"
+          },
+          {
+            "name": "df.pivot(index=, columns=, values=)",
+            "text": {
+              "en": "Reshapes a long table into a wide one: one row per `index` value, one column per `columns` value, e.g. one column per town.",
+              "de": "Formt eine lange Tabelle in eine breite um: eine Zeile pro Wert von `index`, eine Spalte pro Wert von `columns`, etwa eine Spalte pro Ort."
+            },
+            "link": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.pivot.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "scipy and charts",
+          "de": "scipy und Diagramme"
+        },
+        "entries": [
+          {
+            "name": "stats.ttest_ind(a, b, equal_var=False)",
+            "text": {
+              "en": "Welch's two-sample t-test: do the means of two independent groups differ? `.pvalue` is two-sided. Run it on whatever you compare, e.g. each guest's change rather than the raw values.",
+              "de": "Welchs Zweistichproben-t-Test: Unterscheiden sich die Mittelwerte zweier unabhängiger Gruppen? `.pvalue` ist zweiseitig. Wendet ihn auf das an, was ihr vergleicht, etwa die Änderung jedes Gastes statt der Rohwerte."
+            },
+            "link": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html"
+          },
+          {
+            "name": "from helpers import show_scatter, show_plot",
+            "text": {
+              "en": "Chart helpers written for this game, not part of a library. `show_scatter(x, y, c=groups, xlabel=, ylabel=)` draws points, coloured by group; `show_plot(s1, s2, labels=[...])` draws lines, with a Series' index as the x axis.",
+              "de": "Diagramm-Helfer für dieses Spiel, nicht Teil einer Bibliothek. `show_scatter(x, y, c=groups, xlabel=, ylabel=)` zeichnet Punkte, nach Gruppe gefärbt; `show_plot(s1, s2, labels=[...])` zeichnet Linien, mit dem Index einer Series als x-Achse."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
