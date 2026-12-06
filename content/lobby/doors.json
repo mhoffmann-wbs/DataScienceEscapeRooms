@@ -91,30 +91,8 @@
       },
       "order": [
         "linux-basement",
-        "linux-lighthouse"
-      ],
-      "upcoming": [
-        {
-          "title": {
-            "en": "The Retraction",
-            "de": "Der Widerruf"
-          },
-          "difficulty": "intermediate",
-          "about": {
-            "tools": [
-              "git",
-              "bash"
-            ],
-            "practises": {
-              "en": "Reading a repository's history, blame, bisect, reflog, restoring files, resolving a merge conflict, committing and tagging.",
-              "de": "Die Geschichte eines Repositorys lesen, blame, bisect, reflog, Dateien wiederherstellen, einen Merge-Konflikt lösen, committen und taggen."
-            },
-            "story": {
-              "en": "A research group's published result can't be reproduced, and the journal wants an answer by morning.",
-              "de": "Das veröffentlichte Ergebnis einer Forschungsgruppe lässt sich nicht reproduzieren, und die Zeitschrift will bis morgen früh eine Antwort."
-            }
-          }
-        }
+        "linux-lighthouse",
+        "git-retraction"
       ]
     }
   ]

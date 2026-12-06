@@ -30,3 +30,4 @@ One page per room with a Mermaid flowchart of every station, clue, data file and
 - [The Loan Committee](ml-loans.md) (`ml-loans`)
 - [Lights Out](linux-basement.md) (`linux-basement`)
 - [The Last Keeper](linux-lighthouse.md) (`linux-lighthouse`)
+- [The Retraction](git-retraction.md) (`git-retraction`)

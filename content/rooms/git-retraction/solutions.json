@@ -1,0 +1,14 @@
+{
+  "submitted": {
+    "answer": "34.2",
+    "code": "cd ~/eelgrass\ngit tag\ngit --no-pager log --oneline --decorate\ngit switch --detach paper-v1\n./analyse.sh\ngit switch main"
+  },
+  "bisect": {
+    "answer": "663d2a7",
+    "code": "cd ~/eelgrass\ngit bisect start main paper-v1\ngit bisect run sh -c './analyse.sh | grep -q \"34.2 %\"'\ngit bisect reset"
+  },
+  "dedupe": "cd ~/eelgrass\ngit --no-pager reflog | head -8\ngit branch dedupe $(git reflog | grep -m 1 'commit: Remove three repeated rows' | cut -d' ' -f1)\ngit --no-pager log --oneline -1 dedupe",
+  "figure": "cd ~/manuscript\ngit --no-pager log --oneline -- figures/fig2-cover.csv\ngit restore --source=7a96e87~1 figures/fig2-cover.csv\ngit add figures/fig2-cover.csv\ngit commit -q -m 'Bring back the data of figure 2'",
+  "merge": "cd ~/manuscript\ngit switch main\ngit merge maren-edits\ngit show maren-edits:paper.md > /tmp/maren.md\ngit show main:paper.md > /tmp/tomas.md\nawk 'NR == FNR { if (prev == \"## Abstract\" && NF) abstract = $0; if (NF) prev = $0; next } /^## Abstract$/ { print; getline; print; getline; print abstract; next } { print }' /tmp/maren.md /tmp/tomas.md > paper.md\ngit add paper.md\ngit commit -q --no-edit\ngit --no-pager show HEAD:paper.md",
+  "release": "cd ~/eelgrass\ngit switch main\ngit revert --no-edit 663d2a7\ngit merge --no-edit b45de9d\n./analyse.sh\ngit tag v1.1"
+}

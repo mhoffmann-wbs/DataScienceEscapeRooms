@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "salt": "cd8fcaa10daf527c",
+  "title": {
+    "en": "The Retraction",
+    "de": "Der Widerruf"
+  },
+  "category": "cloud",
+  "difficulty": "intermediate",
+  "about": {
+    "tools": [
+      "git",
+      "bash"
+    ],
+    "practises": {
+      "en": "Reading a repository's history: tags, checking out an old version, finding the commit that broke a result with bisect, recovering a deleted branch from the reflog, restoring a deleted file, resolving a merge conflict, reverting a commit, merging and tagging a release.",
+      "de": "Die Geschichte eines Repositorys lesen: Tags, eine alte Version auschecken, mit bisect den Commit finden, der ein Ergebnis verändert hat, einen gelöschten Branch aus dem Reflog zurückholen, eine gelöschte Datei wiederherstellen, einen Merge-Konflikt lösen, einen Commit rückgängig machen, mergen und eine Version taggen."
+    },
+    "story": {
+      "en": "A research group's published result can't be reproduced, and the journal wants an answer by morning.",
+      "de": "Das veröffentlichte Ergebnis einer Forschungsgruppe lässt sich nicht reproduzieren, und die Zeitschrift will bis morgen früh eine Antwort."
+    }
+  },
+  "intro": {
+    "en": "Late evening at the marine station. This autumn Maren Holt's seagrass group published a paper: the eelgrass meadows on the west coast recovered by 34.2 % in two years. An hour ago the journal's editor wrote that a reviewer ran the group's code and got a different number, and that the paper will be retracted unless there is an answer by nine tomorrow morning.\n\nMaren is at a conference in Hobart and fast asleep. You are the group's new postdocs. The lab computer `holt-lab` holds both repositories, the analysis in `~/eelgrass` and the paper in `~/manuscript`, and each of you gets your own terminal on it, with your own copy of both. Find out what happened, and fix it before morning.",
+    "de": "Später Abend in der Meeresstation. Diesen Herbst hat die Seegras-Gruppe von Maren Holt ein Paper veröffentlicht: Die Seegraswiesen an der Westküste haben sich in zwei Jahren um 34,2 % erholt. Vor einer Stunde hat der Editor der Zeitschrift geschrieben, dass ein Gutachter den Code der Gruppe laufen ließ und eine andere Zahl bekam, und dass das Paper widerrufen wird, wenn bis morgen um neun keine Antwort da ist.\n\nMaren ist auf einer Konferenz in Hobart und schläft tief. Ihr seid die neuen Postdocs der Gruppe. Der Laborrechner `holt-lab` enthält beide Repositorys, die Analyse in `~/eelgrass` und das Paper in `~/manuscript`, und jede und jeder von euch bekommt ein eigenes Terminal darauf, mit einer eigenen Kopie von beiden. Findet heraus, was passiert ist, und bringt es bis zum Morgen in Ordnung."
+  },
+  "machine": {
+    "setup": "setup.sh",
+    "user": "postdoc",
+    "hostname": "holt-lab"
+  },
+  "puzzles": [
+    {
+      "id": "submitted",
+      "title": {
+        "en": "The submitted version",
+        "de": "Die eingereichte Fassung"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "A printout of the paper lies on the desk. When the group submitted it, they marked the version of the code in `~/eelgrass` that made its numbers. `./analyse.sh`, run in that folder, prints the result.\n\n**What did the analysis print in the version the paper was submitted with?** Type the number.",
+        "de": "Auf dem Schreibtisch liegt ein Ausdruck des Papers. Als die Gruppe es eingereicht hat, hat sie die Version des Codes in `~/eelgrass` markiert, die seine Zahlen erzeugt hat. `./analyse.sh`, in diesem Ordner ausgeführt, gibt das Ergebnis aus.\n\n**Was hat die Analyse in der Version ausgegeben, mit der das Paper eingereicht wurde?** Gib die Zahl ein."
+      },
+      "check": {
+        "type": "answer",
+        "mode": "number",
+        "hash": "5af5afa15816ff3ec03ce233860ae17e51e9b8deb4a5adc4dcea7d8b679f9429"
+      },
+      "practises": {
+        "en": "Reading the history with `git log --oneline --decorate`, tags with `git tag`, checking out an old version (a *detached HEAD*) and going back with `git switch main`.",
+        "de": "Die Geschichte mit `git log --oneline --decorate` lesen, Tags mit `git tag`, eine alte Version auschecken (ein *detached HEAD*) und mit `git switch main` zurückkehren."
+      },
+      "hints": [
+        {
+          "en": "`cd ~/eelgrass`, then `git tag` lists the marked versions and `git log --oneline --decorate` shows where they sit in the history.",
+          "de": "`cd ~/eelgrass`, dann listet `git tag` die markierten Versionen, und `git log --oneline --decorate` zeigt, wo sie in der Geschichte stehen."
+        },
+        {
+          "en": "`git switch --detach TAG` (or `git checkout TAG`) puts the files back to that version. Run `./analyse.sh` there, then `git switch main` to come back.",
+          "de": "`git switch --detach TAG` (oder `git checkout TAG`) setzt die Dateien auf diese Version zurück. Führe dort `./analyse.sh` aus und kehre mit `git switch main` zurück."
+        },
+        {
+          "en": "`git switch --detach paper-v1 && ./analyse.sh && git switch main`",
+          "de": "`git switch --detach paper-v1 && ./analyse.sh && git switch main`"
+        }
+      ],
+      "reveal": {
+        "en": "At the tag `paper-v1` the code printed the paper's number. On `main` it prints 12.9 %, the reviewer's number. So the code was right when the paper went out, and something changed it since.",
+        "de": "Beim Tag `paper-v1` gab der Code die Zahl aus dem Paper aus. Auf `main` gibt er 12,9 % aus, die Zahl des Gutachters. Der Code war also richtig, als das Paper rausging, und seitdem hat ihn etwas verändert."
+      }
+    },
+    {
+      "id": "bisect",
+      "title": {
+        "en": "The wrong number",
+        "de": "Die falsche Zahl"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "On `main`, `~/eelgrass/analyse.sh` prints a different recovery than the paper. Many commits have landed since the paper was submitted, and only one of them changed the number.\n\n**Which commit changed the result?** Type the first seven characters of its hash.",
+        "de": "Auf `main` gibt `~/eelgrass/analyse.sh` eine andere Erholung aus als das Paper. Seit der Einreichung sind viele Commits dazugekommen, und nur einer davon hat die Zahl verändert.\n\n**Welcher Commit hat das Ergebnis verändert?** Gib die ersten sieben Zeichen seines Hashs ein."
+      },
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "27ad39e8ef6c7f3fcac24ec4318ca9d050853d916c1585e1f701f092d1d40694"
+      },
+      "practises": {
+        "en": "Finding the commit that broke something with `git bisect` (`start`, `good`, `bad`, `run`, `reset`), exit codes as a test, `git show` to read the commit; or `git log -p` and `git blame`.",
+        "de": "Mit `git bisect` den Commit finden, der etwas kaputt gemacht hat (`start`, `good`, `bad`, `run`, `reset`), Exit-Codes als Test, `git show`, um den Commit zu lesen; oder `git log -p` und `git blame`."
+      },
+      "hints": [
+        {
+          "en": "You need a version that still prints the paper's number: the submitted version on the desk is one.",
+          "de": "Du brauchst eine Version, die noch die Zahl aus dem Paper ausgibt: Die eingereichte Fassung auf dem Schreibtisch ist eine."
+        },
+        {
+          "en": "`git bisect start main paper-v1` starts a binary search between a bad and a good commit. At each step run `./analyse.sh` and type `git bisect good` or `git bisect bad`, until git names the first bad commit. `git bisect reset` ends the search.",
+          "de": "`git bisect start main paper-v1` startet eine binäre Suche zwischen einem schlechten und einem guten Commit. Führe bei jedem Schritt `./analyse.sh` aus und tippe `git bisect good` oder `git bisect bad`, bis git den ersten schlechten Commit nennt. `git bisect reset` beendet die Suche."
+        },
+        {
+          "en": "`git bisect run` does the steps itself with a test that exits with 0 for good: `git bisect start main paper-v1`, then `git bisect run sh -c './analyse.sh | grep -q \"34.2 %\"'`.",
+          "de": "`git bisect run` erledigt die Schritte selbst mit einem Test, der für gut mit 0 endet: `git bisect start main paper-v1`, dann `git bisect run sh -c './analyse.sh | grep -q \"34.2 %\"'`."
+        }
+      ],
+      "reveal": {
+        "en": "The culprit is **663d2a7**, \"Refactor analyse.sh: find the surveys by themselves\": `${surveys[1]}` is the *second* survey, because bash counts from 0. Since then the baseline has been 2025, not 2024.",
+        "de": "Der Übeltäter ist **663d2a7**, \"Refactor analyse.sh: find the surveys by themselves\": `${surveys[1]}` ist die *zweite* Erhebung, weil bash bei 0 zu zählen beginnt. Seitdem ist 2025 das Ausgangsjahr statt 2024."
+      }
+    },
+    {
+      "id": "dedupe",
+      "title": {
+        "en": "Lukas's lost branch",
+        "de": "Lukas' verlorener Branch"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "A message from Lukas, the group's student, is still open on his screen: *\"Found three rows in the 2026 survey that were pasted twice! Fixed them on a branch, `dedupe`, but then I deleted the branch by mistake before anyone merged it. Sorry!\"* He worked in `~/eelgrass` on this computer.\n\n**Bring the branch `dedupe` back, pointing at Lukas's last commit on it.** Then press **Check**.",
+        "de": "Auf Lukas' Bildschirm ist noch eine Nachricht von ihm offen, dem Studenten der Gruppe: *\"Habe in der Erhebung von 2026 drei Zeilen gefunden, die doppelt eingefügt waren! Habe sie auf einem Branch korrigiert, `dedupe`, aber den Branch dann aus Versehen gelöscht, bevor ihn jemand gemergt hat. Sorry!\"* Er hat in `~/eelgrass` auf diesem Rechner gearbeitet.\n\n**Hol den Branch `dedupe` zurück, sodass er auf Lukas' letzten Commit darauf zeigt.** Drücke dann **Prüfen**."
+      },
+      "check": {
+        "type": "shell",
+        "script": "check-dedupe.sh",
+        "hash": "3a40ec616bb3fb91c2b1edb60144a6ac93dbe5507b3d4933f73af017d644e799"
+      },
+      "practises": {
+        "en": "Commits outlive their branch: `git reflog` lists every place HEAD has been, and `git branch NAME COMMIT` puts a branch name on a commit again.",
+        "de": "Commits überleben ihren Branch: `git reflog` listet jede Stelle, an der HEAD war, und `git branch NAME COMMIT` setzt wieder einen Branchnamen auf einen Commit."
+      },
+      "hints": [
+        {
+          "en": "A deleted branch only loses its name: its commits stay in the repository for weeks. `git branch` lists the branches that are left.",
+          "de": "Ein gelöschter Branch verliert nur seinen Namen: Seine Commits bleiben wochenlang im Repository. `git branch` listet die Branches, die noch da sind."
+        },
+        {
+          "en": "`git reflog` lists every commit HEAD has pointed at, newest first, with what happened (commit, checkout). Lukas's commits are the ones just before *checkout: moving from dedupe to main*.",
+          "de": "`git reflog` listet jeden Commit, auf den HEAD gezeigt hat, den neuesten zuerst, mit dem, was passiert ist (commit, checkout). Lukas' Commits stehen direkt vor *checkout: moving from dedupe to main*."
+        },
+        {
+          "en": "`git branch dedupe HASH`, with the hash of the reflog line *commit: Remove three repeated rows from the 2026 survey*.",
+          "de": "`git branch dedupe HASH`, mit dem Hash der Reflog-Zeile *commit: Remove three repeated rows from the 2026 survey*."
+        }
+      ],
+      "reveal": {
+        "en": "The branch is back. Its last commit, **b45de9d** \"Remove three repeated rows from the 2026 survey\", is the fix the paper still needs: with the repeated rows the 2026 mean was too high.",
+        "de": "Der Branch ist zurück. Sein letzter Commit, **b45de9d** \"Remove three repeated rows from the 2026 survey\", ist die Korrektur, die dem Paper noch fehlt: Mit den doppelten Zeilen war der Mittelwert von 2026 zu hoch."
+      }
+    },
+    {
+      "id": "figure",
+      "title": {
+        "en": "The missing figure",
+        "de": "Die fehlende Abbildung"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "The editor also wants the data behind every figure. In `~/manuscript`, the data file of figure 2 was there when the paper was written, but it is gone now.\n\n**Bring the data file of figure 2 back into `~/manuscript`, exactly as it was, and commit it on `main`.** Then press **Check**.",
+        "de": "Der Editor will außerdem die Daten hinter jeder Abbildung. In `~/manuscript` war die Datendatei zu Abbildung 2 da, als das Paper geschrieben wurde, aber jetzt ist sie weg.\n\n**Hol die Datendatei zu Abbildung 2 zurück nach `~/manuscript`, genau so, wie sie war, und committe sie auf `main`.** Drücke dann **Prüfen**."
+      },
+      "check": {
+        "type": "shell",
+        "script": "check-figure.sh",
+        "hash": "2645cd06df7dd81e7184defc57399ebc0f1af54ca5d9d3655efd37315df6dde8"
+      },
+      "practises": {
+        "en": "Finding when a file was deleted with `git log --diff-filter=D --name-only` or `git log -- PATH`, getting it back from an older commit with `git restore --source=COMMIT` or `git checkout COMMIT -- PATH`, `git add` and `git commit`.",
+        "de": "Mit `git log --diff-filter=D --name-only` oder `git log -- PFAD` herausfinden, wann eine Datei gelöscht wurde, sie mit `git restore --source=COMMIT` oder `git checkout COMMIT -- PFAD` aus einem älteren Commit zurückholen, `git add` und `git commit`."
+      },
+      "clues": [
+        "printout"
+      ],
+      "hints": [
+        {
+          "en": "The caption of figure 2 in the printout names its data file.",
+          "de": "Die Bildunterschrift von Abbildung 2 im Ausdruck nennt ihre Datendatei."
+        },
+        {
+          "en": "`git log --oneline -- figures/fig2-cover.csv` lists the commits that touched the file, the newest (the deletion) first. The commit before the deletion still has it: `COMMIT~1` or `COMMIT^`.",
+          "de": "`git log --oneline -- figures/fig2-cover.csv` listet die Commits, die die Datei berührt haben, den neuesten (das Löschen) zuerst. Der Commit vor dem Löschen hat sie noch: `COMMIT~1` oder `COMMIT^`."
+        },
+        {
+          "en": "`git restore --source=7a96e87~1 figures/fig2-cover.csv`, then `git add figures/fig2-cover.csv` and `git commit -m 'Bring back the data of figure 2'`.",
+          "de": "`git restore --source=7a96e87~1 figures/fig2-cover.csv`, dann `git add figures/fig2-cover.csv` und `git commit -m 'Bring back the data of figure 2'`."
+        }
+      ],
+      "reveal": {
+        "en": "Figure 2's data is back: mean cover 28.7 % in 2024 and 38.5 % in 2026. Even with the repeated rows, the paper's figure matched its own code.",
+        "de": "Die Daten von Abbildung 2 sind zurück: mittlere Bedeckung 28,7 % im Jahr 2024 und 38,5 % im Jahr 2026. Selbst mit den doppelten Zeilen passte die Abbildung im Paper zu ihrem eigenen Code."
+      }
+    },
+    {
+      "id": "merge",
+      "title": {
+        "en": "Two authors, one paragraph",
+        "de": "Zwei Autoren, ein Absatz"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "In `~/manuscript`, Maren polished the paper on her branch `maren-edits` while Tomas kept editing `main`. The corrected paper needs both.\n\n**Merge `maren-edits` into `main` and resolve the conflicts the way Maren and Tomas agreed.** Then press **Check**.",
+        "de": "In `~/manuscript` hat Maren das Paper auf ihrem Branch `maren-edits` überarbeitet, während Tomas auf `main` weitergeschrieben hat. Das korrigierte Paper braucht beides.\n\n**Merge `maren-edits` in `main` und löse die Konflikte so, wie Maren und Tomas es abgemacht haben.** Drücke dann **Prüfen**."
+      },
+      "check": {
+        "type": "shell",
+        "script": "check-merge.sh",
+        "hash": "f9ed2ba56f964a54a9d691900f5270ab34f493e87c74646624c847d9c3eaf15c"
+      },
+      "practises": {
+        "en": "`git merge`, reading conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), resolving a conflict by editing the file, `git add` and `git commit` to finish the merge, `git merge --abort` to start over.",
+        "de": "`git merge`, Konfliktmarker lesen (`<<<<<<<`, `=======`, `>>>>>>>`), einen Konflikt durch Bearbeiten der Datei lösen, `git add` und `git commit`, um den Merge abzuschließen, `git merge --abort`, um neu anzufangen."
+      },
+      "clues": [
+        "postit"
+      ],
+      "hints": [
+        {
+          "en": "A sticky note on the screen says how Maren and Tomas want their clash settled.",
+          "de": "Ein Klebezettel am Bildschirm sagt, wie Maren und Tomas ihren Streit beilegen wollen."
+        },
+        {
+          "en": "`git switch main`, then `git merge maren-edits`. git stops at the conflicts: in `paper.md`, each one shows `main`'s lines between `<<<<<<<` and `=======`, and Maren's between `=======` and `>>>>>>>`. Keep the right line and delete the rest, markers included (`nano paper.md`).",
+          "de": "`git switch main`, dann `git merge maren-edits`. git hält bei den Konflikten an: In `paper.md` stehen bei jedem die Zeilen von `main` zwischen `<<<<<<<` und `=======` und die von Maren zwischen `=======` und `>>>>>>>`. Behalte die richtige Zeile und lösche den Rest samt Markern (`nano paper.md`)."
+        },
+        {
+          "en": "Then `git add paper.md` and `git commit --no-edit`. If the file gets into a mess, `git merge --abort` puts everything back.",
+          "de": "Dann `git add paper.md` und `git commit --no-edit`. Wenn die Datei durcheinandergerät, setzt `git merge --abort` alles zurück."
+        }
+      ],
+      "reveal": {
+        "en": "The paper reads well again: Maren's abstract, Tomas's methods. Only the number in it still waits for the corrected analysis.",
+        "de": "Das Paper liest sich wieder gut: Marens Zusammenfassung, Tomas' Methoden. Nur die Zahl darin wartet noch auf die korrigierte Analyse."
+      }
+    },
+    {
+      "id": "release",
+      "title": {
+        "en": "Reply to the journal",
+        "de": "Antwort an die Zeitschrift"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "Maren's computer has the editor's email open, with a reply half written: *\"The difference comes from a bug introduced after submission. Here is the corrected version of our code.\"*\n\n**On `main` in `~/eelgrass`, undo the commit that changed the result, bring in Lukas's fix for the repeated rows, and tag the result as the editor asked.** Then press **Check**.",
+        "de": "Auf Marens Rechner ist die E-Mail des Editors offen, mit einer halb geschriebenen Antwort: *\"Der Unterschied kommt von einem Fehler, der nach der Einreichung hineingekommen ist. Hier ist die korrigierte Version unseres Codes.\"*\n\n**Mach auf `main` in `~/eelgrass` den Commit rückgängig, der das Ergebnis verändert hat, hol Lukas' Korrektur für die doppelten Zeilen dazu und tagge das Ergebnis so, wie der Editor es verlangt.** Drücke dann **Prüfen**."
+      },
+      "check": {
+        "type": "shell",
+        "script": "check-release.sh",
+        "hash": "cfe1c63020b737b82682064221eec40c9787b3db00766c0fc1852016c9a204af"
+      },
+      "practises": {
+        "en": "Undoing a published commit with `git revert` instead of rewriting history, bringing in another commit with `git merge` or `git cherry-pick`, tagging a version with `git tag`.",
+        "de": "Einen veröffentlichten Commit mit `git revert` rückgängig machen, statt die Geschichte umzuschreiben, einen anderen Commit mit `git merge` oder `git cherry-pick` dazuholen, eine Version mit `git tag` markieren."
+      },
+      "clues": [
+        "email"
+      ],
+      "uses": [
+        "bisect",
+        "dedupe"
+      ],
+      "final": true,
+      "hints": [
+        {
+          "en": "The commit that changed the result comes from the wrong number station, Lukas's fix from his lost branch, and the tag's name from the editor's email.",
+          "de": "Der Commit, der das Ergebnis verändert hat, kommt von der Station mit der falschen Zahl, Lukas' Korrektur von seinem verlorenen Branch, und der Name des Tags aus der E-Mail des Editors."
+        },
+        {
+          "en": "`git revert --no-edit HASH` adds a commit that undoes another one. `git merge --no-edit HASH` (or `git cherry-pick HASH`) brings in Lukas's commit, even if his branch is still deleted. Run `./analyse.sh` to see the corrected number.",
+          "de": "`git revert --no-edit HASH` fügt einen Commit hinzu, der einen anderen rückgängig macht. `git merge --no-edit HASH` (oder `git cherry-pick HASH`) holt Lukas' Commit dazu, auch wenn sein Branch noch gelöscht ist. Führe `./analyse.sh` aus, um die korrigierte Zahl zu sehen."
+        },
+        {
+          "en": "`git switch main`, `git revert --no-edit 663d2a7`, `git merge --no-edit b45de9d`, `git tag v1.1`.",
+          "de": "`git switch main`, `git revert --no-edit 663d2a7`, `git merge --no-edit b45de9d`, `git tag v1.1`."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "email",
+      "title": {
+        "en": "The editor's email",
+        "de": "Die E-Mail des Editors"
+      },
+      "text": {
+        "en": "*Dear Dr Holt, our reviewer ran your code (branch main) and got a recovery of 12.9 %, not the 34.2 % in your paper. Please explain the difference by 9:00 tomorrow and tag the corrected version of your code **v1.1**. Otherwise we will have to retract the paper. Kind regards, the editor, Journal of Coastal Ecology*",
+        "de": "*Sehr geehrte Frau Dr. Holt, unser Gutachter hat Ihren Code (Branch main) ausgeführt und eine Erholung von 12,9 % erhalten, nicht die 34,2 % aus Ihrem Paper. Bitte erklären Sie den Unterschied bis morgen 9:00 Uhr und taggen Sie die korrigierte Version Ihres Codes mit **v1.1**. Andernfalls müssen wir das Paper widerrufen. Mit freundlichen Grüßen, der Editor, Journal of Coastal Ecology*"
+      }
+    },
+    {
+      "id": "postit",
+      "title": {
+        "en": "Sticky note on the screen",
+        "de": "Klebezettel am Bildschirm"
+      },
+      "text": {
+        "en": "In two hands. Maren: *\"Merge my edits! If we clash: my abstract.\"* Below it, Tomas: *\"OK, but the methods stay mine.\"*",
+        "de": "In zwei Handschriften. Maren: *\"Merge meine Änderungen! Wenn wir uns in die Quere kommen: meine Zusammenfassung.\"* Darunter Tomas: *\"OK, aber die Methoden bleiben meine.\"*"
+      }
+    },
+    {
+      "id": "printout",
+      "title": {
+        "en": "Printout of the paper",
+        "de": "Ausdruck des Papers"
+      },
+      "text": {
+        "en": "*Eelgrass meadows recover after the 2023 die-off*, page 4: a bar chart of the mean cover per year. The caption: **Figure 2.** Mean eelgrass cover per survey year. Data: `figures/fig2-cover.csv`.",
+        "de": "*Eelgrass meadows recover after the 2023 die-off*, Seite 4: ein Balkendiagramm der mittleren Bedeckung pro Jahr. Die Bildunterschrift: **Figure 2.** Mean eelgrass cover per survey year. Daten: `figures/fig2-cover.csv`."
+      }
+    },
+    {
+      "id": "photo",
+      "title": {
+        "en": "Group photo",
+        "de": "Gruppenfoto"
+      },
+      "text": {
+        "en": "Four people in wetsuits on a boat, grinning: Maren, Tomas, Priya and Lukas, summer 2026. Someone wrote on it: *\"Plot P35, finally green again!\"*",
+        "de": "Vier Leute in Neoprenanzügen auf einem Boot, grinsend: Maren, Tomas, Priya und Lukas, Sommer 2026. Jemand hat darauf geschrieben: *\"Plot P35, endlich wieder grün!\"*"
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "The lab's git cheat sheet",
+      "de": "Der git-Spickzettel des Labors"
+    },
+    "intro": {
+      "en": "Every git command works inside a repository's folder (`cd ~/eelgrass`). Long output opens in a pager: Space scrolls, `q` quits. `git help COMMAND` opens the manual.",
+      "de": "Jeder git-Befehl arbeitet im Ordner eines Repositorys (`cd ~/eelgrass`). Lange Ausgaben öffnen sich in einem Pager: Leertaste blättert, `q` beendet. `git help BEFEHL` öffnet das Handbuch."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Reading the history",
+          "de": "Die Geschichte lesen"
+        },
+        "entries": [
+          {
+            "name": "git log --oneline --decorate --graph --all",
+            "text": {
+              "en": "One line per commit, newest first: its short hash, branch and tag names, and its message. `--graph --all` draws every branch.",
+              "de": "Eine Zeile pro Commit, der neueste zuerst: kurzer Hash, Branch- und Tag-Namen und die Nachricht. `--graph --all` zeichnet alle Branches."
+            },
+            "link": "https://git-scm.com/docs/git-log"
+          },
+          {
+            "name": "git log -- PATH  git log -p",
+            "text": {
+              "en": "Only the commits that touched PATH; `-p` also shows what each commit changed.",
+              "de": "Nur die Commits, die PFAD berührt haben; `-p` zeigt auch, was jeder Commit geändert hat."
+            },
+            "link": "https://git-scm.com/docs/git-log"
+          },
+          {
+            "name": "git show COMMIT",
+            "text": {
+              "en": "A commit's message and changes. `git show COMMIT:PATH` prints a file as it was in that commit.",
+              "de": "Nachricht und Änderungen eines Commits. `git show COMMIT:PFAD` gibt eine Datei so aus, wie sie in diesem Commit war."
+            },
+            "link": "https://git-scm.com/docs/git-show"
+          },
+          {
+            "name": "git diff A B -- PATH",
+            "text": {
+              "en": "What changed between two commits, tags or branches.",
+              "de": "Was sich zwischen zwei Commits, Tags oder Branches geändert hat."
+            },
+            "link": "https://git-scm.com/docs/git-diff"
+          },
+          {
+            "name": "git blame FILE",
+            "text": {
+              "en": "For every line of a file, the commit and author that last changed it.",
+              "de": "Für jede Zeile einer Datei den Commit und die Person, die sie zuletzt geändert haben."
+            },
+            "link": "https://git-scm.com/docs/git-blame"
+          },
+          {
+            "name": "HASH~1  HASH^",
+            "text": {
+              "en": "The commit before HASH (its parent). A short hash (the first 7 characters) is enough.",
+              "de": "Der Commit vor HASH (sein Elternteil). Ein kurzer Hash (die ersten 7 Zeichen) genügt."
+            },
+            "link": "https://git-scm.com/docs/gitrevisions"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Versions and branches",
+          "de": "Versionen und Branches"
+        },
+        "entries": [
+          {
+            "name": "git tag  git tag NAME",
+            "text": {
+              "en": "Lists the tags, or puts the tag NAME on the current commit: a fixed name for a version.",
+              "de": "Listet die Tags oder setzt den Tag NAME auf den aktuellen Commit: ein fester Name für eine Version."
+            },
+            "link": "https://git-scm.com/docs/git-tag"
+          },
+          {
+            "name": "git switch BRANCH  git switch --detach TAG",
+            "text": {
+              "en": "Changes to a branch, or to any commit or tag (a *detached HEAD*: look, but commit only on a branch). `git checkout` does both too.",
+              "de": "Wechselt auf einen Branch oder auf einen beliebigen Commit oder Tag (ein *detached HEAD*: schauen ja, committen nur auf einem Branch). `git checkout` kann beides auch."
+            },
+            "link": "https://git-scm.com/docs/git-switch"
+          },
+          {
+            "name": "git branch  git branch NAME COMMIT",
+            "text": {
+              "en": "Lists the branches, or makes a new branch NAME that points at COMMIT.",
+              "de": "Listet die Branches oder legt einen neuen Branch NAME an, der auf COMMIT zeigt."
+            },
+            "link": "https://git-scm.com/docs/git-branch"
+          },
+          {
+            "name": "git reflog",
+            "text": {
+              "en": "Every commit HEAD has pointed at on this computer, newest first, with what moved it there. Commits of a deleted branch are still listed.",
+              "de": "Jeder Commit, auf den HEAD auf diesem Rechner gezeigt hat, der neueste zuerst, mit dem, was ihn dorthin bewegt hat. Commits eines gelöschten Branches stehen noch darin."
+            },
+            "link": "https://git-scm.com/docs/git-reflog"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Finding a bad commit",
+          "de": "Einen schlechten Commit finden"
+        },
+        "entries": [
+          {
+            "name": "git bisect start BAD GOOD",
+            "text": {
+              "en": "Starts a binary search between a bad and a good commit. git checks out one in the middle; say `git bisect good` or `git bisect bad` until it names the first bad commit. `git bisect reset` returns to where you started.",
+              "de": "Startet eine binäre Suche zwischen einem schlechten und einem guten Commit. git checkt einen in der Mitte aus; sag `git bisect good` oder `git bisect bad`, bis es den ersten schlechten Commit nennt. `git bisect reset` kehrt zum Ausgangspunkt zurück."
+            },
+            "link": "https://git-scm.com/docs/git-bisect"
+          },
+          {
+            "name": "git bisect run COMMAND",
+            "text": {
+              "en": "Lets git do the steps itself: COMMAND exits with 0 for a good commit and 1 for a bad one, e.g. `sh -c './analyse.sh | grep -q \"some text\"'` (`grep -q` exits with 0 when it finds the text).",
+              "de": "Lässt git die Schritte selbst erledigen: BEFEHL endet bei einem guten Commit mit 0 und bei einem schlechten mit 1, z. B. `sh -c './analyse.sh | grep -q \"irgendein Text\"'` (`grep -q` endet mit 0, wenn es den Text findet)."
+            },
+            "link": "https://git-scm.com/docs/git-bisect"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Changing things",
+          "de": "Dinge ändern"
+        },
+        "entries": [
+          {
+            "name": "git restore --source=COMMIT PATH",
+            "text": {
+              "en": "Puts a file back the way it was in COMMIT (also a deleted file). `git checkout COMMIT -- PATH` does the same.",
+              "de": "Setzt eine Datei so zurück, wie sie in COMMIT war (auch eine gelöschte). `git checkout COMMIT -- PFAD` macht dasselbe."
+            },
+            "link": "https://git-scm.com/docs/git-restore"
+          },
+          {
+            "name": "git add PATH  git commit -m 'message'",
+            "text": {
+              "en": "Marks changes for the next commit, then records them as a commit.",
+              "de": "Merkt Änderungen für den nächsten Commit vor und hält sie dann als Commit fest."
+            },
+            "link": "https://git-scm.com/docs/git-commit"
+          },
+          {
+            "name": "git merge BRANCH",
+            "text": {
+              "en": "Brings another branch's commits into the current branch. On a conflict, git marks both versions in the file: yours between `<<<<<<<` and `=======`, theirs between `=======` and `>>>>>>>`. Edit the file to the version you want, remove the markers, then `git add` and `git commit`. `git merge --abort` gives up.",
+              "de": "Holt die Commits eines anderen Branches in den aktuellen. Bei einem Konflikt markiert git beide Versionen in der Datei: deine zwischen `<<<<<<<` und `=======`, die andere zwischen `=======` und `>>>>>>>`. Bearbeite die Datei zur gewünschten Version, entferne die Marker, dann `git add` und `git commit`. `git merge --abort` bricht ab."
+            },
+            "link": "https://git-scm.com/docs/git-merge"
+          },
+          {
+            "name": "git revert COMMIT",
+            "text": {
+              "en": "Makes a new commit that undoes COMMIT. The history stays as it is, which is what you want for commits others already have.",
+              "de": "Macht einen neuen Commit, der COMMIT rückgängig macht. Die Geschichte bleibt, wie sie ist, und genau das will man bei Commits, die andere schon haben."
+            },
+            "link": "https://git-scm.com/docs/git-revert"
+          },
+          {
+            "name": "git cherry-pick COMMIT",
+            "text": {
+              "en": "Copies one commit onto the current branch.",
+              "de": "Kopiert einen einzelnen Commit auf den aktuellen Branch."
+            },
+            "link": "https://git-scm.com/docs/git-cherry-pick"
+          }
+        ]
+      }
+    ]
+  }
+}

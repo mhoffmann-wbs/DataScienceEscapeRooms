@@ -13088,6 +13088,384 @@ function onWall(index, src, wall, seed = 3) {
 }
 // --- end linux-lighthouse ---
 
+// --- git-retraction (tiles 1136-1167) ---
+// The Retraction: the seagrass group's lab and offices at a marine station, late evening, a dark harbour outside.
+// Pale sea-green plaster walls with a wooden dado, grey linoleum, blue wet-lab tiles, screens glowing.
+// B wall face, B+1 / B+2 the same turned for a left / right wall, B+3 B+4 linoleum, B+5 wet-lab tiles, B+6 rug (decor),
+// B+7 harbour window (wall), B+8 harbour window on a left wall, B+9 desk with the printed paper, B+10 analysis
+// workstation (two monitors), B+11 Lukas's desk (laptop, stickers), B+12 plotter with a figure, B+13 manuscript desk,
+// B+14 cabinet with a sticky note, B+15 Maren's computer showing an email, B+16 editor's email printout (wall),
+// B+17 paper printout with a bar chart (wall), B+18 framed photo of four divers (wall), B+19 eelgrass aquarium,
+// B+20 sample jars shelf (wall), B+21 whiteboard with a graph (wall), B+22 wetsuits on hooks (wall), B+23 scuba tank,
+// B+24 bookshelf with journals, B+25 coffee machine, B+26 chair (walkable), B+27 plant, B+28 plain desk with a mug,
+// B+29 wet-lab bench with sample jars, B+30 fins and mask on a hook (wall), B+31 long rug (decor)
+{
+  const B = blockOf('git-retraction');
+  const PLASTER = [150, 176, 168];
+  const DADO = [112, 90, 66];
+  const LINO = [136, 140, 144];
+  const TEAL = [72, 120, 140];
+  const INK = [34, 34, 42];
+  const PAPER = [236, 234, 220];
+  const SCR = [16, 26, 34];
+  const GREEN = [90, 230, 120];
+  const BLUE = [80, 150, 230];
+  const RED = [200, 60, 50];
+  const YEL = [250, 232, 110];
+  const OAKD = [150, 116, 84];
+  const GRN = [70, 140, 80];
+  const line = (o, x0, y0, x1, y1, col) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) o.set(Math.round(x0 + ((x1 - x0) * i) / (n || 1)), Math.round(y0 + ((y1 - y0) * i) / (n || 1)), col);
+  };
+  const gWall = (g) => {
+    g.rect(0, 0, T, T, PLASTER);
+    g.noise(0, 0, T, T, 0.06, B);
+    g.rect(0, 0, T, 2, sh(PLASTER, 0.75));
+    g.rect(0, 2, T, 1, sh(PLASTER, 1.1));
+    g.rect(0, 22, T, 10, DADO);
+    g.rect(0, 22, T, 1, sh(DADO, 1.3));
+    for (let x = 4; x < T; x += 8) g.rect(x, 24, 1, 8, sh(DADO, 0.75));
+  };
+  drawTile(B, gWall);
+  drawTile(B + 1, turned(gWall, 'ccw'));
+  drawTile(B + 2, turned(gWall, 'cw'));
+  for (const [i, seed] of [[3, 33], [4, 43]]) {
+    drawTile(B + i, (g) => {
+      g.rect(0, 0, T, T, LINO);
+      g.noise(0, 0, T, T, 0.07, B + seed);
+      g.rect(0, 0, T, 1, sh(LINO, 0.82));
+      g.rect(0, 0, 1, T, sh(LINO, 0.82));
+      const r = rng(B + seed);
+      for (let k = 0; k < (i === 4 ? 10 : 4); k++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(LINO, 1.18));
+      if (i === 4) g.rect(8, 20, 7, 1, sh(LINO, 0.9));
+    });
+  }
+  drawTile(B + 5, (g) => {
+    const C = [150, 182, 196];
+    g.rect(0, 0, T, T, C);
+    g.noise(0, 0, T, T, 0.05, B + 53);
+    for (const p of [0, 16]) { g.rect(0, p, T, 1, sh(C, 0.78)); g.rect(p, 0, 1, T, sh(C, 0.78)); }
+    g.rect(1, 1, 14, 1, sh(C, 1.15));
+    g.rect(17, 17, 14, 1, sh(C, 1.15));
+  });
+  drawTile(B + 6, (g) => {
+    g.rect(2, 8, 28, 18, [60, 90, 110, 235]);
+    g.rect(4, 10, 24, 14, [96, 130, 146, 235]);
+    g.rect(4, 10, 24, 1, [150, 180, 190, 235]);
+    for (const x of [3, 6, 9, 12, 15, 18, 21, 24, 27]) g.rect(x, 26, 1, 2, [60, 90, 110, 235]);
+  });
+  drawTile(B + 31, (g) => {
+    g.rect(0, 9, T, 15, [150, 70, 60, 235]);
+    g.rect(0, 11, T, 11, [196, 150, 100, 235]);
+    g.rect(0, 14, T, 5, [150, 70, 60, 235]);
+  });
+  const desk = (index, top, colour = OAKD) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  const hung = (index, draw, face = gWall) =>
+    drawTile(index, (g) => {
+      face(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  const monitor = (o, x, y, w, h, content) => {
+    o.box(x, y, w, h, [44, 48, 58], 1.3);
+    o.rect(x + 1, y + 1, w - 2, h - 3, SCR);
+    content(x + 1, y + 1, w - 2, h - 3);
+    o.rect(x + Math.floor(w / 2) - 1, y + h, 3, 2, [70, 74, 84]);
+  };
+  const night = (o, x, y, w, h) => {
+    o.rect(x, y, w, h, [20, 28, 46]);
+    o.rect(x, y + Math.floor(h * 0.6), w, h - Math.floor(h * 0.6), [30, 44, 70]);
+    o.set(x + 3, y + 3, [250, 240, 190]);
+    o.set(x + w - 5, y + 5, [250, 240, 190]);
+    for (const dx of [4, 9, 14]) o.rect(x + dx, y + Math.floor(h * 0.6) - 1, 2, 1, [250, 200, 90]);
+    o.rect(x + 2, y + Math.floor(h * 0.6) + 3, 5, 1, [90, 120, 160]);
+  };
+  const FRAME = [226, 226, 218];
+  hung(B + 7, (o) => {
+    o.box(4, 2, 24, 22, FRAME, 1.05, 0.85);
+    night(o, 6, 4, 20, 18);
+    o.rect(15, 4, 2, 18, FRAME);
+    o.rect(6, 12, 20, 2, FRAME);
+    o.rect(3, 24, 26, 2, [150, 150, 144]);
+  });
+  hung(B + 8, (o) => {
+    o.box(6, 2, 20, 22, FRAME, 1.05, 0.85);
+    night(o, 8, 4, 16, 18);
+    o.rect(15, 4, 2, 18, FRAME);
+    o.rect(8, 12, 16, 2, FRAME);
+  }, turned(gWall, 'ccw'));
+  // B+9 desk with the printed paper (a thick manuscript, a pen)
+  desk(B + 9, (o) => {
+    o.box(3, 4, 15, 11, PAPER, 1.04, 0.85);
+    o.box(5, 3, 15, 11, PAPER, 1.04, 0.85);
+    for (const y of [5, 7, 9, 11]) o.rect(7, y, 11 - (y % 3), 1, [120, 120, 135]);
+    o.rect(7, 5, 11, 1, INK);
+    o.rect(22, 8, 7, 5, [250, 248, 238]);
+    o.rect(22, 15, 6, 1, BLUE);
+    o.box(24, 3, 4, 4, [236, 236, 236], 1.1);
+  });
+  // B+10 analysis workstation: two monitors with numbers and a plot
+  desk(B + 10, (o) => {
+    monitor(o, 1, 1, 14, 11, (x, y, w, h) => {
+      for (const k of [0, 2, 4, 6]) o.rect(x + 1, y + 1 + k, w - 3 - (k % 3), 1, GREEN);
+    });
+    monitor(o, 17, 1, 14, 11, (x, y, w, h) => {
+      line(o, x + 1, y + h - 2, x + 4, y + 4, BLUE);
+      line(o, x + 4, y + 4, x + 8, y + 6, BLUE);
+      line(o, x + 8, y + 6, x + w - 2, y + 1, BLUE);
+      o.rect(x + 1, y + h - 1, w - 2, 1, [90, 96, 110]);
+    });
+    o.rect(10, 15, 12, 3, [210, 214, 220]);
+  });
+  // B+11 Lukas's desk: a laptop covered in stickers, a mug
+  desk(B + 11, (o) => {
+    o.box(3, 3, 18, 11, [190, 194, 202], 1.15, 0.8);
+    o.rect(5, 5, 14, 7, [50, 54, 66]);
+    for (const [x, y, c] of [[6, 6, [240, 120, 60]], [10, 7, [90, 200, 120]], [13, 6, [120, 140, 250]], [8, 9, [250, 220, 80]], [15, 9, [220, 90, 160]], [11, 10, [240, 240, 240]]]) o.rect(x, y, 3, 3, c);
+    o.rect(3, 15, 18, 2, [120, 124, 134]);
+    o.box(24, 7, 5, 6, [210, 90, 70], 1.15);
+    o.rect(29, 9, 1, 3, [210, 90, 70]);
+  });
+  // B+12 plotter / printer with a figure coming out
+  drawTile(B + 12, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.rect(5, 22, 3, 8, [80, 84, 94]);
+      o.rect(24, 22, 3, 8, [80, 84, 94]);
+      o.box(2, 8, 28, 15, [212, 216, 222], 1.1, 0.75);
+      o.rect(4, 10, 24, 3, [150, 156, 166]);
+      o.rect(22, 15, 5, 2, [60, 64, 72]);
+      o.set(24, 16, GREEN);
+      o.box(7, 1, 18, 8, [250, 248, 240], 1.03, 0.86);
+      o.rect(9, 3, 3, 5, BLUE);
+      o.rect(13, 5, 3, 3, BLUE);
+      o.rect(17, 2, 3, 6, BLUE);
+      o.box(7, 22, 18, 7, [250, 248, 240], 1.03, 0.86);
+      o.rect(9, 25, 10, 1, [140, 140, 150]);
+    });
+  });
+  // B+13 manuscript desk: a screen with a document and two cursors
+  desk(B + 13, (o) => {
+    monitor(o, 3, 1, 18, 12, (x, y, w, h) => {
+      o.rect(x + 1, y + 1, w - 2, h - 2, [236, 236, 230]);
+      for (const k of [1, 3, 5, 7]) o.rect(x + 2, y + k, w - 5 - (k % 3), 1, [110, 110, 126]);
+      o.rect(x + 2, y + 2, 6, 1, [200, 80, 70]);
+      o.rect(x + 2, y + 6, 8, 1, [70, 120, 210]);
+    });
+    o.box(23, 8, 6, 6, [236, 236, 236], 1.1);
+    o.rect(6, 15, 14, 2, [210, 214, 220]);
+  });
+  // B+14 a small cabinet with a yellow sticky note and a pen
+  drawTile(B + 14, (g, { obj, shadow }) => {
+    shadow(16, 30, 12, 2);
+    obj((o) => {
+      o.box(5, 10, 22, 19, [190, 194, 200], 1.15, 0.75);
+      o.rect(6, 19, 20, 1, [120, 124, 134]);
+      o.rect(14, 14, 4, 1, [90, 96, 106]);
+      o.rect(14, 23, 4, 1, [90, 96, 106]);
+      o.box(10, 2, 12, 11, YEL, 1.1, 0.85);
+      for (const y of [5, 7, 9]) o.rect(12, y, 8 - (y % 3), 1, [150, 130, 60]);
+      o.rect(23, 6, 1, 6, BLUE);
+    });
+  });
+  // B+15 Maren's computer: a big monitor showing an email, a keyboard
+  desk(B + 15, (o) => {
+    monitor(o, 3, 0, 24, 13, (x, y, w, h) => {
+      o.rect(x, y, w, 2, [60, 110, 190]);
+      o.rect(x + 1, y + 3, 5, 1, [170, 180, 200]);
+      o.rect(x + 1, y + 5, w - 3, 1, [110, 120, 140]);
+      for (const k of [7, 9]) o.rect(x + 1, y + k, w - 4 - (k % 4), 1, [200, 206, 216]);
+    });
+    o.rect(7, 15, 16, 2, [70, 74, 84]);
+    o.box(25, 13, 5, 6, [236, 232, 220], 1.1);
+  }, [126, 90, 60]);
+  // B+16 editor's email printout pinned to a board
+  hung(B + 16, (o) => {
+    o.box(3, 2, 26, 21, [170, 120, 80], 1.2, 0.8);
+    o.box(8, 4, 15, 18, [250, 250, 244], 1.03, 0.86);
+    o.rect(9, 5, 13, 2, [60, 110, 190]);
+    for (const y of [9, 11, 13, 15, 17]) o.rect(10, y, 11 - (y % 3), 1, [120, 120, 135]);
+    o.rect(15, 3, 2, 2, RED);
+  });
+  // B+17 the paper printout with a bar chart
+  hung(B + 17, (o) => {
+    o.box(5, 1, 22, 24, [250, 250, 244], 1.03, 0.86);
+    o.rect(8, 4, 16, 1, INK);
+    o.rect(8, 6, 10, 1, [120, 120, 135]);
+    o.rect(9, 20, 15, 1, INK);
+    o.rect(9, 9, 1, 11, INK);
+    for (const [x, h, c] of [[11, 4, [100, 130, 180]], [15, 9, [90, 170, 120]], [19, 6, [100, 130, 180]]]) o.rect(x, 20 - h, 3, h, c);
+    o.rect(15, 8, 3, 1, RED);
+  });
+  // B+18 framed photo of four divers on a boat
+  hung(B + 18, (o) => {
+    o.box(2, 3, 28, 19, [96, 66, 40], 1.2, 0.75);
+    o.rect(4, 5, 24, 15, [150, 200, 226]);
+    o.rect(4, 14, 24, 6, [60, 120, 150]);
+    o.rect(4, 15, 24, 3, [210, 130, 60]);
+    for (const [i, c] of [[0, [40, 44, 56]], [1, [230, 190, 40]], [2, [40, 44, 56]], [3, [200, 70, 60]]]) {
+      o.rect(7 + i * 5, 11, 3, 5, c);
+      o.rect(7 + i * 5, 9, 3, 3, [236, 200, 170]);
+    }
+  });
+  // B+19 eelgrass aquarium on a stand
+  drawTile(B + 19, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.rect(4, 22, 3, 8, [80, 84, 94]);
+      o.rect(25, 22, 3, 8, [80, 84, 94]);
+      o.box(2, 4, 28, 19, [170, 216, 214, 235], 1.1, 0.8);
+      o.rect(3, 9, 26, 13, [70, 150, 150, 235]);
+      o.rect(3, 9, 26, 1, [190, 232, 230]);
+      for (const x of [6, 10, 14, 18, 22, 26]) {
+        o.rect(x, 12 + (x % 3), 1, 10 - (x % 3), GRN);
+        o.rect(x + 1, 15 + (x % 4), 1, 7 - (x % 4), [50, 110, 66]);
+      }
+      o.rect(3, 21, 26, 2, [196, 180, 130]);
+      o.rect(3, 2, 26, 3, [214, 218, 224]);
+    });
+  });
+  // B+20 sample jars on a shelf (wall)
+  hung(B + 20, (o) => {
+    o.rect(2, 22, 28, 2, OAKD);
+    o.rect(2, 24, 28, 1, [70, 50, 32]);
+    for (const [i, c] of [[0, [90, 170, 110, 220]], [1, [196, 170, 100, 220]], [2, [90, 170, 110, 220]], [3, [150, 190, 210, 220]]]) {
+      o.box(4 + i * 7, 10, 5, 12, c, 1.1, 0.85);
+      o.rect(4 + i * 7, 8, 5, 2, [236, 236, 236]);
+    }
+  });
+  // B+21 whiteboard with a graph
+  hung(B + 21, (o) => {
+    o.box(2, 3, 28, 19, [140, 144, 154], 1.1, 0.8);
+    o.rect(4, 5, 24, 15, [244, 246, 248]);
+    o.rect(7, 8, 1, 9, INK);
+    o.rect(7, 17, 17, 1, INK);
+    line(o, 8, 15, 13, 12, [60, 110, 200]);
+    line(o, 13, 12, 17, 13, [60, 110, 200]);
+    line(o, 17, 13, 23, 8, [60, 110, 200]);
+    o.rect(20, 7, 7, 1, RED);
+    o.rect(5, 21, 8, 1, [220, 80, 70]);
+  });
+  // B+22 wetsuits on hooks (wall)
+  hung(B + 22, (o) => {
+    o.rect(5, 2, 22, 2, [80, 84, 94]);
+    for (const [x, c] of [[6, [30, 34, 44]], [17, [40, 70, 120]]]) {
+      o.box(x, 4, 9, 6, c, 1.2, 0.8);
+      o.rect(x - 2, 5, 3, 13, c);
+      o.rect(x + 8, 5, 3, 13, c);
+      o.rect(x + 1, 10, 3, 13, c);
+      o.rect(x + 5, 10, 3, 13, c);
+      o.rect(x + 3, 4, 1, 12, sh(c, 1.5));
+    }
+  });
+  // B+23 scuba tank (yellow, with a regulator)
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 30, 9, 2);
+    obj((o) => {
+      o.box(10, 5, 12, 24, [226, 190, 40], 1.2, 0.75);
+      o.ellipse(16, 5, 6, 3, [226, 190, 40]);
+      o.rect(14, 1, 4, 3, [150, 154, 164]);
+      o.rect(19, 2, 5, 2, [150, 154, 164]);
+      o.rect(10, 15, 12, 2, [60, 60, 66]);
+      o.rect(12, 7, 2, 18, [250, 230, 120]);
+      o.rect(10, 26, 12, 3, [60, 60, 66]);
+    });
+  });
+  // B+24 bookshelf with journals
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.box(3, 0, 26, 30, [126, 90, 60], 1.15, 0.7);
+      o.rect(5, 2, 22, 26, [60, 44, 32]);
+      for (const y of [2, 11, 20]) {
+        o.rect(5, y + 8, 22, 1, [150, 116, 84]);
+        let x = 6;
+        for (let k = 0; k < 9; k++) {
+          const w = 2 + (k % 3);
+          o.rect(x, y + 1 + (k % 2), w, 7 - (k % 2), [[40, 100, 140], [200, 200, 190], [70, 130, 90], [170, 60, 56]][(k + y) % 4]);
+          x += w;
+          if (x > 25) break;
+        }
+      }
+    });
+  });
+  // B+25 coffee machine on a small counter
+  drawTile(B + 25, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      o.box(3, 18, 26, 11, [196, 200, 206], 1.15, 0.75);
+      o.box(6, 3, 16, 16, [40, 44, 54], 1.3, 0.7);
+      o.rect(8, 6, 12, 3, [210, 214, 220]);
+      o.set(10, 7, RED);
+      o.rect(12, 11, 4, 3, [90, 94, 104]);
+      o.box(11, 14, 6, 4, [236, 236, 236], 1.1);
+      o.box(23, 13, 5, 6, [230, 230, 224], 1.1);
+      o.rect(23, 14, 5, 1, [200, 80, 70]);
+    });
+  });
+  // B+26 office chair (walkable)
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.box(9, 4, 14, 10, [50, 56, 70], 1.2, 0.7);
+      o.box(8, 14, 16, 6, [66, 74, 92], 1.2, 0.8);
+      o.rect(15, 20, 2, 6, [90, 94, 104]);
+      o.rect(9, 26, 14, 2, [90, 94, 104]);
+    });
+  });
+  // B+27 potted plant
+  drawTile(B + 27, (g, { obj, shadow }) => {
+    shadow(16, 30, 9, 2);
+    obj((o) => {
+      o.box(10, 20, 12, 10, [190, 110, 70], 1.2, 0.75);
+      for (const [x, y, rx, ry] of [[16, 10, 5, 8], [10, 14, 4, 6], [22, 14, 4, 6], [16, 5, 3, 5]]) o.ellipse(x, y, rx, ry, GRN);
+      o.rect(16, 8, 1, 12, [50, 110, 66]);
+    });
+  });
+  // B+28 plain desk with a mug and a notebook
+  desk(B + 28, (o) => {
+    o.box(4, 6, 12, 8, [236, 232, 214], 1.05, 0.85);
+    o.rect(5, 8, 9, 1, [120, 120, 135]);
+    o.rect(5, 10, 7, 1, [120, 120, 135]);
+    o.box(21, 7, 6, 7, [70, 130, 170], 1.15);
+    o.rect(27, 9, 2, 3, [70, 130, 170]);
+  });
+  // B+29 wet-lab bench with sample jars and a microscope
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      benchBase(o);
+      for (const [i, c] of [[0, [90, 170, 110, 230]], [1, [196, 170, 100, 230]]]) {
+        o.box(3 + i * 7, 5, 5, 9, c, 1.1, 0.85);
+        o.rect(3 + i * 7, 3, 5, 2, [236, 236, 236]);
+      }
+      o.box(20, 6, 8, 3, [50, 54, 64], 1.3);
+      o.rect(23, 9, 2, 5, [50, 54, 64]);
+      o.rect(22, 3, 4, 3, [70, 74, 84]);
+    });
+  });
+  // B+30 fins and a mask on a hook (wall)
+  hung(B + 30, (o) => {
+    o.rect(14, 2, 4, 2, [80, 84, 94]);
+    o.box(11, 4, 10, 18, [230, 190, 40], 1.2, 0.8);
+    o.rect(11, 14, 10, 8, [200, 160, 30]);
+    o.box(21, 6, 8, 6, [40, 44, 56], 1.3);
+    o.rect(23, 8, 4, 2, [150, 200, 226]);
+  });
+  solid(B, B + 1, B + 2, ...range(B + 7, B + 25), B + 27, B + 28, B + 29, B + 30);
+}
+// --- end git-retraction ---
+
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.
 // Recolourable parts are drawn in marker colours that encode a shade factor f as v = f * 100:
