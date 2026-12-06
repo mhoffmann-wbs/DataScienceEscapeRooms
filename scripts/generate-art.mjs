@@ -12351,6 +12351,332 @@ function onWall(index, src, wall, seed = 3) {
 }
 // --- end lobby extras ---
 
+// --- linux-basement (tiles 1072-1103) ---
+// Lights Out: the server basement of Nordhafen Hosting on a storm night, power cut, emergency lighting only. Dim
+// blue-grey concrete, red and amber emergency lamps, dark racks with a few dead or blinking LEDs, an ops corner with
+// Sanna's desk, and an anteroom with the exit (the silver Cloud door in the left wall), keypad and noticeboard.
+// B wall face (concrete), B+1 / B+2 the same turned for a left / right wall, B+3 B+4 concrete floors,
+// B+5 yellow safety line (decor), B+6 cable tray (decor), B+7 dead rack, B+8 rack with LEDs, B+9 / B+10 tall rack
+// (top, bottom), B+11 Sanna's desk with a terminal, B+12 log printer, B+13 UPS console, B+14 security monitor,
+// B+15 badge cabinet (wall), B+16 keypad on a post, B+17 stopped wall clock, B+18 noticeboard, B+19 storm printout
+// on a desk, B+20 rules poster, B+21 emergency lamp, B+22 coffee machine, B+23 chair, B+24 cable bundle,
+// B+25 fire extinguisher (wall), B+26 plant, B+27 amber glow (decor), B+28 rack with a green LED, B+29 empty desk,
+// B+30 emergency lamp on a left wall, B+31 puddle (decor)
+{
+  const B = blockOf('linux-basement');
+  const CONC = [92, 98, 108];
+  const CWALL = [78, 86, 100];
+  const CTOP = [34, 38, 48];
+  const RACK = [34, 38, 46];
+  const INK = [30, 32, 40];
+  const RED = [220, 56, 50];
+  const AMBER = [250, 170, 60];
+  const GREENLED = [90, 230, 120];
+  const PAPER = [226, 224, 208];
+  const SCR = [14, 22, 24];
+  const DESK = [86, 92, 104];
+  const line = (o, x0, y0, x1, y1, col) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) o.set(Math.round(x0 + ((x1 - x0) * i) / (n || 1)), Math.round(y0 + ((y1 - y0) * i) / (n || 1)), col);
+  };
+  const cWall = (g) => {
+    g.rect(0, 0, T, T, CWALL);
+    g.noise(0, 0, T, T, 0.1, B);
+    g.rect(0, 0, T, 2, sh(CWALL, 0.7));
+    g.rect(0, 2, T, 1, sh(CWALL, 1.12));
+    g.rect(0, 16, T, 1, sh(CWALL, 0.85));
+    g.rect(0, 26, T, 6, [58, 62, 72]);
+    g.rect(0, 26, T, 1, sh([58, 62, 72], 1.2));
+    g.rect(0, 29, T, 3, [200, 170, 50, 200]);
+    for (let x = 0; x < T; x += 8) g.rect(x, 29, 4, 3, [30, 30, 34, 230]);
+  };
+  drawTile(B, cWall);
+  drawTile(B + 1, turned(cWall, 'ccw'));
+  drawTile(B + 2, turned(cWall, 'cw'));
+  for (const [i, seed] of [[3, 31], [4, 41]]) {
+    drawTile(B + i, (g) => {
+      g.rect(0, 0, T, T, CONC);
+      g.noise(0, 0, T, T, 0.14, B + seed);
+      g.rect(0, 0, T, 1, sh(CONC, 0.78));
+      g.rect(0, 0, 1, T, sh(CONC, 0.82));
+      const r = rng(B + seed);
+      for (let k = 0; k < 14; k++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(CONC, 0.72));
+      if (i === 4) {
+        line(g, 4, 28, 12, 20, sh(CONC, 0.6));
+        line(g, 12, 20, 14, 14, sh(CONC, 0.6));
+        line(g, 13, 17, 21, 15, sh(CONC, 0.6));
+        g.ellipse(24, 9, 4, 2, alpha([30, 32, 40], 50));
+      }
+    });
+  }
+  // B+5 yellow safety line (decor)
+  drawTile(B + 5, (g) => {
+    g.rect(0, 13, T, 6, [190, 160, 44, 230]);
+    for (let x = -4; x < T; x += 10) for (let k = 0; k < 6; k++) g.rect(x + k, 13 + k, 5, 1, [30, 30, 34, 235]);
+  });
+  // B+6 cable tray in the floor (decor): a steel grating with cables
+  drawTile(B + 6, (g) => {
+    g.rect(0, 10, T, 12, [60, 64, 72, 240]);
+    g.rect(0, 10, T, 1, [120, 126, 140]);
+    g.rect(0, 21, T, 1, [30, 32, 38]);
+    for (let x = 2; x < T; x += 5) g.rect(x, 11, 1, 10, [34, 36, 44]);
+    g.rect(0, 14, T, 2, [40, 70, 130]);
+    g.rect(0, 17, T, 2, [170, 60, 50]);
+  });
+  /** One rack unit row: a slot, with an LED each side. */
+  const slots = (o, x, y, w, rows, leds) => {
+    for (let r = 0; r < rows; r++) {
+      const yy = y + r * 5;
+      o.rect(x, yy, w, 4, [52, 58, 68]);
+      o.rect(x, yy, w, 1, [76, 84, 98]);
+      for (let k = 0; k < 4; k++) o.rect(x + 4 + k * 3, yy + 2, 2, 1, [24, 26, 32]);
+      const led = leds[r];
+      if (led) o.set(x + w - 3, yy + 2, led);
+      else o.set(x + w - 3, yy + 2, [60, 40, 40]);
+    }
+  };
+  const rackBody = (o, h) => {
+    o.box(2, 0, 28, h, RACK, 1.5, 0.7);
+    o.rect(4, 2, 24, h - 4, [20, 22, 28]);
+  };
+  const singleRack = (index, leds) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 30, 14, 2);
+      obj((o) => {
+        rackBody(o, 30);
+        slots(o, 6, 4, 20, 5, leds);
+      });
+    });
+  singleRack(B + 7, [null, null, null, null, null]);
+  singleRack(B + 8, [[230, 70, 50], null, AMBER, null, [230, 70, 50]]);
+  singleRack(B + 28, [null, GREENLED, null, null, null]);
+  drawPiece([[B + 9], [B + 10]], (g, { obj, shadow }) => {
+    shadow(16, 62, 14, 2);
+    obj((o) => {
+      rackBody(o, 62);
+      slots(o, 6, 4, 20, 5, [null, AMBER, null, null, null]);
+      slots(o, 6, 31, 20, 6, [null, null, [230, 70, 50], null, null, null]);
+    });
+  });
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  // B+11 Sanna's desk: a terminal with a green prompt, keyboard, a mug
+  deskWith(B + 11, DESK, (o) => {
+    o.box(3, 1, 18, 12, [44, 48, 58], 1.3);
+    o.rect(4, 2, 16, 8, SCR);
+    o.rect(5, 3, 2, 1, GREENLED);
+    o.rect(8, 3, 6, 1, [60, 140, 90]);
+    o.rect(5, 5, 8, 1, [60, 140, 90]);
+    o.rect(5, 7, 2, 1, GREENLED);
+    o.rect(10, 12, 2, 1, [90, 94, 104]);
+    o.box(5, 14, 13, 2, [150, 156, 168], 1.1);
+    o.box(24, 7, 5, 6, [240, 240, 244], 1.1);
+    o.rect(25, 8, 3, 1, RED);
+    o.box(22, 10, 2, 2, [200, 200, 210], 1.1);
+  });
+  // B+12 dot-matrix log printer with a fan of paper
+  deskWith(B + 12, DESK, (o) => {
+    o.box(7, 2, 18, 4, PAPER, 1, 0.85);
+    for (const x of [10, 14, 18, 21]) o.rect(x, 3, 3, 1, [120, 120, 130]);
+    o.box(3, 6, 26, 8, [196, 192, 176], 1.1, 0.8);
+    o.rect(5, 8, 16, 2, [70, 74, 84]);
+    o.set(24, 9, GREENLED);
+    o.set(26, 9, RED);
+    o.box(9, 13, 14, 3, PAPER, 1, 0.85);
+    o.rect(11, 14, 10, 1, [120, 120, 130]);
+  });
+  // B+13 UPS console: a grey cabinet with a small display showing a battery
+  drawTile(B + 13, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.box(3, 1, 26, 29, [120, 126, 138], 1.25, 0.7);
+      o.rect(6, 4, 20, 10, [18, 24, 26]);
+      o.box(10, 6, 12, 6, [60, 200, 120], 1.1, 0.7);
+      o.rect(10, 7, 12, 4, [18, 24, 26]);
+      o.rect(10, 7, 4, 4, AMBER);
+      o.rect(22, 8, 2, 2, [60, 200, 120]);
+      o.rect(6, 17, 20, 1, [70, 74, 84]);
+      o.rect(6, 20, 20, 1, [70, 74, 84]);
+      o.set(8, 16, RED);
+      o.set(11, 16, AMBER);
+      for (let k = 0; k < 6; k++) o.rect(7 + k * 3, 23, 2, 4, [90, 96, 108]);
+    });
+  });
+  // B+14 security monitor on a desk: a grid of badge numbers
+  deskWith(B + 14, DESK, (o) => {
+    o.box(2, 0, 28, 13, [40, 44, 54], 1.3);
+    o.rect(3, 1, 26, 9, [16, 22, 34]);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o.rect(5 + c * 6, 2 + r * 2, 4, 1, c === 1 && r === 2 ? AMBER : [90, 150, 200]);
+    o.rect(14, 13, 4, 1, [90, 94, 104]);
+    o.box(8, 15, 14, 2, [150, 156, 168], 1.1);
+    o.box(24, 15, 5, 3, [200, 198, 186], 1.05);
+  });
+  /** A wall tile with something hung on it. */
+  const hung = (index, draw, face = cWall) =>
+    drawTile(index, (g) => {
+      face(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  // B+15 badge cabinet: grey steel, rows of hooks with badges and lanyards
+  hung(B + 15, (o) => {
+    o.box(3, 1, 26, 24, [112, 120, 132], 1.25, 0.7);
+    o.rect(5, 3, 22, 20, [70, 76, 88]);
+    for (const y of [6, 14]) {
+      for (let k = 0; k < 5; k++) {
+        o.rect(7 + k * 4, y, 1, 3, [200, 200, 210]);
+        o.box(6 + k * 4, y + 3, 3, 4, [236, 236, 240], 1, 0.85);
+        o.set(7 + k * 4, y + 4, k === 2 ? RED : [60, 120, 200]);
+      }
+    }
+    o.rect(24, 12, 2, 2, AMBER);
+  });
+  // B+16 keypad on a steel post
+  drawTile(B + 16, (g, { obj, shadow }) => {
+    shadow(16, 30, 9, 2);
+    obj((o) => {
+      o.rect(13, 16, 6, 14, [80, 86, 98]);
+      o.box(8, 28, 16, 3, [90, 96, 108], 1.2);
+      o.box(7, 2, 18, 17, [70, 76, 88], 1.3, 0.7);
+      o.rect(9, 4, 14, 4, [18, 30, 22]);
+      o.rect(10, 5, 8, 2, [90, 220, 120]);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.rect(9 + c * 5, 9 + r * 3, 4, 2, [200, 204, 214]);
+      o.set(23, 4, RED);
+    });
+  });
+  // B+17 round wall clock stopped at 23:47: hour hand just short of 12, minute hand at 47 minutes
+  hung(B + 17, (o) => {
+    o.ellipse(16, 12, 11, 11, [40, 44, 52]);
+    o.ellipse(16, 12, 9.5, 9.5, [226, 226, 214]);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      o.set(16 + Math.sin(a) * 8, 12 - Math.cos(a) * 8, INK);
+    }
+    line(o, 16, 12, 14, 6, INK);
+    line(o, 16, 12, 10, 15, INK);
+    line(o, 16, 12, 10, 16, RED);
+    o.set(16, 12, RED);
+  });
+  // B+18 noticeboard: cork with a canteen menu, a flyer and a lost-badge note
+  hung(B + 18, (o) => {
+    o.box(1, 1, 30, 23, [96, 70, 48], 1.2, 0.7);
+    o.rect(3, 3, 26, 19, [170, 130, 90]);
+    o.box(5, 4, 8, 10, PAPER, 1.05, 0.85);
+    for (const y of [6, 8, 10, 12]) o.rect(6, y, 6, 1, [130, 130, 140]);
+    o.box(15, 5, 7, 8, [236, 180, 90], 1.1, 0.85);
+    o.rect(16, 7, 5, 1, [110, 70, 40]);
+    o.box(15, 14, 13, 7, [250, 236, 140], 1.1, 0.85);
+    o.rect(17, 16, 9, 1, RED);
+    o.rect(17, 18, 7, 1, [120, 110, 70]);
+    o.set(9, 4, RED);
+    o.set(18, 5, [60, 120, 200]);
+    o.box(23, 5, 5, 7, [210, 220, 236], 1.05, 0.85);
+  });
+  // B+19 desk with the storm warning printout and a torch
+  deskWith(B + 19, DESK, (o) => {
+    o.box(4, 4, 15, 11, PAPER, 1.05, 0.85);
+    o.rect(6, 6, 11, 2, RED);
+    for (const y of [10, 12]) o.rect(6, y, 9, 1, [120, 120, 130]);
+    o.set(16, 6, [250, 250, 252]);
+    o.box(22, 9, 7, 4, [230, 190, 40], 1.15, 0.75);
+    o.rect(28, 10, 1, 2, [250, 250, 200]);
+  });
+  // B+20 rules poster: a white sheet with a heading and numbered lines
+  hung(B + 20, (o) => {
+    o.box(6, 1, 20, 23, [236, 236, 228], 1.05, 0.85);
+    o.rect(8, 3, 16, 3, [200, 60, 50]);
+    for (let k = 0; k < 5; k++) {
+      o.rect(8, 8 + k * 3, 2, 1, [60, 60, 70]);
+      o.rect(11, 8 + k * 3, 11 - (k % 3), 1, [130, 130, 140]);
+    }
+  });
+  /** An emergency lamp: a dark box with a glowing red lens and a halo on the wall. */
+  const lamp = (o) => {
+    o.ellipse(16, 11, 13, 9, [250, 80, 60, 26]);
+    o.box(8, 6, 16, 10, [50, 52, 60], 1.3);
+    o.rect(10, 8, 12, 6, RED);
+    o.rect(11, 9, 5, 2, [255, 170, 150]);
+    o.rect(14, 16, 4, 3, [50, 52, 60]);
+  };
+  hung(B + 21, lamp);
+  // B+22 coffee machine on a low table, a carafe of coffee
+  deskWith(B + 22, [70, 74, 84], (o) => {
+    o.box(5, 0, 14, 13, [180, 182, 188], 1.2, 0.7);
+    o.rect(7, 2, 10, 3, [30, 32, 38]);
+    o.set(15, 3, RED);
+    o.rect(8, 7, 8, 5, [40, 40, 46]);
+    o.box(21, 6, 7, 7, [190, 220, 230], 1.15, 0.8);
+    o.rect(22, 9, 5, 3, [70, 40, 28]);
+  });
+  // B+23 office chair seen from the front
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 29, 10, 2);
+    obj((o) => {
+      o.box(9, 4, 14, 10, [54, 58, 70], 1.3, 0.7);
+      o.box(8, 14, 16, 6, [64, 68, 82], 1.25, 0.7);
+      o.rect(15, 20, 2, 6, [40, 42, 50]);
+      o.rect(9, 26, 14, 2, [40, 42, 50]);
+      o.rect(8, 27, 2, 2, [30, 30, 34]);
+      o.rect(22, 27, 2, 2, [30, 30, 34]);
+    });
+  });
+  // B+24 a bundle of network cables on the floor, blue, red and yellow
+  drawTile(B + 24, (g, { obj }) => {
+    obj((o) => {
+      for (const [col, y] of [[[40, 80, 170], 22], [[190, 60, 50], 24], [[220, 190, 60], 26]]) {
+        for (let x = 3; x < 29; x++) o.set(x, y + Math.round(Math.sin(x / 3 + y) * 2), col);
+        for (let x = 3; x < 29; x++) o.set(x, y + 1 + Math.round(Math.sin(x / 3 + y) * 2), sh(col, 0.8));
+      }
+      o.ellipse(16, 19, 6, 3, [30, 32, 38]);
+    });
+  });
+  // B+25 fire extinguisher hung on the wall
+  hung(B + 25, (o) => {
+    o.box(11, 4, 10, 18, RED, 1.25, 0.7);
+    o.rect(13, 1, 6, 4, [40, 40, 46]);
+    o.rect(19, 2, 4, 2, [40, 40, 46]);
+    o.rect(11, 11, 10, 4, [236, 236, 230]);
+    o.rect(9, 8, 14, 1, [60, 60, 66]);
+  });
+  // B+26 a plant in a grey pot
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 30, 9, 2);
+    obj((o) => {
+      o.box(10, 20, 12, 10, [96, 100, 110], 1.2, 0.7);
+      for (const [x, y, rx] of [[16, 8, 4], [10, 12, 4], [22, 12, 4], [13, 16, 3], [19, 16, 3]]) o.ellipse(x, y, rx, 5, [46, 110, 74]);
+      o.ellipse(16, 11, 3, 6, [70, 140, 90]);
+    });
+  });
+  // B+27 amber glow (decor): a soft pool of light on the floor
+  drawTile(B + 27, (g) => {
+    for (let k = 0; k < 6; k++) g.ellipse(16, 16, 15 - k * 2, 15 - k * 2, [250, 120, 60, 12]);
+  });
+  // B+29 an empty steel desk with a cable and a notepad
+  deskWith(B + 29, DESK, (o) => {
+    o.box(6, 8, 10, 5, PAPER, 1.05, 0.85);
+    o.rect(8, 10, 6, 1, [120, 120, 130]);
+    o.rect(20, 11, 8, 1, [40, 80, 170]);
+  });
+  // B+30 emergency lamp on a left wall
+  hung(B + 30, (o) => lamp(o), turned(cWall, 'ccw'));
+  // B+31 a puddle of storm water (decor) with a wet footprint
+  drawTile(B + 31, (g) => {
+    g.ellipse(14, 17, 11, 6, [60, 90, 130, 120]);
+    g.ellipse(12, 15, 5, 2, [150, 190, 230, 100]);
+    g.ellipse(24, 24, 3, 2, [60, 90, 130, 100]);
+  });
+  solid(B, B + 1, B + 2, ...range(B + 7, B + 22), B + 25, B + 26, B + 28, B + 29, B + 30);
+}
+// --- end linux-basement ---
+
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.
 // Recolourable parts are drawn in marker colours that encode a shade factor f as v = f * 100:

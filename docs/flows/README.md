@@ -28,3 +28,4 @@ One page per room with a Mermaid flowchart of every station, clue, data file and
 - [The Pass Road](ml-avalanche.md) (`ml-avalanche`)
 - [The Fraud Desk](ml-fraud.md) (`ml-fraud`)
 - [The Loan Committee](ml-loans.md) (`ml-loans`)
+- [Lights Out](linux-basement.md) (`linux-basement`)

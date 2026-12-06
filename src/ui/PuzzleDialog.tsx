@@ -399,7 +399,8 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
               </div>
               {showDiff && <DiffView before={starter} after={code} />}
             </div>
-            <OutputView output={output} />
+            {/* A terminal shows its own output; the box below is only for what a check printed. */}
+            {(!machine || output) && <OutputView output={output} />}
           </div>
         )}
       </div>

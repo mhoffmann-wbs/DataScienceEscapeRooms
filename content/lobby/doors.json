@@ -89,28 +89,10 @@
         "en": "Cloud",
         "de": "Cloud"
       },
+      "order": [
+        "linux-basement"
+      ],
       "upcoming": [
-        {
-          "title": {
-            "en": "Lights Out",
-            "de": "Stromausfall"
-          },
-          "difficulty": "beginner",
-          "about": {
-            "tools": [
-              "Linux",
-              "bash"
-            ],
-            "practises": {
-              "en": "Finding your way around a Linux machine: paths, hidden files, reading and searching files, pipes, copying and moving files, help pages.",
-              "de": "Sich auf einem Linux-Rechner zurechtfinden: Pfade, versteckte Dateien, Dateien lesen und durchsuchen, Pipes, Dateien kopieren und verschieben, Hilfeseiten."
-            },
-            "story": {
-              "en": "A storm cuts the power, and the night shift is locked in a hosting company's server basement with only the door controller still running.",
-              "de": "Ein Sturm legt den Strom lahm, und die Nachtschicht sitzt im Serverkeller eines Hosters fest, in dem nur noch der Türrechner läuft."
-            }
-          }
-        },
         {
           "title": {
             "en": "The Last Keeper",

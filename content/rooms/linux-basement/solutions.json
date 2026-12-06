@@ -1,0 +1,20 @@
+{
+  "handover": {
+    "answer": "gull",
+    "code": "cd /srv/shared/handover\nls\nls -a 2026-12-06\ncat 2026-12-06/.night-shift.txt"
+  },
+  "door-log": {
+    "answer": "13",
+    "code": "grep -n POWER /var/log/doorctl/door.log\ntail -n +87 /var/log/doorctl/door.log | grep DENIED | grep -c door=B2"
+  },
+  "ups": {
+    "answer": "38",
+    "code": "find /srv/inventory -name '*gull*' 2>/dev/null\ngrep ups= /srv/inventory/hall-b/row-3/r07-gull.conf\nupsctl --runtime north-2"
+  },
+  "monitor": {
+    "answer": "Olli Berg",
+    "code": "grep -o 'badge=[0-9]*' /var/log/doorctl/door.log | sort | uniq -c | sort -rn | head -3\ncat /srv/doorctl/backup/b-7031.badge"
+  },
+  "badges": "mkdir /srv/doorctl/allow\ncd /srv/doorctl/backup\ngrep -l shift=night *.badge\ncp $(grep -l shift=night *.badge) /srv/doorctl/allow/\nrm /srv/doorctl/allow/b-7031.badge\nls /srv/doorctl/allow",
+  "keypad": "orbit tango pixel lemon"
+}

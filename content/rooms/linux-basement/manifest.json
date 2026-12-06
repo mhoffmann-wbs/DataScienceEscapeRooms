@@ -1,0 +1,563 @@
+{
+  "version": 1,
+  "salt": "571edaca7d47ec3d",
+  "title": {
+    "en": "Lights Out",
+    "de": "Stromausfall"
+  },
+  "category": "cloud",
+  "difficulty": "beginner",
+  "about": {
+    "tools": [
+      "Linux (Debian)",
+      "bash"
+    ],
+    "practises": {
+      "en": "Finding your way around a Linux machine: paths, hidden files, reading and searching files, counting with pipes, finding files, copying files, help pages.",
+      "de": "Sich auf einem Linux-Rechner zurechtfinden: Pfade, versteckte Dateien, Dateien lesen und durchsuchen, mit Pipes zählen, Dateien finden, Dateien kopieren, Hilfeseiten."
+    },
+    "story": {
+      "en": "A storm cuts the power, and the night shift is locked in a hosting company's server basement with only the door controller still running.",
+      "de": "Ein Sturm legt den Strom lahm, und die Nachtschicht sitzt im Serverkeller eines Hosters fest, in dem nur noch der Türrechner läuft."
+    }
+  },
+  "intro": {
+    "en": "Saturday, 6 December, Nordhafen Hosting. You are the night-shift interns, down in the server basement on your first shift. At 23:47 the storm cut the power. The building shut everything down except two machines on the battery, and the server room door has refused every badge since. Down here your phones have no signal.\n\nOne of the two machines is `door-ctl`, the door controller, and every screen in the basement is still logged in to it. Before her holiday Sanna, the admin, told you: \"If that door ever locks you in, its panel takes a master passphrase. I hid its four words at four machines down there.\"\n\nEach of you gets your own terminal on `door-ctl`. Get out before the battery runs dry.",
+    "de": "Samstag, 6. Dezember, Nordhafen Hosting. Ihr seid die Praktikantinnen und Praktikanten der Nachtschicht, unten im Serverkeller bei eurer ersten Schicht. Um 23:47 hat der Sturm den Strom gekappt. Das Gebäude hat alles heruntergefahren bis auf zwei Rechner an der Batterie, und die Tür des Serverraums weist seitdem jeden Ausweis ab. Hier unten haben eure Handys kein Netz.\n\nEiner der beiden Rechner ist `door-ctl`, der Türrechner, und jeder Bildschirm im Keller ist noch an ihm angemeldet. Vor ihrem Urlaub hat euch Sanna, die Admin, gesagt: \"Falls euch diese Tür je einsperrt: Ihr Panel nimmt eine Master-Passphrase. Ihre vier Wörter habe ich an vier Rechnern da unten versteckt.\"\n\nJede und jeder von euch bekommt ein eigenes Terminal auf `door-ctl`. Kommt raus, bevor die Batterie leer ist."
+  },
+  "machine": {
+    "setup": "setup.sh",
+    "user": "intern",
+    "hostname": "door-ctl"
+  },
+  "puzzles": [
+    {
+      "id": "handover",
+      "title": {
+        "en": "Sanna's desk",
+        "de": "Sannas Schreibtisch"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "Sanna's screen is still logged in to `door-ctl`. She always leaves a handover for the night shift in the shared folder `/srv/shared`.\n\n**Which rack is running on the battery tonight?** Type its name.",
+        "de": "Sannas Bildschirm ist noch an `door-ctl` angemeldet. Sie hinterlässt der Nachtschicht immer eine Übergabe im gemeinsamen Ordner `/srv/shared`.\n\n**Welches Rack läuft heute Nacht an der Batterie?** Gib seinen Namen ein."
+      },
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "1864753172b4736b6f33782f98dc4357a7e5b9399a2c44be8c0d682a3d9ff6d0"
+      },
+      "practises": {
+        "en": "Moving around: `pwd`, `ls`, `cd`, absolute and relative paths, hidden files with `ls -a`, reading a file with `cat`.",
+        "de": "Sich bewegen: `pwd`, `ls`, `cd`, absolute und relative Pfade, versteckte Dateien mit `ls -a`, eine Datei mit `cat` lesen."
+      },
+      "hints": [
+        {
+          "en": "The intro says what day it is. `cd /srv/shared` takes you to the shared folder, and `ls` shows what is in it.",
+          "de": "Die Einleitung sagt, welcher Tag heute ist. `cd /srv/shared` bringt dich in den gemeinsamen Ordner, und `ls` zeigt, was darin liegt."
+        },
+        {
+          "en": "`notes.txt` in tonight's folder says the handover is hidden. Names that start with a dot only show up with `ls -a`.",
+          "de": "`notes.txt` im Ordner von heute sagt, dass die Übergabe versteckt ist. Namen, die mit einem Punkt beginnen, zeigt erst `ls -a`."
+        },
+        {
+          "en": "`cat /srv/shared/handover/2026-12-06/.night-shift.txt`",
+          "de": "`cat /srv/shared/handover/2026-12-06/.night-shift.txt`"
+        }
+      ],
+      "reveal": {
+        "en": "Sanna's handover: tonight only the door controller and rack **gull** run on the battery.",
+        "de": "Sannas Übergabe: Heute Nacht laufen nur der Türrechner und Rack **gull** an der Batterie."
+      }
+    },
+    {
+      "id": "door-log",
+      "title": {
+        "en": "Log printer",
+        "de": "Protokolldrucker"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "The log printer by the door prints what `door-ctl` writes to `/var/log/doorctl/door.log`: every badge swipe at the doors B1, B2 and L0. Since the power went, the controller has turned everyone away.\n\n**How many swipes at door B2 were denied after the power cut?**",
+        "de": "Der Protokolldrucker an der Tür druckt, was `door-ctl` in `/var/log/doorctl/door.log` schreibt: jedes Durchziehen eines Ausweises an den Türen B1, B2 und L0. Seit der Strom weg ist, weist der Rechner alle ab.\n\n**Wie oft wurde an Tür B2 nach dem Stromausfall ein Ausweis abgewiesen?**"
+      },
+      "check": {
+        "type": "answer",
+        "mode": "number",
+        "hash": "2fb9d5e9dc1de81a0e6b82eb63d30655da530740988e1e254ea43cfc1e3014fa"
+      },
+      "practises": {
+        "en": "Reading a log: `head`, `tail`, `less`, searching with `grep`, line numbers with `grep -n`, counting with `grep -c`, combining commands with a pipe `|`.",
+        "de": "Ein Protokoll lesen: `head`, `tail`, `less`, suchen mit `grep`, Zeilennummern mit `grep -n`, zählen mit `grep -c`, Befehle mit einer Pipe `|` verbinden."
+      },
+      "clues": [
+        "clock"
+      ],
+      "hints": [
+        {
+          "en": "The wall clock above the door stopped when the power went.",
+          "de": "Die Wanduhr über der Tür ist stehen geblieben, als der Strom ausfiel."
+        },
+        {
+          "en": "The storm made the power dip more than once. `grep -n POWER /var/log/doorctl/door.log` shows each power line with its line number, and `tail -n +NUMBER FILE` prints a file from that line on.",
+          "de": "Der Sturm hat den Strom mehr als einmal kurz unterbrochen. `grep -n POWER /var/log/doorctl/door.log` zeigt jede Stromzeile mit ihrer Zeilennummer, und `tail -n +NUMMER DATEI` gibt eine Datei ab dieser Zeile aus."
+        },
+        {
+          "en": "`tail -n +NUMBER /var/log/doorctl/door.log | grep DENIED | grep -c door=B2`, with the line number of the power cut at 23:47.",
+          "de": "`tail -n +NUMMER /var/log/doorctl/door.log | grep DENIED | grep -c door=B2`, mit der Zeilennummer des Stromausfalls um 23:47."
+        }
+      ],
+      "reveal": {
+        "en": "Under the printer's paper tray, in Sanna's handwriting: **1st word: ORBIT**.",
+        "de": "Unter dem Papierfach des Druckers, in Sannas Handschrift: **1. Wort: ORBIT**."
+      }
+    },
+    {
+      "id": "ups",
+      "title": {
+        "en": "UPS console",
+        "de": "USV-Konsole"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "The UPS console shows one blinking word: *battery*. Every rack has a config file somewhere under `/srv/inventory`, and the UPS units answer to the tool `upsctl`.\n\n**How many minutes does the UPS of tonight's battery rack have left?**",
+        "de": "Die USV-Konsole zeigt ein einziges blinkendes Wort: *battery*. Jedes Rack hat irgendwo unter `/srv/inventory` eine Konfigurationsdatei, und die USV-Geräte (UPS) antworten dem Programm `upsctl`.\n\n**Wie viele Minuten hat die USV des Batterie-Racks von heute Nacht noch?**"
+      },
+      "check": {
+        "type": "answer",
+        "mode": "number",
+        "hash": "c22dbfd8d775b544fc65ebe8e275245cbbb2b86314a39360e2d83c1f98958141"
+      },
+      "practises": {
+        "en": "Finding files with `find -name` and a wildcard, hiding error messages with `2>/dev/null`, reading a tool's `--help` and its manual page with `man`.",
+        "de": "Dateien mit `find -name` und einem Platzhalter finden, Fehlermeldungen mit `2>/dev/null` ausblenden, die `--help` eines Programms und seine Handbuchseite mit `man` lesen."
+      },
+      "uses": [
+        "handover"
+      ],
+      "hints": [
+        {
+          "en": "You need the name of tonight's battery rack, from Sanna's desk.",
+          "de": "Du brauchst den Namen des Batterie-Racks von heute Nacht, von Sannas Schreibtisch."
+        },
+        {
+          "en": "`find /srv/inventory -name '*NAME*'` finds the rack's config file (`2>/dev/null` hides the *Permission denied* lines). It names the UPS that feeds the rack. The archive only holds old configs.",
+          "de": "`find /srv/inventory -name '*NAME*'` findet die Konfigurationsdatei des Racks (`2>/dev/null` blendet die Zeilen *Permission denied* aus). Darin steht die USV, die das Rack versorgt. Im Archiv liegen nur alte Konfigurationen."
+        },
+        {
+          "en": "`upsctl --help` shows only the common options; `man upsctl` shows all of them (`q` quits). Then `upsctl --runtime north-2`.",
+          "de": "`upsctl --help` zeigt nur die üblichen Optionen, `man upsctl` alle (`q` beendet). Dann `upsctl --runtime north-2`."
+        }
+      ],
+      "reveal": {
+        "en": "Taped to the side of the console: **2nd word: TANGO**.",
+        "de": "Seitlich an die Konsole geklebt: **2. Wort: TANGO**."
+      }
+    },
+    {
+      "id": "monitor",
+      "title": {
+        "en": "Security monitor",
+        "de": "Sicherheitsmonitor"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "The security monitor lists badge numbers, never names. Someone has been busy tonight.\n\n**Whose badge was swiped most often tonight, at any door?** Type the owner's full name.",
+        "de": "Der Sicherheitsmonitor zeigt Ausweisnummern, nie Namen. Jemand war heute Nacht sehr beschäftigt.\n\n**Wessen Ausweis wurde heute Nacht am häufigsten durchgezogen, an irgendeiner Tür?** Gib den vollen Namen der Person ein."
+      },
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "c52ded495ed29cbf687312cff678fbfaa94d7104ef341d4f5e12858dae17bcca"
+      },
+      "practises": {
+        "en": "Counting with a pipe: `grep -o`, `sort`, `uniq -c`, `sort -rn`, `head`; looking a value up in other files with `grep` or `cat`.",
+        "de": "Mit einer Pipe zählen: `grep -o`, `sort`, `uniq -c`, `sort -rn`, `head`; einen Wert in anderen Dateien mit `grep` oder `cat` nachschlagen."
+      },
+      "hints": [
+        {
+          "en": "Every swipe in the door log `/var/log/doorctl/door.log` names a badge. The badge backups in `/srv/doorctl/backup` say whose badge is whose.",
+          "de": "Jede Zeile im Türprotokoll `/var/log/doorctl/door.log` nennt einen Ausweis. Die Ausweis-Sicherungen in `/srv/doorctl/backup` sagen, wem welcher gehört."
+        },
+        {
+          "en": "`grep -o 'badge=[0-9]*' FILE` prints only the badge part of each line. `sort | uniq -c` counts how often each one occurs, and `sort -rn` puts the biggest count first.",
+          "de": "`grep -o 'badge=[0-9]*' DATEI` gibt von jeder Zeile nur den Ausweis aus. `sort | uniq -c` zählt, wie oft jeder vorkommt, und `sort -rn` setzt die größte Zahl nach oben."
+        },
+        {
+          "en": "`grep -o 'badge=[0-9]*' /var/log/doorctl/door.log | sort | uniq -c | sort -rn | head -3`, then `cat /srv/doorctl/backup/b-NUMBER.badge`.",
+          "de": "`grep -o 'badge=[0-9]*' /var/log/doorctl/door.log | sort | uniq -c | sort -rn | head -3`, dann `cat /srv/doorctl/backup/b-NUMMER.badge`."
+        }
+      ],
+      "reveal": {
+        "en": "Scratched into the monitor's frame: **3rd word: PIXEL**.",
+        "de": "In den Rahmen des Monitors geritzt: **3. Wort: PIXEL**."
+      }
+    },
+    {
+      "id": "badges",
+      "title": {
+        "en": "Badge cabinet",
+        "de": "Ausweisschrank"
+      },
+      "workspace": "shell",
+      "text": {
+        "en": "When the power went, `door-ctl` lost its allow list: the list of badges that may open the doors. Its settings are in `/srv/doorctl`, next to a backup of every badge.\n\n**Put the badges of tonight's night shift back on the allow list, and no others.** Then press **Check**.",
+        "de": "Als der Strom ausfiel, hat `door-ctl` seine Allow-Liste verloren: die Liste der Ausweise, die die Türen öffnen dürfen. Seine Einstellungen liegen in `/srv/doorctl`, neben einer Sicherung jedes Ausweises.\n\n**Setze die Ausweise der Nachtschicht von heute wieder auf die Allow-Liste, und keine anderen.** Drücke dann **Prüfen**."
+      },
+      "check": {
+        "type": "shell",
+        "script": "check-allow.sh",
+        "hash": "ba055de15f40a22548002af9806a90b6fccc7214c0bd46f972e617ca06184d87"
+      },
+      "practises": {
+        "en": "Managing files: `mkdir`, copying several files with `cp`, `rm`, wildcards, finding the files that contain a word with `grep -l`.",
+        "de": "Dateien verwalten: `mkdir`, mehrere Dateien mit `cp` kopieren, `rm`, Platzhalter, mit `grep -l` die Dateien finden, die ein Wort enthalten."
+      },
+      "clues": [
+        "noticeboard"
+      ],
+      "hints": [
+        {
+          "en": "Read the noticeboard before you put anything back.",
+          "de": "Lies das Schwarze Brett, bevor du etwas zurücklegst."
+        },
+        {
+          "en": "`cat /srv/doorctl/doorctl.conf` says where the allow list belongs, and `mkdir` makes that folder again. `grep -l shift=night /srv/doorctl/backup/*.badge` lists the night shift's badge files.",
+          "de": "`cat /srv/doorctl/doorctl.conf` sagt, wohin die Allow-Liste gehört, und `mkdir` legt diesen Ordner neu an. `grep -l shift=night /srv/doorctl/backup/*.badge` listet die Ausweisdateien der Nachtschicht."
+        },
+        {
+          "en": "`cp FILE1 FILE2 ... /srv/doorctl/allow/` copies several files at once. Leave out the lost badge, or remove it again with `rm /srv/doorctl/allow/b-NUMBER.badge`.",
+          "de": "`cp DATEI1 DATEI2 ... /srv/doorctl/allow/` kopiert mehrere Dateien auf einmal. Lass den verlorenen Ausweis weg, oder entferne ihn danach mit `rm /srv/doorctl/allow/b-NUMMER.badge`."
+        }
+      ],
+      "reveal": {
+        "en": "The badge cabinet beeps and reloads the list. On the inside of its lid: **4th word: LEMON**.",
+        "de": "Der Ausweisschrank piept und lädt die Liste neu. Innen auf seinem Deckel: **4. Wort: LEMON**."
+      }
+    },
+    {
+      "id": "keypad",
+      "title": {
+        "en": "Door panel",
+        "de": "Türpanel"
+      },
+      "workspace": "none",
+      "text": {
+        "en": "The panel next to the server room door has a small keyboard and a display: *MASTER PASSPHRASE: _____ _____ _____ _____*.\n\n**Enter the four words of the master passphrase, in order, separated by spaces.**",
+        "de": "Das Panel neben der Tür des Serverraums hat eine kleine Tastatur und ein Display: *MASTER PASSPHRASE: _____ _____ _____ _____*.\n\n**Gib die vier Wörter der Master-Passphrase der Reihe nach ein, durch Leerzeichen getrennt.**"
+      },
+      "check": {
+        "type": "answer",
+        "mode": "caseless",
+        "hash": "99138219b9a4d4c099e5adb1771cc37b058d396ac6978ccedc643331292bd3af"
+      },
+      "practises": {
+        "en": "Putting the four words together.",
+        "de": "Die vier Wörter zusammensetzen."
+      },
+      "uses": [
+        "door-log",
+        "ups",
+        "monitor",
+        "badges"
+      ],
+      "final": true,
+      "hints": [
+        {
+          "en": "The log printer, the UPS console, the security monitor and the badge cabinet each give away one word once they are solved.",
+          "de": "Der Protokolldrucker, die USV-Konsole, der Sicherheitsmonitor und der Ausweisschrank verraten je ein Wort, sobald sie gelöst sind."
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "id": "clock",
+      "title": {
+        "en": "Wall clock",
+        "de": "Wanduhr"
+      },
+      "text": {
+        "en": "A round clock above the server room door. Its hands stopped when the power went: **23:47**.",
+        "de": "Eine runde Uhr über der Tür des Serverraums. Ihre Zeiger sind stehen geblieben, als der Strom ausfiel: **23:47**."
+      }
+    },
+    {
+      "id": "noticeboard",
+      "title": {
+        "en": "Noticeboard",
+        "de": "Schwarzes Brett"
+      },
+      "text": {
+        "en": "Pinned between a canteen menu and a flyer for the summer party:\n\n**LOST BADGE.** Olli Berg lost his badge on Friday. Facilities will block it on Monday. Until then nobody puts it back on any door list! *Sanna*",
+        "de": "Zwischen einem Kantinenplan und einem Flyer fürs Sommerfest angepinnt:\n\n**AUSWEIS VERLOREN.** Olli Berg hat am Freitag seinen Ausweis verloren. Die Haustechnik sperrt ihn am Montag. Bis dahin setzt ihn niemand wieder auf eine Türliste! *Sanna*"
+      }
+    },
+    {
+      "id": "storm",
+      "title": {
+        "en": "Storm warning",
+        "de": "Sturmwarnung"
+      },
+      "text": {
+        "en": "A printout from the weather service: **Storm warning** for the coast until Sunday morning. Gusts up to 130 km/h, power cuts likely.",
+        "de": "Ein Ausdruck vom Wetterdienst: **Sturmwarnung** für die Küste bis Sonntagmorgen. Böen bis 130 km/h, Stromausfälle wahrscheinlich."
+      }
+    },
+    {
+      "id": "rules",
+      "title": {
+        "en": "Server room rules",
+        "de": "Regeln für den Serverraum"
+      },
+      "text": {
+        "en": "1. No food or drinks near the racks.\n2. Never `rm` anything you didn't create yourself.\n3. Tab completes names, and the up arrow brings back your last command. Use them!",
+        "de": "1. Kein Essen und keine Getränke an den Racks.\n2. Niemals etwas mit `rm` löschen, das du nicht selbst angelegt hast.\n3. Tab vervollständigt Namen, und die Pfeiltaste nach oben holt deinen letzten Befehl zurück. Nutzt das!"
+      }
+    }
+  ],
+  "reference": {
+    "title": {
+      "en": "Night-shift handbook: the terminal",
+      "de": "Handbuch der Nachtschicht: das Terminal"
+    },
+    "intro": {
+      "en": "Type a command in the terminal and press Enter. Every command here also has a page in the manual: `man COMMAND`.",
+      "de": "Tippe einen Befehl ins Terminal und drücke Enter. Jeder Befehl hier hat auch eine Seite im Handbuch: `man BEFEHL`."
+    },
+    "sections": [
+      {
+        "title": {
+          "en": "Moving around",
+          "de": "Sich bewegen"
+        },
+        "entries": [
+          {
+            "name": "pwd",
+            "text": {
+              "en": "Prints the folder you are in (the working directory).",
+              "de": "Gibt den Ordner aus, in dem du gerade bist (das Arbeitsverzeichnis)."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/pwd.1.html"
+          },
+          {
+            "name": "ls  ls -a  ls -l",
+            "text": {
+              "en": "Lists a folder. `-a` also shows hidden files, whose names start with a dot; `-l` shows details such as size and date. `ls FOLDER` lists another folder.",
+              "de": "Listet einen Ordner auf. `-a` zeigt auch versteckte Dateien, deren Namen mit einem Punkt beginnen; `-l` zeigt Details wie Größe und Datum. `ls ORDNER` listet einen anderen Ordner."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/ls.1.html"
+          },
+          {
+            "name": "cd FOLDER",
+            "text": {
+              "en": "Goes into a folder. `cd ..` goes up one level, `cd` alone goes back to your home folder.",
+              "de": "Wechselt in einen Ordner. `cd ..` geht eine Ebene hoch, `cd` allein zurück in deinen Home-Ordner."
+            },
+            "link": "https://www.gnu.org/software/bash/manual/bash.html#index-cd"
+          },
+          {
+            "name": "/srv/shared  shared  ~",
+            "text": {
+              "en": "A path that starts with `/` is absolute: it starts at the top of the filesystem and works from anywhere. A path without it is relative to the folder you are in. `~` is your home folder, `..` the folder above.",
+              "de": "Ein Pfad, der mit `/` beginnt, ist absolut: Er beginnt ganz oben im Dateisystem und funktioniert von überall. Ein Pfad ohne ist relativ zum Ordner, in dem du bist. `~` ist dein Home-Ordner, `..` der Ordner darüber."
+            },
+            "link": "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+          },
+          {
+            "name": "Tab  ↑",
+            "text": {
+              "en": "Tab completes a command or file name you started typing; pressing it twice shows the choices. The up arrow brings back earlier commands.",
+              "de": "Tab vervollständigt einen angefangenen Befehl oder Dateinamen; zweimal gedrückt zeigt es die Möglichkeiten. Die Pfeiltaste nach oben holt frühere Befehle zurück."
+            },
+            "link": "https://www.gnu.org/software/bash/manual/bash.html#Commands-For-Completion"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Reading files",
+          "de": "Dateien lesen"
+        },
+        "entries": [
+          {
+            "name": "cat FILE",
+            "text": {
+              "en": "Prints a whole file.",
+              "de": "Gibt eine ganze Datei aus."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/cat.1.html"
+          },
+          {
+            "name": "less FILE",
+            "text": {
+              "en": "Shows a long file page by page: Space for the next page, `/word` searches, `q` quits.",
+              "de": "Zeigt eine lange Datei Seite für Seite: Leertaste für die nächste Seite, `/wort` sucht, `q` beendet."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/less.1.html"
+          },
+          {
+            "name": "head -n 5 FILE  tail -n 5 FILE",
+            "text": {
+              "en": "The first or last 5 lines of a file.",
+              "de": "Die ersten oder letzten 5 Zeilen einer Datei."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/head.1.html"
+          },
+          {
+            "name": "tail -n +20 FILE",
+            "text": {
+              "en": "A file from line 20 on.",
+              "de": "Eine Datei ab Zeile 20."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/tail.1.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Searching and finding",
+          "de": "Suchen und finden"
+        },
+        "entries": [
+          {
+            "name": "grep WORD FILE",
+            "text": {
+              "en": "Prints the lines of a file that contain WORD. `-i` ignores upper and lower case, `-n` adds line numbers, `-c` only counts the lines, `-o` prints only the matching part, `-l` lists the files that contain WORD. A wildcard such as `*.txt` searches several files.",
+              "de": "Gibt die Zeilen einer Datei aus, die WORT enthalten. `-i` ignoriert Groß- und Kleinschreibung, `-n` fügt Zeilennummern hinzu, `-c` zählt nur die Zeilen, `-o` gibt nur den passenden Teil aus, `-l` listet die Dateien, die WORT enthalten. Ein Platzhalter wie `*.txt` durchsucht mehrere Dateien."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/grep.1.html"
+          },
+          {
+            "name": "grep -o 'badge=[0-9]*'",
+            "text": {
+              "en": "In a search pattern, `[0-9]` stands for one digit and `*` for \"any number of the thing before\". Put a pattern in single quotes.",
+              "de": "In einem Suchmuster steht `[0-9]` für eine Ziffer und `*` für \"beliebig oft das Zeichen davor\". Setze ein Muster in einfache Anführungszeichen."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/grep.1.html"
+          },
+          {
+            "name": "find FOLDER -name 'PATTERN'",
+            "text": {
+              "en": "Searches a folder and everything below it for names that match, e.g. `find /srv -name '*.conf'`. In a name pattern `*` stands for any text.",
+              "de": "Durchsucht einen Ordner und alles darunter nach passenden Namen, z. B. `find /srv -name '*.conf'`. In einem Namensmuster steht `*` für beliebigen Text."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/find.1.html"
+          },
+          {
+            "name": "2>/dev/null",
+            "text": {
+              "en": "Throws away a command's error messages (such as *Permission denied*), so only its real output stays.",
+              "de": "Wirft die Fehlermeldungen eines Befehls weg (etwa *Permission denied*), sodass nur die eigentliche Ausgabe bleibt."
+            },
+            "link": "https://www.gnu.org/software/bash/manual/bash.html#Redirections"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Counting with pipes",
+          "de": "Zählen mit Pipes"
+        },
+        "entries": [
+          {
+            "name": "COMMAND1 | COMMAND2",
+            "text": {
+              "en": "A pipe: the output of the first command becomes the input of the second, e.g. `grep DENIED FILE | wc -l`.",
+              "de": "Eine Pipe: Die Ausgabe des ersten Befehls wird zur Eingabe des zweiten, z. B. `grep DENIED DATEI | wc -l`."
+            },
+            "link": "https://www.gnu.org/software/bash/manual/bash.html#Pipelines"
+          },
+          {
+            "name": "wc -l",
+            "text": {
+              "en": "Counts lines.",
+              "de": "Zählt Zeilen."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/wc.1.html"
+          },
+          {
+            "name": "sort  sort -rn",
+            "text": {
+              "en": "Sorts lines alphabetically; `-n` sorts by number, `-r` reverses the order (biggest first).",
+              "de": "Sortiert Zeilen alphabetisch; `-n` sortiert nach Zahlen, `-r` dreht die Reihenfolge um (größte zuerst)."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/sort.1.html"
+          },
+          {
+            "name": "uniq -c",
+            "text": {
+              "en": "Collapses repeated neighbouring lines into one and puts the count in front. Sort first, so equal lines are neighbours.",
+              "de": "Fasst gleiche benachbarte Zeilen zu einer zusammen und schreibt die Anzahl davor. Vorher sortieren, damit gleiche Zeilen nebeneinanderstehen."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/uniq.1.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Managing files",
+          "de": "Dateien verwalten"
+        },
+        "entries": [
+          {
+            "name": "mkdir FOLDER",
+            "text": {
+              "en": "Makes a new folder.",
+              "de": "Legt einen neuen Ordner an."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/mkdir.1.html"
+          },
+          {
+            "name": "cp FILE... FOLDER",
+            "text": {
+              "en": "Copies one or more files into a folder.",
+              "de": "Kopiert eine oder mehrere Dateien in einen Ordner."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/cp.1.html"
+          },
+          {
+            "name": "mv FILE TARGET",
+            "text": {
+              "en": "Moves or renames a file.",
+              "de": "Verschiebt oder benennt eine Datei um."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/mv.1.html"
+          },
+          {
+            "name": "rm FILE",
+            "text": {
+              "en": "Deletes a file for good: there is no wastebasket.",
+              "de": "Löscht eine Datei endgültig: Es gibt keinen Papierkorb."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/rm.1.html"
+          }
+        ]
+      },
+      {
+        "title": {
+          "en": "Getting help",
+          "de": "Hilfe holen"
+        },
+        "entries": [
+          {
+            "name": "COMMAND --help",
+            "text": {
+              "en": "Most commands print a short summary of their options.",
+              "de": "Die meisten Befehle geben eine kurze Übersicht ihrer Optionen aus."
+            },
+            "link": "https://www.gnu.org/prep/standards/html_node/_002d_002dhelp.html"
+          },
+          {
+            "name": "man COMMAND",
+            "text": {
+              "en": "Opens a command's manual page, with every option. Space scrolls, `/word` searches, `q` quits.",
+              "de": "Öffnet die Handbuchseite eines Befehls mit allen Optionen. Leertaste blättert, `/wort` sucht, `q` beendet."
+            },
+            "link": "https://man7.org/linux/man-pages/man1/man.1.html"
+          }
+        ]
+      }
+    ]
+  }
+}
