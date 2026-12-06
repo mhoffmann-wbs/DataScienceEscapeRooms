@@ -9,6 +9,7 @@ import initSqlJs from 'sql.js';
 import { manifestSchema } from '../src/rooms/manifest.ts';
 import { nodePyodide } from '../src/runners/nodePython.ts';
 import { moduleSetup } from '../src/runners/pythonCore.ts';
+import { nodeShell } from '../src/vm/nodeGuest.ts';
 import { canonicalSolution, lockCode, type ReferenceSolution } from '../src/rooms/solutions.ts';
 import { LANGUAGES, renderWalkthrough, walkthroughPath, type SolvedPuzzle } from '../src/rooms/walkthrough.ts';
 
@@ -21,7 +22,10 @@ for (const roomId of roomIds) {
   const manifest = manifestSchema.parse(JSON.parse(await readFile(`${dir}/manifest.json`, 'utf8')));
   const solutions: Record<string, ReferenceSolution> = JSON.parse(await readFile(`${dir}/solutions.json`, 'utf8'));
   const py = await nodePyodide(manifest.packages);
-  const engines = { SQL, py, readData: (f: string) => readFile(`${dir}/data/${f}`, 'utf8'), modules: await readModules(manifest.modules) };
+  const readData = (f: string) => readFile(`${dir}/data/${f}`, 'utf8');
+  const shell = manifest.machine ? await nodeShell() : undefined;
+  const machine = manifest.machine && { ...manifest.machine, setup: await readData(manifest.machine.setup) };
+  const engines = { SQL, py, readData, modules: await readModules(manifest.modules), shell, machine };
 
   const solved: Record<string, SolvedPuzzle> = {};
   for (const puzzle of manifest.puzzles) {
@@ -29,6 +33,7 @@ for (const roomId of roomIds) {
     if (solution === undefined) throw new Error(`${roomId}: no reference solution for ${puzzle.id}`);
     solved[puzzle.id] = { solution, result: await canonicalSolution(puzzle, solution, engines), lock: lockCode(puzzle, solutions) };
   }
+  await shell?.close();
   for (const lang of LANGUAGES) {
     const path = walkthroughPath(roomId, lang);
     await mkdir(dirname(path), { recursive: true });

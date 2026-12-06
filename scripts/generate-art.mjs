@@ -141,7 +141,7 @@ function png({ w, h, px }) {
 // --- Tileset: 8 columns x 130 rows of 32px tiles ---------------------------------
 // Tiles 0-207 are the original set; from 208 on, each room's restyle has a block of 32 (see ROOM_BLOCKS below).
 const TILESET_COLUMNS = 8;
-const TILESET_ROWS = 130;
+const TILESET_ROWS = 146;
 const tiles = canvas(TILESET_COLUMNS * T, TILESET_ROWS * T);
 
 /**
@@ -2779,6 +2779,7 @@ const ROOM_BLOCKS = [
   'python-debug', 'stats-fair', 'stats-ab', 'nn-post', 'nn-tablets', 'ml-seeds', 'ml-customs', 'ml-auction',
   'ml-courier', 'ml-avalanche', 'pandas-ledger', 'sql-metrics', 'ml-fraud',
   'stats-spa', 'ml-letters', 'ml-loans', 'stats-press', 'pandas-weather',
+  'lobby-extras', 'linux-basement', 'linux-lighthouse', 'git-retraction',
 ];
 /** The first tile index of a room's block. */
 const blockOf = (roomId) => 208 + 32 * ROOM_BLOCKS.indexOf(roomId);
@@ -12341,6 +12342,14 @@ function onWall(index, src, wall, seed = 3) {
   solid(B, B + 1, B + 2, B + 6, ...range(B + 7, B + 26), B + 28, B + 29, B + 30);
 }
 // --- end pandas-weather ---
+// --- lobby extras (tiles 1040-1071): doors added to the lobby after step 27 ---
+{
+  const B = blockOf('lobby-extras');
+  // B, B+1 the Cloud door in a left wall and in a right wall (the lobby has it in its right wall): a silver
+  // frame with a white glow, whiter than the ice-blue time series door above it
+  sideDoorPair(B, B + 1, [150, 158, 174], [252, 252, 255]);
+}
+// --- end lobby extras ---
 
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.

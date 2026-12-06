@@ -1,0 +1,58 @@
+#!/bin/bash
+# PID 1 in the v86 guest (ported from ../LE-010_prep's le-init). Mounts the pseudo
+# filesystems, runs the root control channel, then logs the room's user in on the serial
+# console forever. There is no systemd: booting it in v86 is slow.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t tmpfs -o mode=755 tmpfs /run
+mount -t tmpfs -o mode=1777 tmpfs /tmp
+mkdir -p /run/lock
+: > /run/utmp
+# Docker owns these two files while the image is built, so they are set here. A room's
+# setup renames the machine (src/vm/job.ts).
+echo dser > /etc/hostname
+printf '127.0.0.1\tlocalhost\n127.0.1.1\tdser\n::1\tlocalhost ip6-localhost ip6-loopback\n' > /etc/hosts
+hostname -F /etc/hostname
+ip link set lo up 2> /dev/null
+
+# Keep kernel messages off the console, and drop the page cache so the saved state
+# compresses well.
+dmesg -n 1
+sync
+echo 3 > /proc/sys/vm/drop_caches
+
+# Control channel on the second serial port (v86 uart1), read as root and never shown to
+# the player. One command per line:
+#   clock <epoch seconds>   a restored snapshot keeps the clock of the moment it was
+#                           saved, so the app sends this after every restore
+#   job <id> <base64>       runs a script from src/vm/job.ts as root and answers
+#                           "dser-done <id> <exit status> <base64 output>"
+stty -F /dev/ttyS1 raw -echo 115200
+(
+  umask 077
+  while true; do
+    while read -r cmd id data; do
+      case $cmd in
+        clock) date -s "@$id" > /dev/null ;;
+        job)
+          printf '%s' "$data" | base64 -d > /run/dser-job
+          bash /run/dser-job < /dev/null > /run/dser-out 2>&1
+          status=$?
+          printf 'dser-done %s %s %s\n' "$id" "$status" "$(base64 -w 0 /run/dser-out)" > /dev/ttyS1
+          ;;
+      esac
+    done < /dev/ttyS1
+  done
+) &
+
+# agetty runs in a new session, detached from /dev/console, so it can make ttyS0 the
+# shell's controlling terminal (job control, and Ctrl+C reaching the program). The user
+# is read on every login, so a room's setup switches it by killing the shell.
+while true; do
+  user=$(cat /run/dser-user 2> /dev/null || echo guest)
+  setsid -w /sbin/agetty --autologin "$user" --noissue --noclear -L ttyS0 115200 xterm-256color < /dev/null > /dev/null 2>&1
+done

@@ -32,6 +32,26 @@ jobs:
           path: vendor/pyodide
           key: pyodide-packages-${{ hashFiles('package-lock.json', 'content/rooms/*/manifest.json') }}
       - run: npm run fetch-packages
+      # The Linux guest for shell puzzles (vendor/vm/), cached by what goes into it. On a miss,
+      # build the i386 image with Docker and boot it once to save its state; only a guest that
+      # passes the smoke test is cached. The room tests then run every shell solution in it.
+      - id: vm-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: vendor/vm
+          key: vm-${{ hashFiles('scripts/vm/Dockerfile', 'scripts/vm/dser-init', 'scripts/vm/build-image.sh', 'scripts/vm/build-state.ts', 'scripts/vm/v86/**', 'src/vm/config.ts', 'node_modules/v86/package.json') }}
+      - if: steps.vm-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get install -y python3-zstandard zstd
+      - if: steps.vm-cache.outputs.cache-hit != 'true'
+        run: npm run vm:build
+      - if: steps.vm-cache.outputs.cache-hit != 'true'
+        run: npm run vm:state
+      - run: npm run vm:smoke
+      - if: steps.vm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: vendor/vm
+          key: ${{ steps.vm-cache.outputs.cache-primary-key }}
       - run: npm run lint
       - run: npm test
       - run: npm run build

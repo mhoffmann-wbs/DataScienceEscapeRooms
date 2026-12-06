@@ -1,5 +1,6 @@
 import { indentWithTab } from '@codemirror/commands';
-import { indentUnit } from '@codemirror/language';
+import { indentUnit, StreamLanguage } from '@codemirror/language';
+import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { python } from '@codemirror/lang-python';
 import { SQLite, sql } from '@codemirror/lang-sql';
 import { Compartment, EditorState, Prec } from '@codemirror/state';
@@ -10,7 +11,7 @@ import { useEffect, useRef } from 'react';
 
 interface Props {
   initial: string;
-  language: 'python' | 'sql';
+  language: Language;
   onChange: (code: string) => void;
   /** Ctrl/Cmd+Enter. */
   onRun: () => void;
@@ -19,8 +20,11 @@ interface Props {
   schema?: { name: string; columns: string[] }[];
 }
 
-function languageSupport(language: 'python' | 'sql', schema: Props['schema']) {
+type Language = 'python' | 'sql' | 'shell';
+
+function languageSupport(language: Language, schema: Props['schema']) {
   if (language === 'python') return python();
+  if (language === 'shell') return StreamLanguage.define(shell);
   return sql({ dialect: SQLite, upperCaseKeywords: true, schema: Object.fromEntries((schema ?? []).map((t) => [t.name, t.columns])) });
 }
 
@@ -71,7 +75,7 @@ export function CodeEditor({ initial, language, onChange, onRun, label, schema }
 }
 
 /** Read-only, highlighted view of code that changes from outside (a teammate's live editor). */
-export function CodeViewer({ code, language, label }: { code: string; language: 'python' | 'sql'; label: string }) {
+export function CodeViewer({ code, language, label }: { code: string; language: Language; label: string }) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const latest = useRef(code);

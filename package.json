@@ -14,6 +14,9 @@
     "hash-answer": "node scripts/hash-answer.ts",
     "walkthrough": "node scripts/walkthrough.ts",
     "fetch-packages": "node scripts/fetch-pyodide-packages.mjs",
+    "vm:build": "bash scripts/vm/build-image.sh",
+    "vm:state": "node scripts/vm/build-state.ts",
+    "vm:smoke": "node scripts/vm/smoke.ts",
     "instructor-keys": "node scripts/instructor-keys.ts",
     "validate-rooms": "vitest run src/rooms"
   },
@@ -22,9 +25,12 @@
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
     "@codemirror/state": "^6.7.6",
     "@codemirror/theme-one-dark": "^6.1.3",
     "@codemirror/view": "^6.43.15",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "codemirror": "^6.0.2",
     "i18next": "^26.7.1",
     "phaser": "^4.2.1",
@@ -34,6 +40,7 @@
     "react-i18next": "^17.1.12",
     "sql.js": "^1.15.2",
     "trystero": "^0.26.0",
+    "v86": "0.5.476",
     "zod": "^4.6.7"
   },
   "devDependencies": {

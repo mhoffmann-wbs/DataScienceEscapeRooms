@@ -12,6 +12,7 @@ import initSqlJs from 'sql.js';
 import { manifestSchema } from '../src/rooms/manifest.ts';
 import { nodePyodide } from '../src/runners/nodePython.ts';
 import { moduleSetup } from '../src/runners/pythonCore.ts';
+import { nodeShell } from '../src/vm/nodeGuest.ts';
 import { lockCode, lockHash, solutionHash, type ReferenceSolution } from '../src/rooms/solutions.ts';
 
 const [roomId, flag] = process.argv.slice(2);
@@ -24,7 +25,10 @@ const raw = JSON.parse(await readFile(`${dir}/manifest.json`, 'utf8'));
 const manifest = manifestSchema.parse(raw);
 const solutions: Record<string, ReferenceSolution> = JSON.parse(await readFile(`${dir}/solutions.json`, 'utf8'));
 
-const engines = { SQL: await initSqlJs(), py: await nodePyodide(manifest.packages), readData: (f: string) => readFile(`${dir}/data/${f}`, 'utf8'), modules: await readModules(manifest.modules) };
+const readData = (f: string) => readFile(`${dir}/data/${f}`, 'utf8');
+const shell = manifest.machine ? await nodeShell() : undefined;
+const machine = manifest.machine && { ...manifest.machine, setup: await readData(manifest.machine.setup) };
+const engines = { SQL: await initSqlJs(), py: await nodePyodide(manifest.packages), readData, modules: await readModules(manifest.modules), shell, machine };
 
 let mismatches = 0;
 for (const [i, puzzle] of manifest.puzzles.entries()) {
@@ -52,6 +56,8 @@ for (const [i, puzzle] of manifest.puzzles.entries()) {
     raw.puzzles[i].lock.hash = lock;
   }
 }
+
+await shell?.close();
 
 if (flag === '--write') {
   await writeFile(`${dir}/manifest.json`, JSON.stringify(raw, null, 2) + '\n');

@@ -1,12 +1,18 @@
+// @vitest-environment node
 import initSqlJs from 'sql.js';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MAPS, ROOM_IDS } from '../game/maps';
 import { parseMapObjects, tiledMapSchema } from '../game/tiled';
 import { loadDataFile, loadModules, ROOMS } from './index';
 import { nodePyodide } from '../runners/nodePython';
+import { guestBuilt, guestRequired, nodeShell } from '../vm/nodeGuest';
 import { moduleSetup } from '../runners/pythonCore';
 import { canonicalSolution, lockCode, lockHash, solutionHash, type Engines, type ReferenceSolution } from './solutions';
 import { LANGUAGES, renderWalkthrough, walkthroughPath, type SolvedPuzzle } from './walkthrough';
+
+// Shell puzzles run in the Linux guest (npm run vm:build, npm run vm:state). Without it they are
+// skipped locally; CI always builds it, so there a missing guest fails.
+const WITH_SHELL = guestBuilt() || guestRequired();
 
 // Reference solutions; every stored hash is re-derived from them.
 const solutionFiles = import.meta.glob<Record<string, ReferenceSolution>>('../../content/rooms/*/solutions.json', { eager: true, import: 'default' });
@@ -61,17 +67,24 @@ describe.each(ROOM_IDS)('room %s', (roomId) => {
 
   describe('reference solutions', () => {
     let engines: Engines;
+    const shellRoom = !!manifest.machine;
     beforeAll(async () => {
-      engines = { SQL: await initSqlJs(), py: await nodePyodide(manifest.packages), readData: (f) => loadDataFile(roomId, f), modules: moduleSetup(await loadModules(manifest.modules)) };
+      const readData = (f: string) => loadDataFile(roomId, f);
+      const machine = manifest.machine && { ...manifest.machine, setup: await readData(manifest.machine.setup) };
+      const shell = shellRoom && WITH_SHELL ? await nodeShell() : undefined;
+      engines = { SQL: await initSqlJs(), py: await nodePyodide(manifest.packages), readData, modules: moduleSetup(await loadModules(manifest.modules)), shell, machine };
     }, 180_000);
+    afterAll(async () => {
+      await (engines?.shell as { close?: () => Promise<void> } | undefined)?.close?.();
+    });
 
-    it.each(manifest.puzzles.map((p) => [p.id, p] as const))('%s matches its stored hash', async (_, puzzle) => {
+    it.skipIf(shellRoom && !WITH_SHELL).each(manifest.puzzles.map((p) => [p.id, p] as const))('%s matches its stored hash', async (_, puzzle) => {
       const solution = solutionsFor(roomId)![puzzle.id];
       expect(solution, `no reference solution for ${puzzle.id}`).toBeDefined();
       expect(await solutionHash(manifest, puzzle, solution!, engines)).toBe(puzzle.check.hash);
     }, 30_000);
 
-    it('has an up-to-date walkthrough (run `npm run walkthrough` to regenerate)', async () => {
+    it.skipIf(shellRoom && !WITH_SHELL)('has an up-to-date walkthrough (run `npm run walkthrough` to regenerate)', async () => {
       const solved: Record<string, SolvedPuzzle> = {};
       for (const p of manifest.puzzles) {
         const solution = solutionsFor(roomId)![p.id]!;

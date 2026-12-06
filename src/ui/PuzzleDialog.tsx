@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { hintKey, type RunSync } from '../net/run';
 import { canonicalRows, choicesAnswer, hashAnswer, normalizeAnswer } from '../rooms/answers';
-import { getPuzzle, isUnlocked, loadSetup, loc, ROOMS } from '../rooms';
+import { getPuzzle, isUnlocked, loadDataFile, loadMachine, loadSetup, loc, ROOMS } from '../rooms';
 import { lockKey, type Puzzle } from '../rooms/manifest';
 import { RUN_TIMEOUT_MS, RunTimeout, runners } from '../runners';
 import type { Plot, SqlTable, SqlTableInfo } from '../runners/protocol';
 import { Chart } from './Chart';
-import type { CodeShare } from '../net/codeShare';
+import { MAX_SHARED_CODE, type CodeShare } from '../net/codeShare';
+import { Emitter } from '../lib/emitter';
+import { canonicalOutput } from '../vm/job';
+import { DOWNLOAD_MB, roomMachine, type MachineStatus, type RoomMachine } from '../vm/machine';
 import type { Notebook } from '../net/notebook';
 import type { Presence } from '../net/presence';
 import { CodeEditor, CodeViewer } from './CodeEditor';
@@ -20,6 +23,11 @@ import { SchemaDiagram } from './SchemaDiagram';
 import { useEmitterValue } from './useStore';
 
 type Output = { kind: 'text'; text: string; error?: string; plots: Plot[] } | { kind: 'table'; table: SqlTable | null; error?: string } | { kind: 'error'; error: string };
+
+// xterm and v86 load only when a shell puzzle opens.
+const ShellTerminal = lazy(() => import('./ShellTerminal'));
+const NO_MACHINE: RoomMachine['events'] = new Emitter();
+const IDLE: MachineStatus = { state: 'idle' };
 
 const MAX_ROWS = 200;
 const draftKey = (roomId: string, puzzleId: string) => `dser.draft.${roomId}.${puzzleId}`;
@@ -60,9 +68,12 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
   const codeLocked = !author && !!puzzle.lock && !(puzzle.id in state.unlocked) && !solved;
   const workspace = puzzle.workspace === 'none' ? null : puzzle.workspace;
   // Code that runs before the student's: the data file, plus the room's modules for Python.
-  const hasSetup = !!puzzle.data || (workspace === 'python' && modules.length > 0);
+  const hasSetup = workspace !== 'shell' && (!!puzzle.data || (workspace === 'python' && modules.length > 0));
+  // Shell puzzles work on the player's machine for this room, shared by all its shell puzzles.
+  const machine = useMemo(() => (workspace === 'shell' ? roomMachine(roomId, () => loadMachine(roomId)) : null), [workspace, roomId]);
+  const machineStatus = useEmitterValue(machine?.events ?? NO_MACHINE, 'status', () => machine?.status ?? IDLE);
 
-  const [code, setCode] = useState(() => loadDraft(roomId, puzzle, lang));
+  const [code, setCode] = useState(() => (workspace === 'shell' ? '' : loadDraft(roomId, puzzle, lang)));
   const [setup, setSetup] = useState<string | null>(hasSetup ? null : '');
   const [schema, setSchema] = useState<SqlTableInfo[]>([]);
   const [showSchema, setShowSchema] = useState(false);
@@ -93,10 +104,14 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
   const nameOf = (peerId: string) => presence.get(peerId)?.nickname ?? '?';
 
   useEffect(() => {
+    if (machine) {
+      machine.start().catch(() => {});
+      return;
+    }
     if (!workspace) return;
     let cancelled = false;
     runners
-      .warmUp(workspace, ROOMS[roomId]!.packages)
+      .warmUp(workspace === 'sql' ? 'sql' : 'python', ROOMS[roomId]!.packages)
       .then(() => !cancelled && setRuntimeReady(true))
       .catch((e: unknown) => !cancelled && setOutput({ kind: 'error', error: String(e) }));
     if (hasSetup)
@@ -111,7 +126,17 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
     return () => {
       cancelled = true;
     };
-  }, [roomId, puzzle, workspace, hasSetup]);
+  }, [roomId, puzzle, workspace, hasSetup, machine]);
+
+  /** The terminal's text is what teammates see in their live view (its end, if it's long). */
+  const shareTerminal = useCallback(
+    (text: string) => {
+      const tail = text.slice(-MAX_SHARED_CODE);
+      sharedCode.current = tail;
+      codeShare.update(tail);
+    },
+    [codeShare],
+  );
 
   const changeCode = useCallback(
     (value: string) => {
@@ -147,19 +172,24 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
   };
 
   const execute = async (check: boolean) => {
-    if (!workspace || setup === null || busy) return;
+    if (!workspace || !ready || busy) return;
     setBusy(true);
     setWrong(false);
     // What the check compares, or null when the run gives nothing to check (a wrong attempt).
     let canonical: string | null | undefined;
     try {
-      if (workspace === 'python') {
+      if (workspace === 'shell') {
+        if (!machine || puzzle.check.type !== 'shell') return;
+        const res = await machine.check(await loadDataFile(roomId, puzzle.check.script));
+        setOutput({ kind: 'text', text: res.output, plots: [] });
+        canonical = canonicalOutput(res.output);
+      } else if (workspace === 'python') {
         const expr = check && puzzle.check.type === 'python' ? puzzle.check.expr : undefined;
-        const res = await runners.python(code, setup, expr);
+        const res = await runners.python(code, setup ?? '', expr);
         setOutput({ kind: 'text', text: res.stdout, error: res.ok ? undefined : res.error, plots: res.plots });
         if (check && res.ok && res.check !== null) canonical = res.check;
       } else {
-        const res = await runners.sql(setup, code);
+        const res = await runners.sql(setup ?? '', code);
         setOutput(res.ok ? { kind: 'table', table: res.result } : { kind: 'error', error: res.error });
         if (check && res.ok) canonical = res.result && puzzle.check.type === 'sql' ? canonicalRows(res.result.rows, puzzle.check.ordered) : null;
       }
@@ -189,6 +219,25 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
       if (!next.delete(i)) next.add(i);
       return next;
     });
+
+  const resetMachine = () => {
+    if (machine && window.confirm(t('shell.resetConfirm'))) machine.reset().catch(() => {});
+  };
+  const ready = workspace === 'shell' ? machineStatus.state === 'ready' : runtimeReady && setup !== null;
+  const loadingText =
+    workspace === 'shell'
+      ? machineStatus.state === 'error'
+        ? t('shell.error', { message: machineStatus.message })
+        : machineStatus.state === 'ready'
+          ? t('shell.ready')
+          : t('shell.loading', { mb: DOWNLOAD_MB })
+      : runtimeReady
+        ? t('puzzle.runShortcut')
+        : workspace === 'sql'
+          ? t('puzzle.loadingSql')
+          : packages.length
+            ? t('puzzle.loadingPackages', { list: packages.join(', ') })
+            : t('puzzle.loadingPython');
 
   const revealed = puzzle.hints.map((_, i) => hintKey(puzzle.id, i) in state.hints);
   const nextHint = revealed.indexOf(false);
@@ -309,21 +358,35 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
               <>
                 <CodeViewer code={watched.code} language={workspace} label={t('share.viewerLabel', { name: nameOf(watched.peerId) })} />
                 <div className="workspace-actions">
-                  <button type="button" onClick={copyWatched}>
-                    {t('share.copy')}
-                  </button>
-                  <small className="muted">{t('share.readOnly', { name: nameOf(watched.peerId) })}</small>
+                  {workspace !== 'shell' && (
+                    <button type="button" onClick={copyWatched}>
+                      {t('share.copy')}
+                    </button>
+                  )}
+                  <small className="muted">{t(workspace === 'shell' ? 'share.terminalReadOnly' : 'share.readOnly', { name: nameOf(watched.peerId) })}</small>
                 </div>
               </>
             )}
             <div hidden={!!watched} className="own-editor">
-              <CodeEditor key={editorKey} initial={code} language={workspace} schema={schema} onChange={changeCode} onRun={() => void execute(false)} label={t('puzzle.editor')} />
+              {machine ? (
+                <Suspense fallback={<div className="output muted">{t('shell.loading', { mb: DOWNLOAD_MB })}</div>}>
+                  <ShellTerminal machine={machine} label={t('shell.label')} onText={shareTerminal} />
+                </Suspense>
+              ) : (
+                <CodeEditor key={editorKey} initial={code} language={workspace} schema={schema} onChange={changeCode} onRun={() => void execute(false)} label={t('puzzle.editor')} />
+              )}
               <div className="workspace-actions">
-                <button type="button" onClick={() => void execute(false)} disabled={busy || !runtimeReady || setup === null}>
-                  {t('puzzle.run')}
-                </button>
-                {(puzzle.check.type === 'python' || puzzle.check.type === 'sql') && !solved && (
-                  <button type="button" className="primary" onClick={() => void execute(true)} disabled={busy || !runtimeReady || setup === null}>
+                {machine ? (
+                  <button type="button" onClick={resetMachine} disabled={busy || machineStatus.state === 'loading'}>
+                    {t('shell.reset')}
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => void execute(false)} disabled={busy || !ready}>
+                    {t('puzzle.run')}
+                  </button>
+                )}
+                {puzzle.check.type !== 'answer' && !solved && (
+                  <button type="button" className="primary" onClick={() => void execute(true)} disabled={busy || !ready}>
                     {t('puzzle.check')}
                   </button>
                 )}
@@ -332,7 +395,7 @@ export function PuzzleDialog({ roomId, puzzle, run, author, notebook, codeShare,
                     {t('puzzle.diff')}
                   </button>
                 )}
-                <small className="muted">{runtimeReady ? t('puzzle.runShortcut') : workspace === 'sql' ? t('puzzle.loadingSql') : packages.length ? t('puzzle.loadingPackages', { list: packages.join(', ') }) : t('puzzle.loadingPython')}</small>
+                <small className="muted">{loadingText}</small>
               </div>
               {showDiff && <DiffView before={starter} after={code} />}
             </div>

@@ -25,6 +25,11 @@ export const checkSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('python'), expr: z.string().min(1), hash }),
   /** The student's query result (last statement) is compared; column names are ignored. */
   z.object({ type: z.literal('sql'), ordered: z.boolean().default(false), hash }),
+  /**
+   * A script from the room's data/ folder runs as root on the player's machine; what it prints
+   * (trailing spaces and blank lines aside) is compared, e.g. a folder's listing or a file's mode.
+   */
+  z.object({ type: z.literal('shell'), script: z.string().regex(/^[\w.-]+\.sh$/), hash }),
 ]);
 export type Check = z.infer<typeof checkSchema>;
 
@@ -52,8 +57,11 @@ export const puzzleSchema = z
     title: localized,
     /** Story and task. Separate paragraphs with a blank line; `backticks` mark code, **stars** bold text. */
     text: localized,
-    /** Editor shown in the dialog. Answer puzzles may still offer one as scratch space. */
-    workspace: z.enum(['none', 'python', 'sql']).default('none'),
+    /**
+     * Editor shown in the dialog. Answer puzzles may still offer one as scratch space. `shell` is a
+     * terminal on the room's machine (manifest `machine`), shared by all of the room's shell puzzles.
+     */
+    workspace: z.enum(['none', 'python', 'sql', 'shell']).default('none'),
     /** Code the editor starts with; localized when its comments need translating. */
     starter: z.union([z.string(), localized]).default(''),
     /** File in the room's data/ folder: Python run before the student's code, or the SQL database setup. */
@@ -80,6 +88,7 @@ export const puzzleSchema = z
   })
   .refine((p) => p.check.type !== 'python' || p.workspace === 'python', 'python checks need workspace "python"')
   .refine((p) => p.check.type !== 'sql' || p.workspace === 'sql', 'sql checks need workspace "sql"')
+  .refine((p) => p.check.type !== 'shell' || p.workspace === 'shell', 'shell checks need workspace "shell"')
   .refine((p) => p.workspace !== 'sql' || p.data?.endsWith('.sql'), 'sql workspaces need a .sql data file');
 export type Puzzle = z.infer<typeof puzzleSchema>;
 
@@ -109,6 +118,18 @@ export const referenceSchema = z.object({
 });
 export type Reference = z.infer<typeof referenceSchema>;
 
+const unixName = z.string().regex(/^[a-z][a-z0-9-]{0,30}$/);
+
+/** The Linux machine behind a room's shell puzzles: one per player, set up when the first one opens. */
+export const machineSchema = z.object({
+  /** Bash in the room's data/ folder, run as root (with `set -e`) on a fresh machine. */
+  setup: z.string().regex(/^[\w.-]+\.sh$/),
+  /** Who the terminal logs in as; created if the setup doesn't. */
+  user: unixName,
+  hostname: unixName,
+});
+export type Machine = z.infer<typeof machineSchema>;
+
 /** Five tiers, easiest first: no prior knowledge, then basics, then the middle, then fluent use, then the hardest rooms. */
 export const difficulties = ['beginner', 'elementary', 'intermediate', 'advanced', 'expert'] as const;
 export type Difficulty = (typeof difficulties)[number];
@@ -133,6 +154,8 @@ export const manifestSchema = z
     packages: z.array(z.string().regex(/^[a-z0-9_-]+$/)).default([]),
     /** Python modules from content/python/ that this room's puzzles can import (e.g. `prophet`). */
     modules: z.array(z.string().regex(/^[a-z_][a-z0-9_]*$/)).default([]),
+    /** Needed when any puzzle has a shell workspace. */
+    machine: machineSchema.optional(),
     puzzles: z.array(puzzleSchema).min(1),
     clues: z.array(clueSchema).default([]),
     /** Every room has a handbook. */
@@ -142,6 +165,7 @@ export const manifestSchema = z
     const ids = new Set(m.puzzles.map((p) => p.id));
     if (ids.size !== m.puzzles.length) ctx.addIssue({ code: 'custom', message: 'duplicate puzzle ids' });
     if (new Set(m.clues.map((c) => c.id)).size !== m.clues.length) ctx.addIssue({ code: 'custom', message: 'duplicate clue ids' });
+    if (!m.machine && m.puzzles.some((p) => p.workspace === 'shell')) ctx.addIssue({ code: 'custom', message: 'shell workspaces need a machine' });
     if (m.puzzles.filter((p) => p.final).length !== 1) ctx.addIssue({ code: 'custom', message: 'exactly one puzzle must be final' });
     const clueIds = new Set(m.clues.map((c) => c.id));
     for (const p of m.puzzles) {

@@ -30,6 +30,7 @@ import { TeamBar } from './TeamBar';
 import { TeamDialog } from './TeamDialog';
 import { nameOf } from './names';
 import { useEmitterValue } from './useStore';
+import { disposeRoomMachine } from '../vm/machine';
 
 export type Place =
   /** `from`: the room just left, so the player arrives in front of its door. */
@@ -109,6 +110,8 @@ export function World({ profile, place, lobby, transport, onEnterRoom, onLeaveRo
       window.removeEventListener('pagehide', onPageHide);
       offs.forEach((off) => off());
       game.destroy(true);
+      // The player's Linux machine for this room's shell puzzles, if one was started.
+      disposeRoomMachine();
       if (own) s.leave();
       setSession(null);
     };

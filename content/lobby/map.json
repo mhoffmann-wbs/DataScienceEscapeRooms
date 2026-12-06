@@ -11,7 +11,7 @@
  "type": "map",
  "version": "1.10",
  "nextlayerid": 4,
- "nextobjectid": 12,
+ "nextobjectid": 13,
  "layers": [
   {
    "id": 1,
@@ -272,8 +272,8 @@
     169,
     170,
     1,
-    1,
-    1,
+    2,
+    2,
     1,
     1,
     1,
@@ -300,9 +300,9 @@
     169,
     170,
     1,
-    1,
-    1,
-    1,
+    2,
+    2,
+    1042,
     1,
     1,
     55,
@@ -328,9 +328,9 @@
     169,
     170,
     1,
-    1,
-    1,
-    1,
+    2,
+    2,
+    1042,
     1,
     1,
     1,
@@ -356,8 +356,8 @@
     172,
     173,
     1,
-    1,
-    1,
+    2,
+    2,
     1,
     1,
     1,
@@ -903,7 +903,7 @@
     0,
     0,
     0,
-    116,
+    142,
     114,
     113,
     0,
@@ -931,7 +931,7 @@
     0,
     0,
     0,
-    116,
+    0,
     114,
     113,
     0,
@@ -959,7 +959,7 @@
     0,
     0,
     0,
-    116,
+    0,
     114,
     113,
     141,
@@ -987,7 +987,7 @@
     0,
     0,
     0,
-    116,
+    142,
     114,
     113,
     115,
@@ -1458,6 +1458,29 @@
        "value": "right"
       }
      ]
+    },
+    {
+     "id": 12,
+     "name": "door-cloud",
+     "type": "door",
+     "x": 800,
+     "y": 288,
+     "width": 64,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "doorTo",
+       "type": "string",
+       "value": "cloud"
+      },
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "left"
+      }
+     ]
     }
    ]
   }
@@ -1468,9 +1491,9 @@
    "name": "tiles",
    "image": "../tilesets/tiles.png",
    "imagewidth": 256,
-   "imageheight": 4160,
+   "imageheight": 4672,
    "columns": 8,
-   "tilecount": 1040,
+   "tilecount": 1168,
    "tilewidth": 32,
    "tileheight": 32,
    "margin": 0,

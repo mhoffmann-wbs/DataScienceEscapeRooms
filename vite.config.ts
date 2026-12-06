@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import { createReadStream, existsSync, readdirSync } from 'node:fs';
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, cp, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -43,9 +43,38 @@ function pyodideFiles(): Plugin {
   };
 }
 
+// Serves the Linux guest for shell puzzles (`npm run vm:build` and `npm run vm:state` write it to
+// vendor/vm/): in dev from there, in builds copied to dist/vm/. Its rootfs/ files are fetched one by
+// one, only when the guest reads them.
+function vmFiles(): Plugin {
+  const vmDir = resolve('vendor/vm');
+  let outDir = 'dist';
+  return {
+    name: 'vm-files',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use(`${BASE}vm/`, (req, res, next) => {
+        const file = req.url?.split('?')[0]?.replace(/^\//, '');
+        if (!file || !/^(rootfs\/)?[\w.-]+$/.test(file) || !existsSync(join(vmDir, file))) return next();
+        if (file.endsWith('.wasm')) res.setHeader('Content-Type', 'application/wasm');
+        createReadStream(join(vmDir, file)).pipe(res);
+      });
+    },
+    async writeBundle() {
+      if (!existsSync(join(vmDir, 'state.bin.zst'))) {
+        this.warn('No Linux guest in vendor/vm/; shell puzzles will not start. Run `npm run vm:build` and `npm run vm:state`.');
+        return;
+      }
+      await cp(vmDir, join(outDir, 'vm'), { recursive: true });
+    },
+  };
+}
+
 export default defineConfig({
   base: BASE,
-  plugins: [react(), pyodideFiles()],
+  plugins: [react(), pyodideFiles(), vmFiles()],
   worker: { format: 'es' },
   // Pyodide must not be pre-bundled: it locates its own files at runtime.
   optimizeDeps: { exclude: ['pyodide'] },

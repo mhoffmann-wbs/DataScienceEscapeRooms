@@ -81,6 +81,79 @@
         "ml-fraud",
         "ml-loans"
       ]
+    },
+    {
+      "id": "cloud",
+      "icon": "☁️",
+      "title": {
+        "en": "Cloud",
+        "de": "Cloud"
+      },
+      "upcoming": [
+        {
+          "title": {
+            "en": "Lights Out",
+            "de": "Stromausfall"
+          },
+          "difficulty": "beginner",
+          "about": {
+            "tools": [
+              "Linux",
+              "bash"
+            ],
+            "practises": {
+              "en": "Finding your way around a Linux machine: paths, hidden files, reading and searching files, pipes, copying and moving files, help pages.",
+              "de": "Sich auf einem Linux-Rechner zurechtfinden: Pfade, versteckte Dateien, Dateien lesen und durchsuchen, Pipes, Dateien kopieren und verschieben, Hilfeseiten."
+            },
+            "story": {
+              "en": "A storm cuts the power, and the night shift is locked in a hosting company's server basement with only the door controller still running.",
+              "de": "Ein Sturm legt den Strom lahm, und die Nachtschicht sitzt im Serverkeller eines Hosters fest, in dem nur noch der Türrechner läuft."
+            }
+          }
+        },
+        {
+          "title": {
+            "en": "The Last Keeper",
+            "de": "Der letzte Wärter"
+          },
+          "difficulty": "intermediate",
+          "about": {
+            "tools": [
+              "Linux",
+              "bash"
+            ],
+            "practises": {
+              "en": "Users and groups, permissions, scripts, processes and signals, redirection and logs, links and archives.",
+              "de": "Benutzer und Gruppen, Rechte, Skripte, Prozesse und Signale, Umleitungen und Logs, Links und Archive."
+            },
+            "story": {
+              "en": "A lighthouse's lamp controller stopped after its keeper retired, and a storm is coming in.",
+              "de": "Die Lampensteuerung eines Leuchtturms steht still, seit sein Wärter in Rente ist, und ein Sturm zieht auf."
+            }
+          }
+        },
+        {
+          "title": {
+            "en": "The Retraction",
+            "de": "Der Widerruf"
+          },
+          "difficulty": "intermediate",
+          "about": {
+            "tools": [
+              "git",
+              "bash"
+            ],
+            "practises": {
+              "en": "Reading a repository's history, blame, bisect, reflog, restoring files, resolving a merge conflict, committing and tagging.",
+              "de": "Die Geschichte eines Repositorys lesen, blame, bisect, reflog, Dateien wiederherstellen, einen Merge-Konflikt lösen, committen und taggen."
+            },
+            "story": {
+              "en": "A research group's published result can't be reproduced, and the journal wants an answer by morning.",
+              "de": "Das veröffentlichte Ergebnis einer Forschungsgruppe lässt sich nicht reproduzieren, und die Zeitschrift will bis morgen früh eine Antwort."
+            }
+          }
+        }
+      ]
     }
   ]
 }

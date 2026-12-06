@@ -304,7 +304,8 @@
     "mine": "Mein Code",
     "copy": "In meinen Editor kopieren",
     "readOnly": "Du siehst den Code von {{name}} live. Kopiere ihn, um ihn auszuführen oder zu ändern.",
-    "viewerLabel": "Code von {{name}} (nur lesen)"
+    "viewerLabel": "Code von {{name}} (nur lesen)",
+    "terminalReadOnly": "Terminal von {{name}}, nur lesen. Jede und jeder von euch hat einen eigenen Rechner."
   },
   "chart": {
     "lag": "Lag",
@@ -406,5 +407,18 @@
       "title": "Verlassen, zurückkehren, entkommen",
       "body": "Dein Lauf wird im Browser gespeichert. Wenn du die Seite neu lädst oder den Raum durch seine Ausgangstür verlässt, bist du wieder in der Lobby: Geh dort zur Tür des Raums, um bei deinem Team **wieder einzusteigen**. Wer das Team gegründet hat, kann den Durchgang beim Verlassen auch **beenden**; er endet dann für alle.\n\nSobald euer Team das Schlussschloss löst, seid ihr entkommen: Die **Auswertung** zeigt eure Zeit, die genutzten Tipps und eine Musterlösung zu jedem Rätsel. Vergleicht sie mit eurer, meist gibt es mehr als einen Weg."
     }
+  },
+  "shell": {
+    "label": "Linux-Terminal",
+    "loading": "Linux startet … (beim ersten Mal werden etwa {{mb}} MB geladen)",
+    "ready": "Dein eigener Linux-Rechner für diesen Raum. Klicke ins Terminal, um zu tippen.",
+    "error": "Linux konnte nicht starten: {{message}}",
+    "reset": "Rechner zurücksetzen",
+    "resetConfirm": "Den Rechner dieses Raums neu aufsetzen? Alles, was du darauf geändert hast, geht verloren (gelöste Stationen bleiben gelöst).",
+    "leave": "Umschalt+Esc verlässt das Terminal.",
+    "showText": "Terminaltext zeigen",
+    "hideText": "Terminaltext ausblenden",
+    "textLabel": "Terminaltext",
+    "noText": "(noch nichts ausgegeben)"
   }
 }

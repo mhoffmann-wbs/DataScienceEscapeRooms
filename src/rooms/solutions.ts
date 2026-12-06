@@ -5,6 +5,16 @@ import { canonicalRows, hashAnswer, isChoicesAnswer, normalizeAnswer } from './a
 import { lockKey, type Manifest, type Puzzle } from './manifest.ts';
 import { runPython } from '../runners/pythonCore.ts';
 import { runSql } from '../runners/sqlCore.ts';
+import { canonicalOutput, type MachineSpec } from '../vm/job.ts';
+
+/** Runs reference solutions on a fresh room machine (src/vm/nodeGuest.ts in Node). */
+export interface ShellEngine {
+  /**
+   * Sets up a fresh machine, types `solution` as the room's user, then runs `check` (if given) as root.
+   * Returns what the solution printed, its exit status and what the check printed.
+   */
+  run(machine: MachineSpec, solution: string, check?: string): Promise<{ output: string; exit: number; check?: string }>;
+}
 
 export interface Engines {
   SQL: SqlJsStatic;
@@ -12,6 +22,9 @@ export interface Engines {
   readData: (file: string) => Promise<string>;
   /** Setup code for the room's Python modules (`moduleSetup`), run before python puzzles' data files. */
   modules?: string;
+  /** Shell puzzles only: the guest (undefined when none is built) and the room's machine with its setup script. */
+  shell?: ShellEngine;
+  machine?: MachineSpec;
 }
 
 /**
@@ -29,7 +42,7 @@ export const solutionText = (solution: ReferenceSolution) => (typeof solution ==
  * For answers with code, the code must run and show the answer (in its output or result rows).
  */
 export async function canonicalSolution(puzzle: Puzzle, solution: ReferenceSolution, engines: Engines): Promise<string> {
-  const data = (puzzle.workspace === 'python' ? (engines.modules ?? '') : '') + (puzzle.data ? await engines.readData(puzzle.data) : '');
+  const data = (puzzle.workspace === 'python' ? (engines.modules ?? '') : '') + (puzzle.data && puzzle.workspace !== 'shell' ? await engines.readData(puzzle.data) : '');
   if (typeof solution !== 'string') await checkWorkedAnswer(puzzle, solution, data, engines);
   solution = solutionText(solution);
   switch (puzzle.check.type) {
@@ -47,7 +60,18 @@ export async function canonicalSolution(puzzle: Puzzle, solution: ReferenceSolut
       if (!out.ok || !out.result) throw new Error(`${puzzle.id}: reference query failed: ${out.ok ? 'no result' : out.error}`);
       return canonicalRows(out.result.rows, puzzle.check.ordered);
     }
+    case 'shell': {
+      const { shell, machine } = shellEngines(puzzle, engines);
+      const out = await shell.run(machine, solution, await engines.readData(puzzle.check.script));
+      return canonicalOutput(out.check ?? '');
+    }
   }
+}
+
+function shellEngines(puzzle: Puzzle, engines: Engines): { shell: ShellEngine; machine: MachineSpec } {
+  if (!engines.machine) throw new Error(`${puzzle.id}: the room has no machine`);
+  if (!engines.shell) throw new Error(`${puzzle.id}: no Linux guest; run npm run vm:build and npm run vm:state`);
+  return { shell: engines.shell, machine: engines.machine };
 }
 
 async function checkWorkedAnswer(puzzle: Puzzle, { answer, code }: { answer: string; code: string }, data: string, engines: Engines) {
@@ -61,8 +85,11 @@ async function checkWorkedAnswer(puzzle: Puzzle, { answer, code }: { answer: str
     const out = runSql(engines.SQL, data, code);
     if (!out.ok) throw new Error(`${puzzle.id}: reference query failed: ${out.error}`);
     shown = (out.result?.rows ?? []).flat().map(String).join('\n');
+  } else if (puzzle.workspace === 'shell') {
+    const { shell, machine } = shellEngines(puzzle, engines);
+    shown = (await shell.run(machine, code)).output;
   } else {
-    throw new Error(`${puzzle.id}: reference code needs a python or sql workspace`);
+    throw new Error(`${puzzle.id}: reference code needs a python, sql or shell workspace`);
   }
   if (!shown.toLowerCase().includes(answer.toLowerCase())) throw new Error(`${puzzle.id}: reference code doesn't show the answer ${answer}; it shows:\n${shown}`);
 }

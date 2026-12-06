@@ -304,7 +304,8 @@
     "mine": "My code",
     "copy": "Copy into my editor",
     "readOnly": "You're watching {{name}}'s code live. Copy it to run or change it.",
-    "viewerLabel": "{{name}}'s code (read-only)"
+    "viewerLabel": "{{name}}'s code (read-only)",
+    "terminalReadOnly": "{{name}}'s terminal, read-only. Each of you has your own machine."
   },
   "chart": {
     "lag": "Lag",
@@ -406,5 +407,18 @@
       "title": "Leaving, rejoining, escaping",
       "body": "Your run is saved in your browser. If you reload the page or leave through the room's exit door, you're back in the lobby: walk to the room's door there to **rejoin** your team. The team's creator can also **end the run** when leaving; it then closes for everyone.\n\nOnce your team solves the final lock, you've escaped: the **debrief** shows your time, the hints you used and a model solution for each puzzle. Compare it with yours, there's usually more than one way."
     }
+  },
+  "shell": {
+    "label": "Linux terminal",
+    "loading": "Starting Linux… (the first time downloads about {{mb}} MB)",
+    "ready": "Your own Linux machine for this room. Click into the terminal to type.",
+    "error": "Linux could not start: {{message}}",
+    "reset": "Reset machine",
+    "resetConfirm": "Start this room's machine over? Everything you changed on it is lost (solved stations stay solved).",
+    "leave": "Shift+Esc leaves the terminal.",
+    "showText": "Show terminal text",
+    "hideText": "Hide terminal text",
+    "textLabel": "Terminal text",
+    "noText": "(nothing printed yet)"
   }
 }

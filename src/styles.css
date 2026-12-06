@@ -786,6 +786,35 @@ code {
   font-size: 14px;
 }
 
+/* A shell puzzle's terminal (ShellTerminal.tsx) */
+.shell-terminal {
+  height: 340px;
+  background: #0d1117;
+  border: 1px solid #3d465e;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.shell-help {
+  margin: 0;
+  font-size: 12px;
+}
+
+.shell-help button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+.output.shell-mirror {
+  max-height: 260px;
+  margin-top: 6px;
+}
+
 .workspace-actions {
   display: flex;
   gap: 8px;

@@ -50,6 +50,9 @@ const LABELS = {
     sqlRows: 'rows, column names ignored',
     sqlOrdered: 'in this order',
     sqlUnordered: 'in any order',
+    shellCheck: 'what the check script prints',
+    machine: 'Machine',
+    machineText: 'one per player, set up by',
   },
   de: {
     title: 'Lösungsweg',
@@ -81,6 +84,9 @@ const LABELS = {
     sqlRows: 'Zeilen, Spaltennamen egal',
     sqlOrdered: 'in dieser Reihenfolge',
     sqlUnordered: 'in beliebiger Reihenfolge',
+    shellCheck: 'was das Prüfskript ausgibt',
+    machine: 'Rechner',
+    machineText: 'einer pro Spieler, eingerichtet von',
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -89,7 +95,8 @@ const quote = (text: string) =>
     .split('\n')
     .map((l) => (l ? `> ${l}` : '>'))
     .join('\n');
-const fence = (code: string, lang = '') => `\`\`\`${lang}\n${code.replace(/\n+$/, '')}\n\`\`\``;
+const fence = (code: string, lang = '') => `\`\`\`${lang === 'shell' ? 'bash' : lang}\n${code.replace(/\n+$/, '')}\n\`\`\``;
+const dataLink = (roomId: string, file: string) => `[${file}](../../content/rooms/${roomId}/data/${file})`;
 // Table cells can't hold line breaks or unescaped pipes.
 const cell = (text: string) => text.replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|');
 
@@ -126,13 +133,15 @@ export function renderWalkthrough(roomId: string, manifest: Manifest, lang: Lang
   const answerOf = (s: ReferenceSolution) => (typeof s === 'string' ? s : s.answer);
   const finalSolution = solved[final.id]?.solution;
   if (final.check.type === 'answer' && finalSolution !== undefined) out.push(`**${t.finalAnswer}:** \`${answerOf(finalSolution)}\``);
+  const { machine } = manifest;
+  if (machine) out.push(`**${t.machine}:** \`${machine.user}@${machine.hostname}\`, ${t.machineText} ${dataLink(roomId, machine.setup)}`);
   out.push(`## ${t.stations}`);
 
   manifest.puzzles.forEach((p, i) => {
     const s = solved[p.id];
     if (!s) throw new Error(`${roomId}: no reference solution for ${p.id}`);
     out.push(`### ${i + 1}. ${tr(p.title)}${p.final ? ` (${t.final})` : ''}`);
-    const data = p.data ? `  \n**${t.data}:** [${p.data}](../../content/rooms/${roomId}/data/${p.data})` : '';
+    const data = p.data ? `  \n**${t.data}:** ${dataLink(roomId, p.data)}` : '';
     out.push(`**${t.practises}:** ${tr(p.practises)}  \n**${t.needs}:** ${needs(p)}${data}`);
     if (p.lock) out.push(`**${t.lock}** (${t.lockCode} \`${s.lock ?? '?'}\`):`, quote(tr(p.lock.text)));
     out.push(`**${t.task}:**`, quote(tr(p.text)));
@@ -146,8 +155,9 @@ export function renderWalkthrough(roomId: string, manifest: Manifest, lang: Lang
       out.push(`**${t.answer}:** \`${answerOf(s.solution)}\`${ticked}`);
     } else {
       out.push(`**${t.solution}:**`, fence(answerOf(s.solution), p.workspace));
-      const what = p.check.type === 'python' ? `\`${p.check.expr}\`` : `${t.sqlRows}, ${p.check.ordered ? t.sqlOrdered : t.sqlUnordered}`;
-      out.push(`**${t.result}** (${what}):`, fence(s.result, 'json'));
+      const what =
+        p.check.type === 'python' ? `\`${p.check.expr}\`` : p.check.type === 'sql' ? `${t.sqlRows}, ${p.check.ordered ? t.sqlOrdered : t.sqlUnordered}` : `${t.shellCheck}, ${dataLink(roomId, p.check.script)}`;
+      out.push(`**${t.result}** (${what}):`, fence(s.result, p.check.type === 'shell' ? 'text' : 'json'));
     }
     if (p.reveal) out.push(`**${t.reveal}:**`, quote(tr(p.reveal)));
     out.push(`**${t.hints}:**`, p.hints.map((h, j) => `${j + 1}. ${cell(tr(h))}`).join('\n'));

@@ -23,7 +23,7 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
       const dialogs = document.querySelectorAll('[aria-modal="true"]');
       if (e.defaultPrevented || dialogs[dialogs.length - 1] !== ref.current) return;
       // Inside a code editor Esc belongs to the editor (closing autocompletion, Esc-then-Tab to leave it).
-      if (e.key === 'Escape' && !(e.target as Element | null)?.closest?.('.cm-editor')) onCloseRef.current();
+      if (e.key === 'Escape' && !(e.target as Element | null)?.closest?.('.cm-editor, .xterm')) onCloseRef.current();
       if (e.key === 'Tab' && ref.current) trapTab(e, ref.current);
     };
     window.addEventListener('keydown', onKey);
