@@ -90,30 +90,10 @@
         "de": "Cloud"
       },
       "order": [
-        "linux-basement"
+        "linux-basement",
+        "linux-lighthouse"
       ],
       "upcoming": [
-        {
-          "title": {
-            "en": "The Last Keeper",
-            "de": "Der letzte Wärter"
-          },
-          "difficulty": "intermediate",
-          "about": {
-            "tools": [
-              "Linux",
-              "bash"
-            ],
-            "practises": {
-              "en": "Users and groups, permissions, scripts, processes and signals, redirection and logs, links and archives.",
-              "de": "Benutzer und Gruppen, Rechte, Skripte, Prozesse und Signale, Umleitungen und Logs, Links und Archive."
-            },
-            "story": {
-              "en": "A lighthouse's lamp controller stopped after its keeper retired, and a storm is coming in.",
-              "de": "Die Lampensteuerung eines Leuchtturms steht still, seit sein Wärter in Rente ist, und ein Sturm zieht auf."
-            }
-          }
-        },
         {
           "title": {
             "en": "The Retraction",

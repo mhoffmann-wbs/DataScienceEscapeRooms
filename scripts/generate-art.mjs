@@ -12677,6 +12677,417 @@ function onWall(index, src, wall, seed = 3) {
 }
 // --- end linux-basement ---
 
+// --- linux-lighthouse (tiles 1104-1135) ---
+// The Last Keeper: Skarvholmen lighthouse on a bare skerry in the North Sea, a December afternoon before a storm.
+// Whitewashed stone walls, worn floorboards, brass and red-painted iron, a few windows on a grey sea, a dark lamp.
+// B wall face (stone), B+1 / B+2 the same turned for a left / right wall, B+3 B+4 wooden floors, B+5 flagstone floor,
+// B+6 round rug (decor), B+7 window with the sea (wall), B+8 rotation motor with a sticky note, B+9 foghorn control
+// box, B+10 brass horn (wall), B+11 weather station display (wall), B+12 sea chest, B+13 keeper's register (desk with
+// logbook and terminal), B+14 lantern panel (brass console), B+15 radio desk, B+16 wall calendar, B+17 farewell card
+// on a shelf (wall), B+18 spiral stair, B+19 coiled rope (decor), B+20 oilskin coat on a hook (wall), B+21 barometer
+// (wall), B+22 ship in a bottle on a shelf (wall), B+23 stove, B+24 bunk, B+25 lifebuoy (wall), B+26 dark Fresnel lens
+// on its base, B+27 hanging lantern (wall), B+28 window on a left wall, B+29 motor housing with a sticky
+// note, B+30 chair, B+31 bookshelf
+{
+  const B = blockOf('linux-lighthouse');
+  const WH = [196, 196, 188];
+  const WWALL = [176, 176, 170];
+  const PLANK = [128, 94, 62];
+  const BRASS = [214, 170, 70];
+  const IRON = [64, 68, 76];
+  const RED = [190, 50, 44];
+  const INK = [34, 34, 42];
+  const PAPER = [228, 224, 206];
+  const SCR = [14, 22, 24];
+  const GREEN = [90, 230, 120];
+  const SEA = [92, 112, 128];
+  const OAK = [112, 78, 50];
+  const line = (o, x0, y0, x1, y1, col) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) o.set(Math.round(x0 + ((x1 - x0) * i) / (n || 1)), Math.round(y0 + ((y1 - y0) * i) / (n || 1)), col);
+  };
+  const sWall = (g) => {
+    g.rect(0, 0, T, T, WWALL);
+    g.noise(0, 0, T, T, 0.07, B);
+    g.rect(0, 0, T, 2, sh(WWALL, 0.72));
+    g.rect(0, 2, T, 1, sh(WWALL, 1.1));
+    for (const [y, off] of [[10, 0], [20, 8]]) {
+      g.rect(0, y, T, 1, sh(WWALL, 0.82));
+      for (let x = off; x < T; x += 16) g.rect(x, y - 10 + (y === 10 ? 3 : 0), 1, y === 10 ? 7 : 10, sh(WWALL, 0.85));
+    }
+    g.rect(14, 21, 1, 5, sh(WWALL, 0.85));
+    g.rect(0, 26, T, 6, [96, 70, 48]);
+    g.rect(0, 26, T, 1, sh([96, 70, 48], 1.25));
+    for (let x = 6; x < T; x += 8) g.rect(x, 27, 1, 5, [70, 50, 34]);
+  };
+  drawTile(B, sWall);
+  drawTile(B + 1, turned(sWall, 'ccw'));
+  drawTile(B + 2, turned(sWall, 'cw'));
+  for (const [i, seed] of [[3, 31], [4, 41]]) {
+    drawTile(B + i, (g) => {
+      g.rect(0, 0, T, T, PLANK);
+      g.noise(0, 0, T, T, 0.1, B + seed);
+      for (const y of [0, 8, 16, 24]) g.rect(0, y, T, 1, sh(PLANK, 0.68));
+      const r = rng(B + seed);
+      for (let row = 0; row < 4; row++) g.rect(Math.floor(r() * 28) + 2, row * 8 + 1, 1, 7, sh(PLANK, 0.72));
+      for (let k = 0; k < 6; k++) g.set(Math.floor(r() * T), Math.floor(r() * T), sh(PLANK, 1.2));
+      if (i === 4) g.ellipse(22, 14, 3, 1, sh(PLANK, 0.8));
+    });
+  }
+  // B+5 flagstone floor
+  drawTile(B + 5, (g) => {
+    const S = [120, 120, 118];
+    g.rect(0, 0, T, T, S);
+    g.noise(0, 0, T, T, 0.12, B + 51);
+    g.rect(0, 0, T, 1, sh(S, 0.7));
+    g.rect(0, 15, T, 1, sh(S, 0.7));
+    g.rect(0, 0, 1, 16, sh(S, 0.7));
+    g.rect(20, 16, 1, 16, sh(S, 0.7));
+    g.rect(1, 1, 18, 1, sh(S, 1.15));
+    g.rect(21, 17, 10, 1, sh(S, 1.15));
+  });
+  // B+6 round rug (decor)
+  drawTile(B + 6, (g) => {
+    g.ellipse(16, 16, 15, 11, [110, 40, 40, 235]);
+    g.ellipse(16, 16, 12, 8, [200, 170, 110, 235]);
+    g.ellipse(16, 16, 9, 5, [110, 40, 40, 235]);
+    g.ellipse(16, 16, 4, 2, [214, 190, 130, 235]);
+  });
+  const deskWith = (index, colour, top) =>
+    drawTile(index, (g, { obj, shadow }) => {
+      shadow(16, 29, 14, 2);
+      obj((o) => {
+        deskBase(o, colour);
+        top(o);
+      });
+    });
+  /** A wall tile with something hung on it. */
+  const hung = (index, draw, face = sWall) =>
+    drawTile(index, (g) => {
+      face(g);
+      const o = canvas(T, T);
+      draw(o);
+      o.outline();
+      g.paste(o);
+    });
+  // B+7 window onto the grey sea, a white frame with crossbars
+  const sea = (o, x, y, w, h) => {
+    o.rect(x, y, w, h, [150, 160, 172]);
+    o.rect(x, y + Math.floor(h * 0.45), w, h - Math.floor(h * 0.45), SEA);
+    o.rect(x, y + Math.floor(h * 0.45), w, 1, [190, 196, 204]);
+    for (let k = 0; k < 4; k++) o.rect(x + 2 + k * 6, y + Math.floor(h * 0.45) + 3 + (k % 2) * 3, 4, 1, [150, 164, 178]);
+  };
+  hung(B + 7, (o) => {
+    o.box(4, 2, 24, 22, [236, 236, 228], 1.05, 0.85);
+    sea(o, 6, 4, 20, 18);
+    o.rect(15, 4, 2, 18, [236, 236, 228]);
+    o.rect(6, 12, 20, 2, [236, 236, 228]);
+    o.rect(3, 24, 26, 2, [150, 150, 144]);
+  });
+  // B+28 the same window on a left wall, seen from the side
+  hung(B + 28, (o) => {
+    o.box(6, 2, 20, 22, [236, 236, 228], 1.05, 0.85);
+    sea(o, 8, 4, 16, 18);
+    o.rect(15, 4, 2, 18, [236, 236, 228]);
+    o.rect(8, 12, 16, 2, [236, 236, 228]);
+  }, turned(sWall, 'ccw'));
+  // B+8 rotation motor: a cast-iron housing with a brass gear and a yellow sticky note
+  drawTile(B + 8, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.box(3, 12, 26, 17, IRON, 1.3, 0.7);
+      o.rect(5, 14, 22, 2, [90, 96, 106]);
+      o.rect(5, 27, 22, 1, [40, 42, 50]);
+      o.ellipse(14, 12, 9, 9, BRASS);
+      o.ellipse(14, 12, 6, 6, [150, 110, 40]);
+      o.ellipse(14, 12, 2, 2, [230, 200, 120]);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        o.rect(Math.round(14 + Math.sin(a) * 10) - 1, Math.round(12 - Math.cos(a) * 10) - 1, 3, 3, BRASS);
+      }
+      for (const x of [6, 24]) o.set(x, 20, [140, 144, 154]);
+    });
+  });
+  // B+9 foghorn control box: a red iron box with a big lever and a little horn icon
+  drawTile(B + 9, (g, { obj, shadow }) => {
+    shadow(16, 30, 12, 2);
+    obj((o) => {
+      o.rect(13, 22, 6, 8, IRON);
+      o.box(4, 2, 24, 22, RED, 1.25, 0.7);
+      o.rect(6, 4, 20, 4, [236, 226, 210]);
+      o.rect(8, 5, 6, 2, INK);
+      o.rect(15, 5, 2, 2, INK);
+      o.rect(17, 4, 2, 4, INK);
+      o.rect(19, 3, 2, 6, INK);
+      o.rect(14, 11, 4, 8, [40, 42, 50]);
+      line(o, 16, 15, 22, 7, [220, 220, 226]);
+      line(o, 17, 15, 23, 7, [220, 220, 226]);
+      o.ellipse(23, 7, 3, 3, [236, 80, 60]);
+      o.set(8, 20, GREEN);
+      o.set(11, 20, [230, 70, 50]);
+    });
+  });
+  // B+10 brass horn on the wall
+  hung(B + 10, (o) => {
+    o.box(3, 11, 7, 7, IRON, 1.3);
+    o.box(9, 12, 6, 5, BRASS, 1.2, 0.8);
+    o.box(14, 9, 8, 11, BRASS, 1.2, 0.8);
+    o.box(21, 5, 8, 19, BRASS, 1.25, 0.8);
+    o.rect(24, 8, 1, 13, [60, 40, 20]);
+    o.rect(23, 7, 3, 1, [250, 226, 150]);
+  });
+  // B+11 weather station display: a panel with a wind dial, a pressure dial and a readout
+  hung(B + 11, (o) => {
+    o.box(2, 2, 28, 22, [54, 60, 70], 1.3, 0.7);
+    for (const cx of [10, 22]) {
+      o.ellipse(cx, 10, 6, 6, [230, 230, 220]);
+      o.ellipse(cx, 10, 4.5, 4.5, [30, 34, 44]);
+    }
+    line(o, 10, 10, 13, 7, [250, 250, 250]);
+    line(o, 22, 10, 20, 13, RED);
+    o.rect(5, 18, 22, 4, SCR);
+    o.rect(6, 19, 5, 2, GREEN);
+    o.rect(13, 19, 8, 2, [60, 140, 90]);
+    o.set(24, 20, [250, 170, 60]);
+  });
+  // B+12 sea chest: a wooden chest with iron bands and a brass lock
+  drawTile(B + 12, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.box(3, 10, 26, 19, OAK, 1.25, 0.7);
+      o.box(3, 7, 26, 7, [134, 96, 62], 1.2, 0.8);
+      for (const x of [6, 24]) o.rect(x, 7, 2, 22, IRON);
+      o.rect(3, 14, 26, 1, [60, 42, 28]);
+      o.box(14, 14, 5, 6, BRASS, 1.2, 0.8);
+      o.set(16, 17, INK);
+      for (const x of [4, 27]) for (const y of [10, 25]) o.set(x, y, BRASS);
+    });
+  });
+  // B+13 keeper's register: a desk with a big open logbook and a small terminal
+  deskWith(B + 13, OAK, (o) => {
+    o.box(2, 5, 17, 10, PAPER, 1.05, 0.85);
+    o.rect(10, 5, 1, 10, [150, 140, 120]);
+    for (const y of [7, 9, 11, 13]) { o.rect(4, y, 5, 1, [110, 110, 120]); o.rect(12, y, 5, 1, [110, 110, 120]); }
+    o.box(21, 2, 9, 10, [44, 48, 58], 1.3);
+    o.rect(22, 3, 7, 6, SCR);
+    o.rect(23, 4, 2, 1, GREEN);
+    o.rect(23, 6, 4, 1, [60, 140, 90]);
+    o.rect(24, 12, 3, 1, [90, 94, 104]);
+    o.rect(6, 16, 2, 2, RED);
+  });
+  // B+14 lantern panel: a brass console with a big switch and lamps
+  drawTile(B + 14, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      o.rect(6, 22, 20, 8, IRON);
+      o.box(3, 2, 26, 22, BRASS, 1.2, 0.7);
+      o.rect(5, 4, 22, 18, [140, 104, 44]);
+      o.box(12, 6, 8, 9, [40, 42, 50], 1.3);
+      o.rect(15, 5, 2, 6, [250, 80, 60]);
+      o.ellipse(16, 5, 2, 2, [250, 80, 60]);
+      for (const [x, col] of [[7, GREEN], [10, [230, 70, 50]], [22, [250, 190, 60]], [25, [230, 70, 50]]]) o.rect(x, 17, 2, 2, col);
+      o.rect(8, 8, 3, 1, [60, 40, 20]);
+      o.rect(21, 8, 3, 1, [60, 40, 20]);
+      o.rect(8, 11, 3, 1, [60, 40, 20]);
+      o.rect(21, 11, 3, 1, [60, 40, 20]);
+    });
+  });
+  // B+15 radio desk: an old marine radio with a microphone
+  deskWith(B + 15, OAK, (o) => {
+    o.box(3, 0, 20, 12, [70, 76, 66], 1.25, 0.7);
+    o.rect(5, 2, 8, 6, [220, 200, 130]);
+    o.rect(6, 4, 6, 1, INK);
+    o.ellipse(18, 5, 3, 3, [30, 32, 38]);
+    o.set(18, 5, [200, 200, 210]);
+    o.set(21, 2, RED);
+    o.rect(5, 9, 14, 1, [40, 44, 40]);
+    o.box(24, 6, 4, 6, [30, 32, 38], 1.3);
+    o.rect(25, 12, 2, 3, [30, 32, 38]);
+    o.box(6, 15, 9, 2, PAPER, 1.05);
+  });
+  // B+16 wall calendar: a tide calendar with a grid and a circled day
+  hung(B + 16, (o) => {
+    o.box(6, 1, 20, 24, [236, 234, 224], 1.05, 0.85);
+    o.rect(6, 1, 20, 5, [60, 100, 150]);
+    o.rect(9, 2, 8, 1, [236, 236, 240]);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) o.rect(8 + c * 4, 8 + r * 4, 2, 2, [110, 110, 120]);
+    o.ellipse(20, 17, 3, 3, [220, 60, 50, 230]);
+    o.ellipse(20, 17, 2, 2, [236, 234, 224]);
+    o.rect(20, 17, 1, 1, [110, 110, 120]);
+  });
+  // B+17 farewell card on a shelf, with a small balloon
+  hung(B + 17, (o) => {
+    o.rect(2, 22, 28, 2, OAK);
+    o.rect(2, 24, 28, 1, [60, 42, 28]);
+    o.box(8, 6, 14, 17, [244, 238, 226], 1.05, 0.85);
+    o.rect(10, 9, 10, 4, [220, 90, 80]);
+    o.rect(11, 10, 3, 2, [250, 220, 200]);
+    for (const y of [15, 17, 19]) o.rect(10, y, 10 - (y % 3), 1, [130, 130, 140]);
+    o.ellipse(26, 14, 3, 4, [230, 190, 60]);
+    o.rect(26, 18, 1, 4, [110, 110, 110]);
+  });
+  // B+18 spiral stair: a round iron stairwell seen from above
+  drawTile(B + 18, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      o.ellipse(16, 16, 14, 14, [50, 54, 62]);
+      o.ellipse(16, 16, 12, 12, [86, 92, 102]);
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2;
+        line(o, 16, 16, Math.round(16 + Math.sin(a) * 12), Math.round(16 - Math.cos(a) * 12), [44, 48, 56]);
+      }
+      o.ellipse(16, 16, 3, 3, BRASS);
+      o.ellipse(16, 16, 1.5, 1.5, [250, 226, 150]);
+    });
+  });
+  // B+19 coiled rope on the floor (decor)
+  drawTile(B + 19, (g) => {
+    g.ellipse(16, 19, 11, 6, [60, 44, 28, 230]);
+    for (const [rx, ry, col] of [[10, 5, [190, 160, 100]], [7, 3.5, [168, 138, 84]], [4, 2, [190, 160, 100]]]) {
+      g.ellipse(16, 18, rx, ry, col);
+      g.ellipse(16, 18, rx - 1.5, ry - 1.5, sh(col, 0.75));
+    }
+    g.ellipse(16, 18, 1.5, 1, [60, 44, 28]);
+  });
+  // B+20 oilskin coat and a sou'wester on a hook
+  hung(B + 20, (o) => {
+    o.rect(14, 1, 4, 2, BRASS);
+    o.box(8, 3, 16, 21, [226, 190, 40], 1.2, 0.75);
+    o.rect(15, 5, 2, 18, [190, 150, 30]);
+    o.rect(6, 6, 3, 14, [214, 178, 34]);
+    o.rect(23, 6, 3, 14, [214, 178, 34]);
+    for (const y of [9, 14, 19]) o.set(14, y, [60, 50, 20]);
+    o.rect(9, 3, 14, 3, [200, 160, 30]);
+  });
+  // B+21 barometer: a brass-rimmed dial
+  hung(B + 21, (o) => {
+    o.ellipse(16, 13, 11, 11, [96, 64, 32]);
+    o.ellipse(16, 13, 10, 10, BRASS);
+    o.ellipse(16, 13, 8.5, 8.5, [236, 232, 214]);
+    for (let k = 0; k < 9; k++) {
+      const a = -2.2 + (k / 8) * 4.4;
+      o.set(16 + Math.sin(a) * 7, 13 - Math.cos(a) * 7, INK);
+    }
+    line(o, 16, 13, 12, 8, RED);
+    o.set(16, 13, INK);
+    o.rect(13, 19, 6, 1, [150, 150, 140]);
+  });
+  // B+22 ship in a bottle on a shelf
+  hung(B + 22, (o) => {
+    o.rect(2, 22, 28, 2, OAK);
+    o.rect(2, 24, 28, 1, [60, 42, 28]);
+    o.box(5, 12, 22, 10, [170, 210, 220, 200], 1.1, 0.85);
+    o.rect(7, 18, 18, 3, [60, 110, 170]);
+    o.rect(9, 16, 12, 2, [110, 70, 40]);
+    o.rect(14, 10, 1, 7, [236, 230, 210]);
+    o.rect(17, 12, 1, 5, [236, 230, 210]);
+    o.rect(12, 11, 3, 5, [236, 236, 230]);
+    o.rect(3, 15, 3, 4, [196, 160, 110]);
+  });
+  // B+23 iron stove with a pipe and a kettle
+  drawTile(B + 23, (g, { obj, shadow }) => {
+    shadow(16, 30, 12, 2);
+    obj((o) => {
+      o.rect(13, 0, 6, 8, [44, 46, 54]);
+      o.box(5, 6, 22, 23, [50, 54, 62], 1.3, 0.7);
+      o.rect(8, 14, 10, 8, [20, 18, 20]);
+      o.rect(9, 17, 8, 4, [240, 130, 40]);
+      o.rect(10, 19, 5, 2, [255, 210, 90]);
+      o.box(19, 14, 6, 8, [90, 96, 106], 1.2);
+      o.box(6, 3, 12, 5, [150, 154, 164], 1.2, 0.8);
+      o.rect(17, 4, 4, 1, [150, 154, 164]);
+    });
+  });
+  // B+24 bunk: a narrow wooden bed with a blue blanket
+  drawTile(B + 24, (g, { obj, shadow }) => {
+    shadow(16, 30, 13, 2);
+    obj((o) => {
+      o.box(4, 2, 24, 27, OAK, 1.2, 0.7);
+      o.box(6, 4, 20, 8, [240, 238, 228], 1.05, 0.85);
+      o.box(6, 12, 20, 15, [60, 90, 140], 1.2, 0.8);
+      for (const y of [16, 20, 24]) o.rect(7, y, 18, 1, [44, 68, 108]);
+    });
+  });
+  // B+25 lifebuoy on the wall, red and white
+  hung(B + 25, (o) => {
+    o.ellipse(16, 13, 12, 12, [236, 236, 230]);
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + 0.78;
+      o.ellipse(16 + Math.sin(a) * 9, 13 - Math.cos(a) * 9, 3.5, 3.5, k % 2 ? [236, 236, 230] : RED);
+    }
+    o.ellipse(16, 13, 6, 6, WWALL);
+    o.ellipse(16, 13, 5, 5, [150, 150, 146]);
+    o.set(16, 13, [150, 150, 146]);
+  });
+  // B+26 dark Fresnel lens on its base: glass rings around a dead lamp
+  drawTile(B + 26, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.box(5, 22, 22, 8, BRASS, 1.2, 0.7);
+      o.box(7, 2, 18, 21, [140, 170, 176, 235], 1.15, 0.8);
+      for (const y of [5, 9, 13, 17]) {
+        o.rect(7, y, 18, 1, [100, 134, 142]);
+        o.rect(9, y + 1, 14, 1, [186, 214, 218]);
+      }
+      o.rect(13, 8, 6, 10, [40, 44, 52]);
+      o.rect(5, 2, 22, 2, BRASS);
+    });
+  });
+  // B+27 hanging storm lantern, unlit (wall)
+  hung(B + 27, (o) => {
+    o.rect(15, 1, 2, 5, IRON);
+    o.box(9, 6, 14, 3, IRON, 1.3);
+    o.box(10, 9, 12, 12, [150, 180, 186, 200], 1.1, 0.8);
+    o.rect(15, 11, 2, 7, [40, 40, 46]);
+    o.box(9, 21, 14, 3, IRON, 1.3);
+  });
+  // B+29 motor control housing: an iron box with a pressure gauge and a yellow sticky note
+  drawTile(B + 29, (g, { obj, shadow }) => {
+    shadow(16, 30, 12, 2);
+    obj((o) => {
+      o.box(4, 8, 24, 21, IRON, 1.3, 0.7);
+      o.ellipse(11, 16, 5, 5, [230, 230, 220]);
+      o.ellipse(11, 16, 3.5, 3.5, [30, 34, 44]);
+      line(o, 11, 16, 13, 13, [250, 250, 250]);
+      o.rect(19, 12, 6, 2, BRASS);
+      o.rect(19, 17, 6, 2, BRASS);
+      o.rect(6, 25, 20, 1, [40, 42, 50]);
+      o.box(16, 1, 11, 11, [250, 232, 110], 1.1, 0.85);
+      for (const y of [4, 6, 8]) o.rect(18, y, 8 - (y % 3), 1, [150, 130, 60]);
+    });
+  });
+  // B+30 wooden chair
+  drawTile(B + 30, (g, { obj, shadow }) => {
+    shadow(16, 29, 9, 2);
+    obj((o) => {
+      o.box(9, 4, 14, 10, OAK, 1.2, 0.7);
+      o.rect(11, 6, 10, 6, [140, 100, 66]);
+      o.box(8, 14, 16, 6, [140, 100, 66], 1.2, 0.8);
+      for (const x of [9, 21]) o.rect(x, 20, 2, 8, [80, 56, 36]);
+    });
+  });
+  // B+31 bookshelf with logbooks
+  drawTile(B + 31, (g, { obj, shadow }) => {
+    shadow(16, 30, 14, 2);
+    obj((o) => {
+      o.box(3, 0, 26, 30, OAK, 1.15, 0.7);
+      o.rect(5, 2, 22, 26, [60, 42, 30]);
+      for (const y of [2, 11, 20]) {
+        o.rect(5, y + 8, 22, 1, [140, 100, 66]);
+        let x = 6;
+        for (let k = 0; k < 9; k++) {
+          const w = 2 + (k % 3);
+          o.rect(x, y + 1 + (k % 2), w, 7 - (k % 2), [[130, 50, 44], [50, 80, 120], [200, 180, 120], [60, 100, 70]][(k + y) % 4]);
+          x += w + 0;
+          if (x > 25) break;
+        }
+      }
+    });
+  });
+  solid(B, B + 1, B + 2, B + 7, B + 8, B + 9, B + 10, ...range(B + 11, B + 18), ...range(B + 20, B + 27), B + 28, B + 29, B + 31);
+}
+// --- end linux-lighthouse ---
+
 // --- Avatar parts: one template row per hair style x shirt style, then one overlay row per accessory
 // Columns = direction x 3 frames (idle, step, step), directions in order down, left, right, up.
 // Recolourable parts are drawn in marker colours that encode a shade factor f as v = f * 100:

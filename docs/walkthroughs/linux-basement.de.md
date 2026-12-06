@@ -4,7 +4,7 @@
 
 ## Geschichte
 
-> Samstag, 6. Dezember, Nordhafen Hosting. Ihr seid die Praktikantinnen und Praktikanten der Nachtschicht, unten im Serverkeller bei eurer ersten Schicht. Um 23:47 hat der Sturm den Strom gekappt. Das Gebäude hat alles heruntergefahren bis auf zwei Rechner an der Batterie, und die Tür des Serverraums weist seitdem jeden Ausweis ab. Hier unten haben eure Handys kein Netz.
+> Sonntag, 6. Dezember, Nordhafen Hosting. Ihr seid die Praktikantinnen und Praktikanten der Nachtschicht, unten im Serverkeller bei eurer ersten Schicht. Um 23:47 hat der Sturm den Strom gekappt. Das Gebäude hat alles heruntergefahren bis auf zwei Rechner an der Batterie, und die Tür des Serverraums weist seitdem jeden Ausweis ab. Hier unten haben eure Handys kein Netz.
 >
 > Einer der beiden Rechner ist `door-ctl`, der Türrechner, und jeder Bildschirm im Keller ist noch an ihm angemeldet. Vor ihrem Urlaub hat euch Sanna, die Admin, gesagt: "Falls euch diese Tür je einsperrt: Ihr Panel nimmt eine Master-Passphrase. Ihre vier Wörter habe ich an vier Rechnern da unten versteckt."
 >

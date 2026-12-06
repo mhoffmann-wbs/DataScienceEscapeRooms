@@ -10,7 +10,7 @@ flowchart LR
   noticeboard[/"🔎 Noticeboard"/]
   storm[/"🔎 Storm warning"/]
   rules[/"🔎 Server room rules"/]
-  intro(["Intro · Saturday 6 December"])
+  intro(["Intro · Sunday 6 December"])
 
   d_shared[("setup.sh<br/>/srv/shared/handover/…")]
   d_log[("setup.sh<br/>/var/log/doorctl/door.log")]

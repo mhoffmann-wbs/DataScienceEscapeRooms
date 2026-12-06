@@ -17,6 +17,7 @@
     "vm:build": "bash scripts/vm/build-image.sh",
     "vm:state": "node scripts/vm/build-state.ts",
     "vm:smoke": "node scripts/vm/smoke.ts",
+    "vm:run": "node scripts/vm/run.ts",
     "instructor-keys": "node scripts/instructor-keys.ts",
     "validate-rooms": "vitest run src/rooms"
   },

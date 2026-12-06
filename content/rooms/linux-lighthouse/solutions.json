@@ -1,0 +1,11 @@
+{
+  "rotate": "ls -l /opt/beacon/bin/rotate\nsudo -u lampd /opt/beacon/bin/rotate\nfile /opt/beacon/bin/rotate\nsudo sed -i 's/\\r$//' /opt/beacon/bin/rotate\nsudo chown lampd:lamp /opt/beacon/bin/rotate\nsudo chmod 750 /opt/beacon/bin/rotate\nsudo -u lampd /opt/beacon/bin/rotate",
+  "foghorn": "pgrep -a fog\nsudo kill $(pgrep -x foghorn)\npgrep -a fog\nsudo kill -9 $(pgrep -x foghorn)\npgrep -a fog",
+  "weather": "readsensors\nmkdir -p ~/bin\nprintf '#!/bin/bash\\nreadsensors >> ~/weather.log 2>> ~/sensor-errors.log\\n' > ~/bin/log-weather\nchmod +x ~/bin/log-weather\n~/bin/log-weather\ncat ~/weather.log ~/sensor-errors.log",
+  "archive": "ls -l /opt/beacon/etc/schedule\ntar -tzf ~/edvin-files.tar.gz\nsudo tar -xzf ~/edvin-files.tar.gz -C /opt/beacon/share\ncat /opt/beacon/share/edvin/notes.txt\nsudo ln -sf /opt/beacon/share/edvin/schedules/winter.txt /opt/beacon/etc/schedule\ncat /opt/beacon/etc/schedule",
+  "register": {
+    "answer": "harbour",
+    "code": "getent group lamp\ngetent passwd lampd ferry edvin harbour"
+  },
+  "lantern": "sudo sed -i -e 's/^period=.*/period=12/' -e 's/^schedule=.*/schedule=winter/' -e 's/^wind=.*/wind=south/' -e 's/^horn=.*/horn=auto/' -e 's/^keeper=.*/keeper=harbour/' /etc/beacon/lamp.conf\ncat /etc/beacon/lamp.conf\nsudo lampctl start\nlampctl status"
+}

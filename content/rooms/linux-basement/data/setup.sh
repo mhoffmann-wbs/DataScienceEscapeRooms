@@ -1,5 +1,5 @@
 # Lights Out (linux-basement): the door controller door-ctl at Nordhafen Hosting, on the night of
-# Saturday 6 December 2026, after the storm cut the power at 23:47. Runs as root on a fresh machine
+# Sunday 6 December 2026, after the storm cut the power at 23:47. Runs as root on a fresh machine
 # (src/vm/job.ts); the login user `intern` already exists.
 
 # --- The intern's home --------------------------------------------------------------------------
@@ -21,35 +21,35 @@ chown intern:intern /home/intern/welcome.txt
 # --- Station 1: Sanna's handovers in /srv/shared ----------------------------------------------------
 mkdir -p /srv/shared/handover/2026-12-04 /srv/shared/handover/2026-12-05 /srv/shared/handover/2026-12-06 /srv/shared/photos /srv/shared/recipes
 cat > /srv/shared/handover/2026-12-04/notes.txt <<'EOF'
-Handover, Thu 4 Dec: quiet day. New badges for Ines and Tariq are on the
+Handover, Fri 4 Dec: quiet day. New badges for Ines and Tariq are on the
 list.
-Übergabe, Do 4. Dez: ruhiger Tag. Die neuen Ausweise von Ines und Tariq
+Übergabe, Fr 4. Dez: ruhiger Tag. Die neuen Ausweise von Ines und Tariq
 stehen auf der Liste.
 EOF
 cat > /srv/shared/handover/2026-12-05/notes.txt <<'EOF'
-Handover, Fri 5 Dec: the day shift keeps "tidying up" my notes, so from now
+Handover, Sat 5 Dec: the day shift keeps "tidying up" my notes, so from now
 on the real
 handover is hidden in each day's folder. You know how to see hidden files.
-Übergabe, Fr 5. Dez: Die Tagschicht "räumt" ständig meine Notizen "auf",
+Übergabe, Sa 5. Dez: Die Tagschicht "räumt" ständig meine Notizen "auf",
 deshalb liegt die
 echte Übergabe ab jetzt versteckt im Ordner des Tages. Ihr wisst, wie man
 versteckte Dateien sieht.
 EOF
 cat > /srv/shared/handover/2026-12-05/.night-shift.txt <<'EOF'
-Night shift, Fri 5 Dec: battery test tonight. Only the door controller and
+Night shift, Sat 5 Dec: battery test tonight. Only the door controller and
 rack tern run on
 the battery until midnight, everything else stays on mains.
-Nachtschicht, Fr 5. Dez: Batterietest heute Nacht. Nur der Türrechner und
+Nachtschicht, Sa 5. Dez: Batterietest heute Nacht. Nur der Türrechner und
 Rack tern laufen bis
 Mitternacht an der Batterie, alles andere bleibt am Netz.
 EOF
 cat > /srv/shared/handover/2026-12-06/notes.txt <<'EOF'
-Handover, Sat 6 Dec: as agreed, tonight's handover is hidden in this folder.
-Übergabe, Sa 6. Dez: wie abgemacht liegt die Übergabe für heute versteckt in
+Handover, Sun 6 Dec: as agreed, tonight's handover is hidden in this folder.
+Übergabe, So 6. Dez: wie abgemacht liegt die Übergabe für heute versteckt in
 diesem Ordner.
 EOF
 cat > /srv/shared/handover/2026-12-06/.night-shift.txt <<'EOF'
-Night shift, Sat 6 Dec
+Night shift, Sun 6 Dec
 
 - Storm warning until the morning. If the power goes, the building shuts
   everything down except two machines on the battery: the door controller
@@ -58,7 +58,7 @@ Night shift, Sat 6 Dec
 - Coffee is in the second drawer.
                                                                        Sanna
 
-Nachtschicht, Sa 6. Dez
+Nachtschicht, So 6. Dez
 
 - Sturmwarnung bis morgen früh. Fällt der Strom aus, fährt das Gebäude alles
   herunter außer zwei Rechnern an der Batterie: dem Türrechner (door-ctl)

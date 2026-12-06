@@ -4,7 +4,7 @@
 
 ## Story
 
-> Saturday, 6 December, Nordhafen Hosting. You are the night-shift interns, down in the server basement on your first shift. At 23:47 the storm cut the power. The building shut everything down except two machines on the battery, and the server room door has refused every badge since. Down here your phones have no signal.
+> Sunday, 6 December, Nordhafen Hosting. You are the night-shift interns, down in the server basement on your first shift. At 23:47 the storm cut the power. The building shut everything down except two machines on the battery, and the server room door has refused every badge since. Down here your phones have no signal.
 >
 > One of the two machines is `door-ctl`, the door controller, and every screen in the basement is still logged in to it. Before her holiday Sanna, the admin, told you: "If that door ever locks you in, its panel takes a master passphrase. I hid its four words at four machines down there."
 >
