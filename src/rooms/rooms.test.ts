@@ -91,6 +91,6 @@ describe.each(ROOM_IDS)('room %s', (roomId) => {
         solved[p.id] = { solution, result: await canonicalSolution(p, solution, engines), lock: lockCode(p, solutionsFor(roomId)!) };
       }
       for (const lang of LANGUAGES) expect(walkthroughs[`../../${walkthroughPath(roomId, lang)}`]).toBe(renderWalkthrough(roomId, manifest, lang, solved));
-    }, 60_000); // runs every solution of the room; the neural network rooms train models in theirs
+    }, shellRoom ? 240_000 : 60_000); // runs every solution of the room; the neural network rooms train models in theirs, shell rooms take 6–20 s per puzzle in CI's emulated Linux
   });
 });
